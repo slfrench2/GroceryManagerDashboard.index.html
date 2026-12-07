@@ -510,6 +510,25 @@ main{padding-bottom:38px}
 @media(min-width:900px){.section-nav>.home-nav-button{min-height:86px;align-items:flex-start}}
 @media(max-width:420px){.section-nav>.home-nav-button{gap:7px;padding:9px!important;min-height:68px}.home-nav-icon{width:32px;height:32px;font-size:21px}.home-nav-copy strong{font-size:12px}.home-nav-copy small{font-size:9px}}
 
+
+
+/* Persistent store overview: compact on phones, expanded on larger screens */
+.global-overview{margin:-5px 0 18px;border:1px solid #393947;border-radius:16px;background:linear-gradient(145deg,#1d1d29,#14141c);overflow:hidden;box-shadow:0 5px 16px #0004}
+.global-overview>summary{display:flex;align-items:center;gap:10px;padding:11px 14px;cursor:pointer;list-style:none;color:#f5f5fa}
+.global-overview>summary::-webkit-details-marker{display:none}
+.overview-summary-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#302432;color:#f36a9f;font-size:21px}
+.overview-summary-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:1px}
+.overview-summary-copy strong{font-size:13px}.overview-summary-copy small{font-size:10px;color:#aaaabb}
+.overview-chevron{font-size:19px;color:#b9b9c7;transition:transform .15s}.global-overview[open] .overview-chevron{transform:rotate(180deg)}
+.global-overview-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:0 11px 11px}
+.overview-tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-width:0;min-height:76px;padding:10px 12px;border:1px solid #393947;border-radius:12px;background:#252532;color:#f5f5fa;text-align:left;cursor:pointer}
+.overview-tile:hover{border-color:#e44886;background:#2b2533}.overview-tile:focus-visible{outline:3px solid #72e6a0;outline-offset:2px}
+.overview-label{font-size:11px;color:#bcbccc}.overview-tile strong{font-size:clamp(20px,2.4vw,27px);line-height:1.1}.overview-tile small{font-size:10px;color:#aaaabb;overflow-wrap:anywhere}
+.overview-tile:nth-child(1) strong{color:#c9a5f1}.overview-tile:nth-child(2) strong{color:#ff76a8}.overview-tile:nth-child(3) strong{color:#ff786f}.overview-tile:nth-child(4) strong{color:#53ef91}
+@media(min-width:701px){.global-overview>summary{display:none}.global-overview:not([open])>.global-overview-grid{display:grid}.global-overview{padding-top:10px}.global-overview-grid{padding-top:0}}
+@media(max-width:700px){.global-overview{margin:-3px 0 15px}.global-overview>summary{min-height:54px}.global-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:0 9px 9px}.overview-tile{min-height:68px;padding:9px 10px}.overview-tile strong{font-size:22px}}
+[data-theme="light"] .global-overview{background:#fff;border-color:#d9d9e2}[data-theme="light"] .global-overview>summary{color:#20202a}[data-theme="light"] .overview-summary-copy small,[data-theme="light"] .overview-chevron{color:#666675}[data-theme="light"] .overview-tile{background:#f1f1f6;border-color:#dddde6;color:#20202a}[data-theme="light"] .overview-label,[data-theme="light"] .overview-tile small{color:#555565}
+
 </style>
 </head>
 <body>
@@ -533,6 +552,15 @@ main{padding-bottom:38px}
 <button data-tab="coaching"><span class="nav-icon" aria-hidden="true">✦</span><span>Coaching</span></button><button data-tab="utilities"><span class="nav-icon" aria-hidden="true">⚙</span><span>Utilities</span></button>
 </div></details>
 </nav>
+<details class="global-overview" id="globalStoreOverview">
+ <summary><span class="overview-summary-icon">▥</span><span class="overview-summary-copy"><strong>Store overview</strong><small>Live store metrics · Tap to expand</small></span><span class="overview-chevron">⌄</span></summary>
+ <div class="global-overview-grid">
+  <button type="button" class="overview-tile" onclick="goTab('schedule')"><span class="overview-label">Scheduled</span><strong id="overviewScheduled">0</strong><small>View schedule →</small></button>
+  <button type="button" class="overview-tile" onclick="goTab('tasks')"><span class="overview-label">Open tasks</span><strong id="overviewOpenTasks">0</strong><small>View tasks →</small></button>
+  <button type="button" class="overview-tile" onclick="goTab('tasks')"><span class="overview-label">Overdue</span><strong id="overviewOverdue">0</strong><small>View tasks →</small></button>
+  <button type="button" class="overview-tile overview-sales" onclick="goTab('report')"><span class="overview-label">Sales today</span><strong id="overviewSales">$0</strong><small id="overviewSalesPct">0% of goal · View report →</small></button>
+ </div>
+</details>
 <section class="panel active" id="today">
 <div class="card" id="storeSnapshot">
 <div class="reference-section-title"><span class="section-symbol">▥</span><div><div class="section-kicker">STORE SNAPSHOT</div><h2>Today</h2></div><span class="pill" id="snapshotDate"></span></div>
@@ -1332,6 +1360,14 @@ function renderStoreSnapshot(){
  const open=state.tasks.filter(t=>!t.done),late=open.filter(taskOverdue);
  const goal=Number(state.goal)||0,sales=Number(state.sales)||0,pct=goal>0?Math.round(sales/goal*100):0;
  $('snapshotAssociates').textContent=String(people.length);
+ const overview=$('globalStoreOverview');
+ if(overview){
+  $('overviewScheduled').textContent=String(people.length);
+  $('overviewOpenTasks').textContent=String(open.length);
+  $('overviewOverdue').textContent=String(late.length);
+  $('overviewSales').textContent=money(sales);
+  $('overviewSalesPct').textContent=pct+'% of goal · View report →';
+ }
  $('snapshotOpenTasks').textContent=String(open.length);
  $('snapshotOverdueTasks').textContent=String(late.length);
  $('snapshotSalesGoal').textContent=money(sales);
@@ -2265,6 +2301,14 @@ const _renderTasksWithSnapshot=renderTasks;renderTasks=function(){_renderTasksWi
 renderAll();
 renderTasks();
 renderStoreSnapshot();
+
+/* Keep the global overview expanded on desktop and collapsible on mobile. */
+(function(){
+ const overview=$('globalStoreOverview');if(!overview||!window.matchMedia)return;
+ const mq=window.matchMedia('(max-width: 700px)');
+ const sync=()=>{if(mq.matches)overview.removeAttribute('open');else overview.setAttribute('open','');};
+ sync();if(mq.addEventListener)mq.addEventListener('change',sync);else if(mq.addListener)mq.addListener(sync);
+})();
 
 /* Keep the selected work area expanded so the active page remains easy to find. */
 document.querySelectorAll('.nav-group [data-tab]').forEach(tab=>{
