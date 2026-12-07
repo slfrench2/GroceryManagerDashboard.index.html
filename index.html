@@ -601,6 +601,41 @@ main{padding-bottom:38px}
 .home-dashboard-layout{display:block;width:100%}
 .home-dashboard-main{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0}
 .home-dashboard-main>.card,.home-dashboard-main>.dashboard-lower-grid{margin:0}
+
+/* Phase 8 consistency and accessibility polish */
+:root{--focus-ring:#79d99b;--control-radius:11px}
+button,a,input,select,textarea,summary{ -webkit-tap-highlight-color:transparent }
+button{font:inherit;cursor:pointer;transition:background-color .15s,border-color .15s,box-shadow .15s,transform .15s}
+button:disabled{opacity:.48;cursor:not-allowed}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[role="button"]:focus-visible{outline:3px solid var(--focus-ring);outline-offset:2px}
+button.primary,button.secondary,button.danger{min-height:40px}
+button.primary{font-weight:750}
+button.secondary{font-weight:650}
+button.danger{background:transparent;color:var(--red);border:1px solid color-mix(in srgb,var(--red) 42%,transparent)}
+input,textarea,select{min-height:42px;border-radius:var(--control-radius);accent-color:var(--accent)}
+textarea{resize:vertical;min-height:88px}
+select{color-scheme:light}
+[data-theme="dark"] select,[data-theme="dark"] option{background:#111b14;color:#e6efe8;color-scheme:dark}
+[data-theme="dark"] input,[data-theme="dark"] textarea{color-scheme:dark}
+[data-theme="dark"] button.secondary{background:#202d24;color:#c5e7cf;border-color:#3b5543}
+[data-theme="dark"] button.secondary:hover{background:#293b2e;border-color:#548364}
+[data-theme="dark"] button.primary:hover{filter:brightness(1.12)}
+[data-theme="dark"] button.danger{background:#321f20;color:#ffaaa2;border-color:#70403d}
+.nav-group:focus-within{border-color:var(--accent)}
+.nav-group.has-active-page{border-color:#4ca96d;box-shadow:0 0 0 1px #4ca96d35,0 5px 16px #0003}
+.nav-group [aria-current="page"]{background:#244b32!important;border-color:#4ca96d!important;color:#fff!important}
+.page-context{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;padding:5px 2px 15px;margin-bottom:13px;border-bottom:1px solid var(--line)}
+.page-context-copy{min-width:0}
+.page-context-kicker{font-size:10px;letter-spacing:.14em;font-weight:800;color:var(--accent)}
+.page-context h2{margin:3px 0 2px;font-size:clamp(20px,3vw,26px);letter-spacing:-.03em}
+.page-context p{margin:0;color:var(--muted);font-size:13px}
+.page-context-status{flex:none;font-size:9px;letter-spacing:.1em;font-weight:800;color:var(--accent);border:1px solid var(--line);border-radius:99px;padding:5px 8px}
+.empty-state{padding:14px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);background:var(--soft);font-size:13px}
+#gsmSaveStatus{position:fixed;z-index:1000;right:16px;bottom:calc(62px + env(safe-area-inset-bottom));padding:9px 13px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--ink);box-shadow:0 8px 28px #0003;font-size:12px;font-weight:750;opacity:0;transform:translateY(7px);pointer-events:none;transition:opacity .18s,transform .18s}
+#gsmSaveStatus.show{opacity:1;transform:translateY(0)}
+#gsmSaveStatus.error{color:var(--red);border-color:var(--red)}
+@media(max-width:600px){.page-context{align-items:flex-start}.page-context-status{font-size:8px}.page-context p{max-width:42ch}}
+
 </style>
 </head>
 <body>
@@ -2558,6 +2593,30 @@ document.querySelectorAll('.nav-group [data-tab]').forEach(tab=>{
  const oldTasks=renderTasks;renderTasks=function(){oldTasks();renderAlerts();renderActivity();};
  const oldSnap=renderStoreSnapshot;renderStoreSnapshot=function(){oldSnap();renderAlerts();};
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderAlerts();renderActivity();}});
+})();
+
+
+/* Phase 8: consistent save feedback. Existing records continue using the same save routine. */
+(function(){
+ let toastTimer;
+ function toast(message,isError){
+  let node=document.getElementById('gsmSaveStatus');
+  if(!node){node=document.createElement('div');node.id='gsmSaveStatus';node.setAttribute('role','status');node.setAttribute('aria-live','polite');document.body.appendChild(node);}
+  node.textContent=message;node.classList.toggle('error',!!isError);node.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>node.classList.remove('show'),2200);
+ }
+ if(typeof save==='function'){
+  const originalSave=save;
+  save=function(){try{const result=originalSave.apply(this,arguments);toast('Saved on this device');return result;}catch(error){toast('Could not save. Check device storage.',true);throw error;}};
+ }
+ /* Mark truly empty record lists with a consistent, accessible empty-state treatment. */
+ const emptyObserver=new MutationObserver(records=>records.forEach(record=>{
+  record.addedNodes.forEach(node=>{
+   if(node.nodeType!==1)return;
+   if(node.matches&&node.matches('.muted'))node.classList.add('empty-state');
+  });
+ }));
+ document.querySelectorAll('#workspaceAlertList,#workspaceActivityList,#departmentStatusList,#coachingRecords,#employeeDirectory,#taskList,#stockList').forEach(node=>emptyObserver.observe(node,{childList:true}));
 })();
 
 </script>
