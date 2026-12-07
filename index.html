@@ -2259,7 +2259,7 @@ function fiscalWeekStartFor(date){
  const start=fiscalYearStartFor(date),sunday=new Date(start);sunday.setDate(sunday.getDate()-sunday.getDay());return sunday;
 }
 function priorFiscalComparableDate(date){
- const currentStart=fiscalYearStartFor(date),currentWeek=fiscalWeekStartFor(date),weekIndex=Math.floor((date-currentWeek)/604800000),dayOffset=date.getDay();
+ const currentStart=fiscalYearStartFor(date),currentWeek=fiscalWeekStartFor(date),weekIndex=Math.floor((Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())-Date.UTC(currentWeek.getFullYear(),currentWeek.getMonth(),currentWeek.getDate()))/604800000),dayOffset=date.getDay();
  const priorStart=new Date(currentStart);priorStart.setFullYear(priorStart.getFullYear()-1);
  const priorWeek=new Date(priorStart);priorWeek.setDate(priorWeek.getDate()-priorWeek.getDay());
  const comparable=new Date(priorWeek);comparable.setDate(comparable.getDate()+weekIndex*7+dayOffset);
