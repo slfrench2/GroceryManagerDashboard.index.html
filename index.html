@@ -3726,7 +3726,7 @@ footer{position:static!important;left:auto!important;right:auto!important;bottom
  function rowsByDate(){
   const rows=typeof histRows==='function'?histRows():[];
   const map=new Map();
-  rows.forEach(r=>{if(r&&/^\\d{4}-\\d{2}-\\d{2}$/.test(r.date)&&r.sales!==undefined&&r.sales!==null&&r.sales!=='')map.set(r.date,Number(r.sales));});
+  rows.forEach(r=>{if(r&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&r.sales!==undefined&&r.sales!==null&&r.sales!=='')map.set(r.date,Number(r.sales));});
   return map;
  }
  function totalFor(map,start,end){
@@ -3742,12 +3742,12 @@ footer{position:static!important;left:auto!important;right:auto!important;bottom
   const chosen=dateInput.value?parse(dateInput.value):add(new Date(),-1);
   const map=rowsByDate(),yesterday=add(new Date(),-1);
   const isFuture=chosen>yesterday;
-  const prior=comparableDate(chosen),fiscalWeekStart=weekAnchor(chosen);
-  const selected=map.has(key(chosen))?map.get(key(chosen)):null;
+  const prior=comparableDate(chosen),fyStart=fiscalStart(chosen),rawWeekStart=weekAnchor(chosen),fiscalWeekStart=rawWeekStart<fyStart?fyStart:rawWeekStart;
+  const selected=chosen<=yesterday&&map.has(key(chosen))?map.get(key(chosen)):null;
   const priorDay=map.has(key(prior))?map.get(key(prior)):null;
   const weekEnd=chosen<yesterday?chosen:yesterday;
   const currentWeek=totalFor(map,fiscalWeekStart,weekEnd);
-  const priorWeekStart=weekAnchor(prior),priorWeekEnd=comparableDate(weekEnd);
+  const priorFyStart=fiscalStart(prior),rawPriorWeekStart=weekAnchor(prior),priorWeekStart=rawPriorWeekStart<priorFyStart?priorFyStart:rawPriorWeekStart,priorWeekEnd=comparableDate(weekEnd);
   const priorWeek=totalFor(map,priorWeekStart,priorWeekEnd);
   metrics.innerHTML='';
   metrics.append(
