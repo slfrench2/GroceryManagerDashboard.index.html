@@ -3445,7 +3445,7 @@ footer{position:static!important;left:auto!important;right:auto!important;bottom
   const key=periodKeyFor(data),existing=records.find(r=>r.type===data.type&&r.periodKey===key);
   if(existing&&!confirm('A '+(data.type==='weeklyComparison'?'weekly':'daily')+' report for this period already exists. Replace the previous import?'))return;
   let previousApplied=existing&&existing.previousApplied?existing.previousApplied:null;
-  if(data.type==='dailyDepartment'&&!previousApplied){
+  if(data.type==='dailyDepartment'&&!existing&&!previousApplied){
    if(data.date===state.figuresDate||data.date===morningToday){
     previousApplied={scope:'current',sales:state.sales,currentSalesDepartments:state.currentSalesDepartments,hadCurrentSalesDepartments:Object.prototype.hasOwnProperty.call(state,'currentSalesDepartments')};
    }else{
