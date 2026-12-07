@@ -844,7 +844,7 @@ html[data-theme="dark"] select option:checked{background:#2c8753!important;color
 <div class="dashboard-lower-grid" data-home-widget="performance">
  <div class="card sales-performance-card" id="salesPerformance">
   <div class="reference-section-title"><span class="section-symbol pink">↗</span><div><div class="section-kicker">DAILY RESULTS</div><h2>Sales Performance</h2></div></div>
-  <div class="sales-performance-main"><div><strong id="salesPerformanceValue">$0</strong><span>Today's sales</span><b id="salesPerformanceGoalText">$0 goal</b></div><div class="sales-performance-ring" id="salesPerformanceRing"><strong id="salesPerformancePct">0%</strong></div></div>
+  <div class="sales-performance-main"><div><strong id="salesPerformanceValue">$0</strong><span>Yesterday's sales</span><b id="salesPerformanceGoalText">$0 goal</b></div><div class="sales-performance-ring" id="salesPerformanceRing"><strong id="salesPerformancePct">0%</strong></div></div>
   <div class="sales-performance-track"><span id="salesPerformanceBar"></span></div>
   <div class="sales-history" id="salesHistory"><span class="muted">No recent sales history recorded.</span></div>
   <button type="button" class="secondary sales-link" onclick="goTab('report')">Open Sales &amp; report →</button>
@@ -1673,14 +1673,18 @@ function renderStoreSnapshot(){
  const people=[];
  if(roster)roster.order.forEach(dept=>(roster.groups[dept]||[]).forEach(person=>people.push(person)));
  const open=state.tasks.filter(t=>!t.done),late=open.filter(taskOverdue);
- const goal=Number(state.goal)||0,sales=Number(state.sales)||0,pct=goal>0?Math.round(sales/goal*100):0;
+ const yesterday=new Date(now);yesterday.setDate(yesterday.getDate()-1);const yesterdayKey=ymd(yesterday);
+ const completedSalesRecord=(state.history&&state.history[yesterdayKey])||null;
+ const sales=completedSalesRecord&&completedSalesRecord.sales!==undefined&&completedSalesRecord.sales!==null&&completedSalesRecord.sales!==''?Number(completedSalesRecord.sales):null;
+ const goal=completedSalesRecord&&completedSalesRecord.goal!==undefined&&completedSalesRecord.goal!==null&&completedSalesRecord.goal!==''?Number(completedSalesRecord.goal):null;
+ const pct=sales!==null&&goal!==null&&goal>0?Math.round(sales/goal*100):null;
  $('snapshotAssociates').textContent=String(people.length);
  $('snapshotOpenTasks').textContent=String(open.length);
  $('snapshotOverdueTasks').textContent=String(late.length);
- $('snapshotSalesGoal').textContent=money(sales);
- $('snapshotSalesPct').textContent=pct+'%';
- $('snapshotSalesBar').style.width=Math.min(100,Math.max(0,pct))+'%';
- $('snapshotSalesPct').style.color=pct>=100?'var(--green)':'';
+ $('snapshotSalesGoal').textContent=sales===null?'—':money(sales);
+ $('snapshotSalesPct').textContent=pct===null?'—':pct+'%';
+ $('snapshotSalesBar').style.width=Math.min(100,Math.max(0,pct||0))+'%';
+ $('snapshotSalesPct').style.color=pct!==null&&pct>=100?'var(--green)':'';
  const checklistTotal=['opening','midday','closing'].reduce((n,g)=>n+groups[g].length,0);
  const checklistDone=Object.keys(state.checks||{}).filter(k=>state.checks[k]&&/^(opening|midday|closing)-/.test(k)).length;
  $('snapshotChecklistDone').textContent=checklistDone+' / '+checklistTotal;
@@ -1692,14 +1696,14 @@ function renderStoreSnapshot(){
  const checklistButton=document.querySelector('#storeSnapshot .snapshot-checklist');if(checklistButton)checklistButton.setAttribute('aria-label','Open '+nextChecklist+' checklist');
  $('snapshotTaskOpen').textContent=String(open.length);
  $('snapshotTaskOverdue').textContent=String(late.length);
- $('salesPerformanceValue').textContent=money(sales);
- $('salesPerformanceGoalText').textContent=money(goal)+' daily goal';
- $('salesPerformancePct').textContent=pct+'%';
- $('salesPerformanceBar').style.width=Math.min(100,Math.max(0,pct))+'%';
- $('salesPerformanceRing').style.setProperty('--sales-pct',Math.min(100,Math.max(0,pct))+'%');
+ $('salesPerformanceValue').textContent=sales===null?'—':money(sales);
+ $('salesPerformanceGoalText').textContent=goal===null?'Yesterday goal unavailable':money(goal)+' yesterday goal';
+ $('salesPerformancePct').textContent=pct===null?'—':pct+'%';
+ $('salesPerformanceBar').style.width=Math.min(100,Math.max(0,pct||0))+'%';
+ $('salesPerformanceRing').style.setProperty('--sales-pct',Math.min(100,Math.max(0,pct||0))+'%');
  const historyRoot=$('salesHistory');historyRoot.innerHTML='';
  const historyRows=typeof histRows==='function'?histRows():[];
- const lastSeven=[];for(let i=6;i>=0;i--){const day=new Date(now);day.setDate(day.getDate()-i);const key=ymd(day);const rec=historyRows.find(x=>x.date===key);lastSeven.push({label:day.toLocaleDateString(undefined,{weekday:'short'}),sales:Number(rec&&rec.sales)||0});}
+ const lastSeven=[];for(let i=6;i>=0;i--){const day=new Date(yesterday);day.setDate(day.getDate()-i);const key=ymd(day);const rec=historyRows.find(x=>x.date===key);lastSeven.push({label:day.toLocaleDateString(undefined,{weekday:'short'}),sales:Number(rec&&rec.sales)||0});}
  const maxSales=Math.max(1,...lastSeven.map(x=>x.sales));
  lastSeven.forEach(x=>{const col=document.createElement('div');col.className='sales-day';const bar=document.createElement('span');bar.style.height=Math.max(4,Math.round(x.sales/maxSales*54))+'px';bar.title=x.label+': '+money(x.sales);const label=document.createElement('small');label.textContent=x.label;col.append(bar,label);historyRoot.append(col);});
  const deptRoot=$('departmentStatusList');deptRoot.innerHTML='';
