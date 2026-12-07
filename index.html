@@ -1,0 +1,1322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#173d2b">
+<title>Grocery Store Manager</title>
+<style>
+:root{--green:#173d2b;--green2:#246443;--bg:#f3f6f3;--card:#fff;--ink:#17231b;--muted:#68756d;--line:#e0e8e1;--amber:#a96308;--red:#b42318;--surface:#fff;--soft:#eef4ef}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--green);color:white;padding:22px 18px 18px;position:sticky;top:0;z-index:5;box-shadow:0 2px 10px #102b1c22}
+header .eyebrow{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:#c9dfd0;font-weight:700}
+header h1{font-size:23px;margin:4px 0 2px}header p{margin:0;color:#d5e6da;font-size:13px}
+.header-actions{display:flex;justify-content:flex-end;margin-top:12px}
+button.install{background:#fff;color:var(--green);border:0;border-radius:10px;padding:9px 12px;font-weight:800;font-size:13px}
+main{max-width:760px;margin:auto;padding:14px 13px 100px}
+.nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:0 0 14px}
+.nav button{border:1px solid var(--line);background:white;border-radius:12px;padding:10px 4px;font-weight:700;color:#536158;font-size:12px}
+.nav button.active{background:var(--green);border-color:var(--green);color:white}
+.panel{display:none}.panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:12px;box-shadow:0 2px 7px #1d3c2510}
+.card h2{font-size:17px;margin:0 0 11px}.card h3{font-size:14px;margin:0 0 8px}
+.muted{color:var(--muted);font-size:13px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{font-size:11px;font-weight:800;border-radius:99px;padding:5px 9px;background:#e7f2e9;color:#246443}
+.progress{height:8px;background:#e8eee9;border-radius:99px;overflow:hidden;margin:8px 0 12px}.bar{height:100%;background:#2c8753;width:0%;transition:width .2s}
+.task{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid #edf1ed}
+.task:first-of-type{border-top:0}.task input{width:20px;height:20px;accent-color:#246443;flex:none;margin:1px 0 0}
+.task strong{display:block;font-size:12px;color:#526157;margin-bottom:2px}.task span{font-size:14px}
+.task.done span{text-decoration:line-through;color:#829087}
+input,textarea,select{font:inherit;width:100%;padding:11px;border:1px solid #d6e0d8;border-radius:10px;background:white;color:var(--ink)}
+label{font-size:12px;font-weight:700;color:#536158;display:block;margin:9px 0 5px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.metric{background:#f6f9f6;border:1px solid var(--line);border-radius:12px;padding:12px}
+.metric .value{font-size:23px;font-weight:800;margin-top:3px}
+button.primary{background:var(--green2);color:white;border:0;border-radius:11px;padding:12px 14px;font-weight:800;width:100%;margin-top:10px}
+button.secondary{background:white;color:var(--green);border:1px solid #cbd9ce;border-radius:10px;padding:9px 12px;font-weight:700}
+button.danger{color:var(--red);border-color:#f0c9c5}
+.small{font-size:11px;color:var(--muted)}
+.coaching-record{padding:12px 0;border-top:1px solid #edf1ed}.coaching-record:first-child{border-top:0}.coaching-record h3{margin:0 0 4px}.coaching-meta{font-size:12px;color:var(--muted);margin-bottom:6px}.coaching-body{font-size:13px;white-space:pre-wrap;margin:5px 0}.coaching-actions{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:8px}
+.event-item{padding:11px 0;border-top:1px solid #edf1ed;display:flex;justify-content:space-between;gap:10px;align-items:center}.event-item:first-child{border-top:0}.event-date{font-size:12px;color:var(--muted);font-weight:700}.event-title{font-weight:700}.event-meta{font-size:12px;color:var(--muted)}
+.callbox{border-left:4px solid #d89a34;background:#fff8e9;padding:12px;border-radius:9px}
+.teamsbox{border-left:4px solid #6264a7;background:#f3f3fc;padding:12px;border-radius:10px}
+.meeting-link{overflow-wrap:anywhere;font-size:12px;color:#536158;margin-top:8px}
+footer{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;border-top:1px solid var(--line);padding:9px 14px calc(9px + env(safe-area-inset-bottom));text-align:center;color:var(--muted);font-size:11px}
+.day-choice{display:flex;align-items:center;gap:6px;margin:0;padding:9px 8px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:13px;font-weight:600;color:var(--ink)}
+.day-choice input{width:18px;height:18px;padding:0;margin:0;flex:none;accent-color:var(--green2)}
+.day-choice:has(input:checked){background:#e7f2e9;border-color:#9cc7a9}
+a.call-link{display:inline-flex;align-items:center;gap:5px;color:var(--green2);font-weight:800;font-size:13px;text-decoration:none;margin:3px 0}
+.emp-actions{display:flex;gap:6px;flex:none}
+.editing-banner{background:#fff8e9;border-left:4px solid #d89a34;border-radius:9px;padding:8px 10px;font-size:12px;font-weight:700;margin-top:10px;display:none}
+.nav button:last-child:nth-child(3n+2){grid-column:span 2}
+.pill.warn{background:#fff1d6;color:#8a5200}.pill.bad{background:#fde8e6;color:#b42318}
+.callin-entry{padding:11px 0;border-top:1px solid #edf1ed}.callin-entry:first-child{border-top:0}
+.callin-entry .line{font-size:12px;color:var(--muted);margin-top:3px}
+.sched-entry{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px;background:#fbfdfb}
+.sched-entry .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#schedViewer img{display:block;margin:0 0 10px;max-width:none;background:#fff}
+.photo-strip{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.photo-thumb{position:relative;width:72px;height:72px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#f6f9f6}
+.photo-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.photo-thumb button{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:99px;border:0;background:#000b;color:#fff;font-size:13px;line-height:1;padding:0}
+.task-item{border:1px solid var(--line);border-radius:12px;padding:11px;margin-top:10px;background:#fbfdfb}
+.task-item.done .task-text{text-decoration:line-through;color:#829087}
+.task-text{white-space:pre-wrap;font-size:14px;margin:6px 0 2px}
+.task-item .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+@media(min-width:600px){main{padding-top:20px}.nav button{font-size:14px;padding:12px}}
+</style>
+</head>
+<body>
+<header><div class="eyebrow">Store operations</div><h1>Grocery Store Manager</h1><p id="todayDate"></p></header>
+<main>
+<div class="nav">
+<button class="active" data-tab="today">Today</button><button data-tab="opening">Opening</button><button data-tab="midday">Midday</button><button data-tab="closing">Closing</button><button data-tab="calendar">Calendar</button><button data-tab="schedule">Schedule</button><button data-tab="callins">Call-ins</button><button data-tab="people">Employees</button><button data-tab="tasks">Tasks</button><button data-tab="inventory">Inventory</button><button data-tab="report">Sales &amp; report</button><button data-tab="coaching">Coaching</button>
+</div>
+<section class="panel active" id="today">
+<div class="card">
+<div class="row"><h2>Daily command center</h2><span class="pill" id="overall">0% complete</span></div>
+<div class="progress"><div class="bar" id="overallbar"></div></div>
+<div class="grid">
+<div class="metric"><div class="muted">Sales goal</div><div class="value" id="goalDisplay">$15,000</div></div>
+<div class="metric"><div class="muted">Actual sales</div><div class="value" id="salesDisplay">$0</div></div>
+</div>
+<p class="muted" id="salesGap" style="margin-bottom:0">Enter today's sales in the Sales & report tab.</p>
+</div>
+<div class="card">
+<div class="row" style="margin-bottom:10px"><div style="min-width:0"><h2 style="margin:0">Morning conference call</h2><div class="small" id="morningCallSummary"></div></div><button class="secondary" id="toggleMorningCall" type="button" aria-expanded="true" aria-controls="morningCallBody" style="flex:none">▲ Minimize</button></div>
+<div class="callbox" id="morningCallBody"><div class="row"><strong>Scheduled call</strong><span class="pill">Morning</span></div>
+<label for="calltime">Call time</label><input type="time" id="calltime">
+<label for="calltopic">Call / meeting details</label><input id="calltopic" placeholder="Daily corporate / district call">
+<label for="callReminder">Reminder before call</label>
+<select id="callReminder"><option value="0">No reminder</option><option value="10">10 minutes before</option><option value="15">15 minutes before</option><option value="30">30 minutes before</option><option value="60">1 hour before</option></select>
+<div id="callCountdown" style="margin-top:10px;padding:10px 12px;border-radius:10px;background:#f6f9f6;border:1px solid var(--line);font-weight:700;font-size:13px"></div>
+<button class="secondary" id="downloadCallIcs" type="button" style="width:100%;margin-top:8px">📅 Add this daily call to my calendar (.ics)</button>
+<p class="small">Before the call: review sales, labor, staffing, inventory issues and customer concerns. After the call: record announcements, decisions, owners and due dates.</p>
+<div class="morning-report" style="margin-top:16px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface)">
+  <div class="row" style="align-items:center"><h3 style="margin:0">JAYC FOODS | 9 AM DAILY CALL</h3><span class="pill" id="morningCallProgress">0% complete</span></div>
+  <p class="small" style="margin:5px 0 10px"><strong>RALLY:</strong> Sales • Great Store Conditions • Composite • Customer Experience • In Stock<br><em>Store Leader reports unless not working or ASL is hosting | Effective 10/26/26</em></p>
+  <div class="grid">
+    <div><label for="morningStore">Store</label><input id="morningStore" placeholder="Store number"></div>
+    <div><label for="morningLeader">Leader name</label><input id="morningLeader" placeholder="Leader name"></div>
+  </div>
+  <div class="row"><strong>Daily report-out | Complete every day</strong><button class="secondary" id="resetMorningCall" type="button">Reset call checklist</button></div>
+  <div class="progress"><div class="bar" id="morningCallBar"></div></div>
+  <div id="morningCallTasks"></div>
+  <div class="row" style="margin-top:12px"><strong>Day-specific check | Complete today’s line</strong><span class="small" id="morningDayLabel"></span></div>
+  <div id="morningDayTasks"></div>
+  <div class="huddle-plan" style="margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:8px;text-align:center">
+    <strong>Daily Huddle Plan - Markdown Execution and BOH Accuracy</strong>
+    <p><strong>Immediately After 9:30 AM Huddle</strong><br>5-Minute Department Lead Freshness Walk<br>Fresh, Dairy, Red Bags<br>Report Findings → Leads Assign Ownership → Correct Issues</p>
+    <p><strong>During 2:45 PM Huddle</strong><br>Store Leadership Verifies MDC + FAO Completion</p>
+    <label for="morningHuddleNotes" style="text-align:left">Huddle notes / follow-ups</label>
+    <textarea id="morningHuddleNotes" rows="2" placeholder="Owners, findings, corrections and follow-up..."></textarea>
+  </div>
+</div>
+</div>
+</div>
+<div class="card">
+<h2>Microsoft Teams</h2>
+<div class="teamsbox">
+<p class="small" style="margin:0 0 4px">Save the Teams link once and join the morning call from here.</p>
+<label for="teamsMeetingUrl">Teams meeting link</label>
+<input id="teamsMeetingUrl" type="url" inputmode="url" placeholder="https://teams.microsoft.com/l/meetup-join/...">
+<div class="grid">
+<button class="secondary" id="saveTeamsMeeting" type="button">Save Teams link</button>
+<button class="primary" id="joinTeamsMeeting" type="button">Join morning call</button>
+</div>
+<p class="small" id="teamsMeetingStatus">No Teams link saved yet. Paste the link from your Outlook or Teams invitation and save it on this device.</p>
+<p class="small">The join button opens the official Teams meeting link. Teams sign-in, lobby, microphone and camera permissions still apply.</p>
+</div>
+</div>
+<div class="card"><h2>Today's priorities</h2>
+<label for="priority">Priority or follow-up</label><input id="priority" placeholder="e.g. Resolve dairy out-of-stocks">
+<button class="primary" id="addPriority">Add priority</button><div id="priorityList"></div>
+</div>
+<div class="card"><h2>Manager quick notes</h2><textarea id="quicknotes" rows="4" placeholder="Issues, wins, coaching, follow-ups, handoff notes..."></textarea><p class="small">Saved on this device automatically.</p></div>
+</section>
+<section class="panel" id="opening"><div class="card"><div class="row"><h2>Opening checklist</h2><span class="pill" id="openingCount">0/0</span></div><div class="progress"><div class="bar" id="openingBar"></div></div><div id="openingTasks"></div></div></section>
+<section class="panel" id="midday"><div class="card"><div class="row"><h2>Midday checklist</h2><span class="pill" id="middayCount">0/0</span></div><div class="progress"><div class="bar" id="middayBar"></div></div><div id="middayTasks"></div></div></section>
+<section class="panel" id="closing"><div class="card"><div class="row"><h2>Closing checklist</h2><span class="pill" id="closingCount">0/0</span></div><div class="progress"><div class="bar" id="closingBar"></div></div><div id="closingTasks"></div></div></section>
+<section class="panel" id="callins">
+<div class="card">
+<div class="row"><h2>Call-ins · absent &amp; tardy</h2><span class="pill" id="callinCount">0 today</span></div>
+<p class="muted">Log associates who are absent or late today. This list clears automatically each new day.</p>
+<div class="grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:6px">
+<div class="metric"><div class="muted">Absent</div><div class="value" id="callinAbsent">0</div></div>
+<div class="metric"><div class="muted">No call/show</div><div class="value" id="callinNcns">0</div></div>
+<div class="metric"><div class="muted">Tardy</div><div class="value" id="callinTardy">0</div></div>
+</div>
+<label for="callinEmployee">Associate</label><select id="callinEmployee"></select><input id="callinName" placeholder="Type associate name" autocomplete="off" style="display:none;margin-top:8px">
+<div class="grid"><div><label for="callinType">Type</label><select id="callinType"><option value="absent">Absent (called off)</option><option value="ncns">No call / no show</option><option value="tardy">Tardy</option></select></div><div><label for="callinDept">Department</label><input id="callinDept" placeholder="e.g. Produce"></div></div>
+<div class="grid"><div><label for="callinSched">Scheduled start</label><input type="time" id="callinSched"></div><div><label for="callinArrived">Arrived at (if tardy)</label><input type="time" id="callinArrived"></div></div>
+<label for="callinReason">Reason / how it was reported</label><input id="callinReason" placeholder="e.g. Sick, called at 6:40 AM">
+<label for="callinCoverage">Coverage / follow-up</label><input id="callinCoverage" placeholder="e.g. Maria covering 8–4">
+<button class="primary" id="addCallin" type="button">Add call-in</button>
+</div>
+<div class="card"><div class="row"><h2>Today's call-ins</h2><button class="secondary" id="copyCallins" type="button">Copy summary</button></div><div id="callinList"></div></div>
+</section>
+<section class="panel" id="schedule">
+<div class="card">
+<div class="row"><h2>Schedules</h2><span class="pill" id="schedCount">0 saved</span></div>
+<div class="row" style="margin-bottom:8px"><button class="secondary" id="schedPrev" type="button" aria-label="Previous day">◀</button><input type="date" id="schedDate" style="flex:1"><button class="secondary" id="schedNext" type="button" aria-label="Next day">▶</button></div>
+<button class="secondary" id="schedToday" type="button" style="width:100%">Jump to today</button>
+<label for="weekStart">Week starts on</label><select id="weekStart"><option value="0">Sunday</option><option value="1">Monday</option></select>
+</div>
+<div class="card"><h2 id="dailyHeading">Daily schedule</h2><div id="dailyRoster"></div><div id="dailySchedList"></div></div>
+<div class="card"><h2 id="weeklyHeading">Weekly schedule</h2><div id="weeklySchedList"></div></div>
+<div class="card"><h2>Import a schedule</h2>
+<p class="muted">Choose a PDF (or a photo / screenshot) of a schedule. Pages are saved on this device so you can view them anytime, even offline.</p>
+<label for="schedFile">PDF or image</label><input id="schedFile" type="file" accept="application/pdf,image/*">
+<div class="grid"><div><label for="schedKind">Type</label><select id="schedKind"><option value="daily">Daily schedule</option><option value="weekly">Weekly schedule</option></select></div><div><label for="schedImportDate" id="schedImportDateLabel">Schedule date</label><input type="date" id="schedImportDate"></div></div>
+<label for="schedTitle">Label (optional)</label><input id="schedTitle" placeholder="e.g. Front end, Produce, Store schedule">
+<button class="primary" id="schedImport" type="button">Import schedule</button>
+<p class="small" id="schedStatus" style="margin-top:8px"></p>
+<p class="small">Reading a PDF needs an internet connection while importing. Once imported, it works offline.</p>
+</div>
+</section>
+<section class="panel" id="calendar">
+<div class="card"><h2>Store calendar</h2><p class="muted">Schedule meetings, deliveries, employee training, inspections and important deadlines. Events are saved on this device.</p>
+<label for="eventTitle">Event / reminder</label><input id="eventTitle" placeholder="e.g. District conference call">
+<div class="grid"><div><label for="eventDate">Date</label><input id="eventDate" type="date"></div><div><label for="eventTime">Time</label><input id="eventTime" type="time"></div></div>
+<label for="eventType">Category</label><select id="eventType"><option>Meeting / conference call</option><option>Employee scheduling / training</option><option>Delivery / receiving</option><option>Inventory / inspection</option><option>Deadline / reminder</option><option>Other</option></select>
+<label for="eventNotes">Notes (optional)</label><input id="eventNotes" placeholder="Location, employee, preparation or details">
+<button class="primary" id="addEvent">Add to calendar</button></div>
+<div class="card"><h2>Import from Google Calendar or Outlook</h2>
+<p class="muted">Export your calendar as an <strong>.ics</strong> file and import it here. Recurring events (like a daily call) are included. This copies events into the app; it does not stay in sync, so re-import to refresh.</p>
+<label for="icsFile">Calendar file (.ics)</label><input id="icsFile" type="file" accept=".ics,text/calendar" multiple>
+<label for="icsRange">Import events for the next</label><select id="icsRange"><option value="14">14 days</option><option value="30" selected>30 days</option><option value="60">60 days</option><option value="90">90 days</option></select>
+<button class="primary" id="importIcs" type="button">Import events</button>
+<p class="small" id="icsStatus" style="margin-top:8px"></p>
+<button class="secondary danger" id="removeImported" type="button" style="width:100%;margin-top:6px">Remove imported events</button>
+<details style="margin-top:10px"><summary class="small" style="cursor:pointer;font-weight:700">How to export an .ics file</summary>
+<p class="small"><strong>Google Calendar:</strong> on a computer (or "Desktop site" on your phone) open calendar.google.com → Settings → Import &amp; export → Export. It downloads a .zip; open it and use the .ics file for your calendar.</p>
+<p class="small"><strong>Outlook:</strong> in Outlook on the web go to Settings → Calendar → Shared calendars → Publish a calendar, then open the ICS link to download the file. In Outlook desktop use File → Save Calendar.</p>
+<p class="small">Times are read as your device's local time zone.</p></details>
+</div>
+<div class="card"><div class="row"><h2>Upcoming events</h2><span class="pill" id="eventCount">0 events</span></div><label class="small" style="display:flex;align-items:center;gap:8px;margin:0 0 6px;font-weight:600"><input type="checkbox" id="showPastEvents" style="width:18px;height:18px;padding:0;margin:0"> Show past events</label><div id="calendarEvents"><p class="muted">No events scheduled yet.</p></div></div>
+</section>
+<section class="panel" id="people">
+<div class="card">
+  <div class="row"><h2>Employee information</h2><span class="pill" id="employeeDirectoryCount">0 employees</span></div>
+  <p class="muted">Keep employee contact details and regular weekly availability in one place. Information is saved locally on this device.</p>
+  <div id="employeeDirectory" style="margin-top:12px"></div>
+  <button class="primary" style="margin-top:12px" id="showEmployeeForm" type="button">+ Add employee</button>
+  <button class="secondary" id="importEmployeesBtn" type="button" style="width:100%;margin-top:8px">👥 Import names from schedule</button>
+  <div id="employeeImportPanel" style="display:none;margin-top:10px"></div>
+  <div id="employeeFormWrap" style="display:none">
+  <label for="employeeName">Employee name</label><input id="employeeName" placeholder="Full name">
+  <label for="employeePhone">Phone number</label><input id="employeePhone" type="tel" inputmode="tel" placeholder="(555) 555-5555">
+  <label>Available days</label>
+  <div class="availability-days" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 12px">
+    <label class="day-choice"><input type="checkbox" name="employeeDays" value="Mon"> Mon</label>
+    <label class="day-choice"><input type="checkbox" name="employeeDays" value="Tue"> Tue</label>
+    <label class="day-choice"><input type="checkbox" name="employeeDays" value="Wed"> Wed</label>
+    <label class="day-choice"><input type="checkbox" name="employeeDays" value="Thu"> Thu</label>
+    <label class="day-choice"><input type="checkbox" name="employeeDays" value="Fri"> Fri</label>
+    <label class="day-choice"><input type="checkbox" name="employeeDays" value="Sat"> Sat</label>
+    <label class="day-choice"><input type="checkbox" name="employeeDays" value="Sun"> Sun</label>
+    <label class="day-choice"><input type="checkbox" name="employeeDays" value="Flexible"> Flexible</label>
+  </div>
+  <div class="grid">
+    <div><label for="employeeAvailableFrom">Available from</label><input id="employeeAvailableFrom" type="time"></div>
+    <div><label for="employeeAvailableTo">Available until</label><input id="employeeAvailableTo" type="time"></div>
+  </div>
+  <label for="employeeAvailabilityNotes">Availability notes (optional)</label><input id="employeeAvailabilityNotes" placeholder="e.g. Classes after 3 PM, weekends only">
+  <div class="editing-banner" id="employeeEditBanner"></div>
+  <button class="primary" id="saveEmployeeProfile" type="button">Add employee</button>
+  <button class="secondary" id="cancelEmployeeEdit" type="button" style="width:100%;margin-top:8px">Cancel</button>
+  </div>
+</div>
+<div class="card"><h2>Employee accountability</h2><label>Employee / department</label><input id="employee" placeholder="Name or department"><label>Assigned task / expectation</label><input id="employeeTask" placeholder="What needs to be completed?"><label>Due by</label><input id="employeeDue" type="time"><button class="primary" id="addEmployee">Add assignment</button><div id="employeeList"></div></div></section>
+<section class="panel" id="coaching">
+<div class="card"><div class="row"><h2>Associate coaching & development</h2><span class="pill" id="coachingCount">0 records</span></div><p class="muted">Document factual observations, agree on clear next steps, support learning and recognize progress. Records are saved locally in this browser on this device.</p>
+<label for="coachAssociate">Associate name</label><input id="coachAssociate" placeholder="Associate name">
+<div class="grid"><div><label for="coachDepartment">Department</label><input id="coachDepartment" placeholder="e.g. Produce"></div><div><label for="coachDate">Discussion date</label><input id="coachDate" type="date"></div></div>
+<div class="grid"><div><label for="coachType">Coaching purpose</label><select id="coachType"><option>Corrective coaching</option><option>Learning opportunity</option><option>Performance follow-up</option><option>Positive recognition</option></select></div><div><label for="coachStatus">Record status</label><select id="coachStatus"><option>Action plan open</option><option>Follow-up scheduled</option><option>Completed</option><option>Monitoring</option></select></div></div>
+<label for="coachObservation">Situation / factual observations</label><textarea id="coachObservation" rows="3" placeholder="Describe what was observed, when and where. Avoid assumptions or personal judgments."></textarea>
+<label for="coachDiscussion">Discussion and associate feedback</label><textarea id="coachDiscussion" rows="3" placeholder="Summarize the conversation and the associate's perspective."></textarea>
+<label for="coachAction">Agreed action steps / learning plan</label><textarea id="coachAction" rows="3" placeholder="List specific expectations, training, resources and who is responsible."></textarea>
+<div class="grid"><div><label for="coachFollowup">Follow-up date</label><input id="coachFollowup" type="date"></div><div><label for="coachOwner">Manager / coach</label><input id="coachOwner" placeholder="Manager name"></div></div>
+<label for="coachOutcome">Follow-up outcome / notes (optional)</label><textarea id="coachOutcome" rows="2" placeholder="Record progress and next steps at the follow-up."></textarea>
+<button class="primary" id="addCoaching">Save coaching record</button><p class="small">Use your company's policies and HR procedures for formal corrective action. Keep records objective, confidential and limited to authorized managers. This local HTML version does not provide account-based access controls or cloud backup.</p>
+</div>
+<div class="card"><div class="row"><h2>Coaching records</h2><span class="pill" id="coachingFollowups">0 follow-ups due</span></div><div id="coachingRecords"><p class="muted">No coaching records yet.</p></div></div>
+</section>
+<section class="panel" id="tasks">
+<div class="card">
+  <div class="row"><h2>Assign a task</h2><span class="pill" id="taskOpenCount">0 open</span></div>
+  <p class="muted">Pick an associate from your Employees tab, describe the task, add pictures if needed, then send it to their phone as a text.</p>
+  <label for="taskEmployee">Associate</label><select id="taskEmployee"></select>
+  <div class="small" id="taskEmpPhone" style="margin-top:5px"></div>
+  <label for="taskText">Task</label><textarea id="taskText" rows="3" placeholder="What needs to be done? Include the department or location."></textarea>
+  <label for="taskDue">Due by (optional)</label><input id="taskDue" type="time">
+  <label>Pictures (optional)</label>
+  <input id="taskPhotoInput" type="file" accept="image/*" multiple style="display:none">
+  <button class="secondary" id="taskAddPhotos" type="button" style="width:100%">📷 Add pictures</button>
+  <div class="photo-strip" id="taskDraftPhotos"></div>
+  <button class="primary" id="taskSendNow" type="button">Send as text</button>
+  <button class="secondary" id="taskSaveOnly" type="button" style="width:100%;margin-top:8px">Save without sending</button>
+  <p class="small" style="margin-top:8px">Without pictures, your Messages app opens with the text ready to send to their number. With pictures, your phone's share sheet opens so you can pick Messages and the associate, since phones don't allow a website to attach pictures to a specific number on its own.</p>
+</div>
+<div class="card">
+  <div class="row"><h2>Assigned tasks</h2><button class="secondary" id="taskClearDone" type="button">Clear completed</button></div>
+  <div id="taskList"></div>
+</div>
+</section>
+<section class="panel" id="inventory"><div class="card"><h2>Inventory & store conditions</h2><label>Out-of-stock / low-stock item</label><input id="stockItem" placeholder="Item and department"><label>Action / owner</label><input id="stockAction" placeholder="Replenish, order, investigate..."><button class="primary" id="addStock">Add inventory follow-up</button><div id="stockList"></div></div>
+<div class="card"><h2>Store condition / safety issue</h2><label>Issue</label><input id="condition" placeholder="Spill, equipment, temperature, repair..."><label>Action taken / person notified</label><input id="conditionAction" placeholder="Describe action"><button class="primary" id="addCondition">Log issue</button><div id="conditionList"></div></div></section>
+<section class="panel" id="report"><div class="card"><h2>Daily sales & performance</h2><div class="grid"><div><label>Sales goal ($)</label><input id="goal" type="number" min="0" value="15000"></div><div><label>Actual sales ($)</label><input id="sales" type="number" min="0" value="0"></div><div><label>Labor (%)</label><input id="labor" type="number" min="0" step=".1" placeholder="e.g. 12.5"></div><div><label>Shrink / spoilage ($)</label><input id="shrink" type="number" min="0" step=".01" placeholder="0"></div><div><label>Out-of-stock count</label><input id="outs" type="number" min="0" placeholder="0"></div><div><label>Customer complaints</label><input id="complaints" type="number" min="0" placeholder="0"></div></div><div class="metric" style="margin-top:12px"><div class="muted">Sales goal achievement</div><div class="value" id="achievement">0%</div><div class="muted" id="remaining">$15,000 remaining to goal</div></div><button class="primary" id="copyReport">Copy daily report</button></div>
+<div class="card"><h2>Daily report notes</h2><textarea id="reportnotes" rows="5" placeholder="Sales drivers, labor variances, shrink, customer feedback, staffing and follow-up..."></textarea></div>
+<div class="card"><h2>Backup & transfer</h2><p class="muted">Save everything (employees, schedules, calendar, coaching, tasks) to a file, or load a saved backup on another device or web address. Loading a backup replaces what is currently in this browser.</p><button class="primary" id="exportBackup" type="button">Download backup</button><button class="secondary" id="importBackupBtn" type="button" style="margin-top:8px">Restore from backup</button><input type="file" id="importBackupFile" accept=".json,application/json" style="display:none"><p class="small" id="backupStatus" style="margin-top:8px"></p></div>
+</section>
+</main>
+<div id="schedViewer" style="display:none;position:fixed;inset:0;z-index:50;background:#0b1410f5;flex-direction:column">
+<div style="display:flex;gap:8px;align-items:center;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top));background:#173d2b;color:#fff">
+<strong id="viewerTitle" style="flex:1;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></strong>
+<button class="secondary" id="zoomOut" type="button" aria-label="Zoom out">−</button><button class="secondary" id="zoomIn" type="button" aria-label="Zoom in">+</button><button class="secondary" id="viewerClose" type="button">Close</button>
+</div>
+<div id="viewerBody" style="flex:1;overflow:auto;padding:8px;-webkit-overflow-scrolling:touch"></div>
+</div>
+<footer>Private to this browser · Data is stored locally on this device</footer>
+<script>
+const morningReportGroups = [
+["DAILY REPORT-OUT | COMPLETE EVERY DAY",[
+["Store Standards 8.5+","At/above standard or below standard; record opportunities / plan."],
+["1st Touch by 10 AM","Complete or will complete by 10 AM; if no, record why."],
+["Sales vs. LY","Yesterday, excluding Fuel: enter percentage."],
+["Item Movement vs. LY","Yesterday, excluding Fuel: enter percentage. QuickSales > Item Count > Refresh."],
+["Loving Comment","Customer / associate comment."],
+["Perfect Order","Current week: enter percentage."],
+["DSD Opportunities","Total DSD OOS and top vendor opportunity / in-stock plan."],
+["Non-Tally / Wall-to-Wall","Fix/Fills remaining (goal 0) and controllable OOS (goal <10)."],
+["Tally | Fix/Fills","WTD Fix/Fill percentage (goal 95%+) and actioned within 2 hrs percentage (goal 65%+)."],
+["Truck Status","Grocery, Dairy and Frozen: Yes / No / N/A; include ETA."],
+["Behind the Glass","7:00–7:30 AM spot check: OODs, chemicals labeled/full, personal items/drinks, Raw/RTE and food-contact touch points."],
+["Recall Completion","Complete or N/A; add notes."],
+["Daily Scorecard","Yesterday process completion percentage, call-outs, and overdue/missed/pushed counts and why."]
+]],
+["DAY-SPECIFIC CHECK | COMPLETE TODAY’S LINE",[
+["SUN | Pass the Baton","Pass the Baton completed; cashier relief names and shifts working."],
+["MON | Display Setup","Produce, Meat and Grocery; end caps, profit panels, saddlebags, half moons, shelf extenders, tables and secondary locations."],
+["TUE | Fresh Shrink Walk","Complete by EOD; D/F stores due by EOD Monday."],
+["WED | My Day Health Check","Rolling 7-day completion rate by 9 AM; pallets verified; missing pallets submitted or all pallets verified; cold chain function in use."],
+["THU | Competitor Pricing","Completed before 10 AM when due; otherwise check WTD section."],
+["FRI / SAT | SAGE Overtime","Current-week overtime projection."]
+]]
+];
+const morningDayNames=['SUN','MON','TUE','WED','THU','FRI','SAT'];
+const localDayStamp=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
+const morningToday=localDayStamp();
+const groups={
+opening:[
+["Sales & performance","Review yesterday's sales versus budget / goal."],["Sales & performance","Check today's sales target and communicate it to the team."],["Sales & performance","Review promotions, advertised specials and endcaps."],
+["Employees","Verify scheduled employees are present; address call-offs and coverage."],["Employees","Assign departments, breaks and daily responsibilities."],["Employees","Conduct a short team huddle."],
+["Customer service","Ensure registers and service desk are staffed and ready."],["Customer service","Check carts, baskets and entrance cleanliness."],
+["Inventory","Check out-of-stocks and priority replenishment."],["Inventory","Review deliveries and receiving schedule."],["Inventory","Inspect produce, meat, dairy and frozen freshness."],["Inventory","Identify expired, damaged or unsellable products."],
+["Store conditions","Inspect parking lot, entrance, floors, restrooms and trash."],["Store conditions","Verify refrigeration and freezer temperatures per policy."],["Store conditions","Check lighting, equipment and safety hazards."],["Store conditions","Ensure aisles are clean, faced and stocked."],["Conference call","Review sales, labor, staffing, inventory and customer issues before the call."],["Conference call","Join morning conference call; record announcements and action items."]
+],
+midday:[
+["Sales & performance","Compare current sales with today's goal and identify gaps."],["Sales & performance","Check department performance, promotions and pricing accuracy."],
+["Employees","Verify assigned tasks are complete and breaks are covered."],["Employees","Check attendance, productivity and department coverage."],["Employees","Coach employees and recognize good performance."],
+["Customer service","Check checkout wait times and open registers as needed."],["Customer service","Resolve outstanding customer complaints."],["Customer service","Walk the sales floor and observe customer interactions."],
+["Inventory","Replenish fast-moving items and review outs / low stock."],["Inventory","Check backroom inventory and delivery progress."],["Inventory","Verify receiving accuracy and perishable rotation."],
+["Store conditions","Walk every department for cleanliness and organization."],["Store conditions","Check restrooms, floors, spills, trash and clear aisles."],["Store conditions","Verify cooler / freezer temperatures and safety conditions."],["Store conditions","Ensure shelves are faced and displays maintained."]
+],
+closing:[
+["Sales & performance","Review final daily sales against goal and note major variances."],["Sales & performance","Record important sales or operational issues."],
+["Employees","Verify closing duties are complete."],["Employees","Check time punches and attendance exceptions."],["Employees","Review staffing needs and handoff notes for tomorrow."],
+["Customer service","Resolve outstanding customer complaints."],["Customer service","Close registers / service desk according to company procedure."],["Customer service","Return carts and baskets to designated areas."],
+["Inventory","Complete required spoilage and shrink documentation."],["Inventory","Rotate and store perishables correctly."],["Inventory","Secure backroom, receiving areas and inventory."],["Inventory","Identify out-of-stocks and replenishment priorities for tomorrow."],
+["Store conditions","Face shelves and recover departments."],["Store conditions","Clean floors, restrooms and work areas; remove trash."],["Store conditions","Check coolers / freezers and record temperatures."],["Store conditions","Secure equipment according to company policy."],["Store conditions","Check doors, alarms and security procedures."],["Store conditions","Complete final building walkthrough."]
+]};
+const $=id=>document.getElementById(id), key='groceryManagerAppV1';
+let state={checks:{},priorities:[],employees:[],stock:[],conditions:[],calendarEvents:[],coachingRecords:[],teamsMeeting:{name:'',url:'',date:'',time:''},morningCallDate:'',morningCallChecks:{},morningCallNotes:{},morningStore:'',morningLeader:'',morningHuddleNotes:'',employeeDirectory:[],notes:'',reportnotes:'',calltime:'',calltopic:'Daily corporate / district call',checksDate:'',callIns:[],callInsDate:'',weekStart:0,callReminder:30,morningCollapsed:false,goal:15000,sales:0,labor:'',shrink:'',outs:'',complaints:''};
+try{state={...state,...JSON.parse(localStorage.getItem(key)||'{}')}}catch(e){}
+if(state.morningCallDate!==morningToday){
+ state.morningCallDate=morningToday;
+ state.morningCallChecks={};
+ state.morningCallNotes={};
+ state.morningHuddleNotes='';
+}
+
+if(!state.calltime)state.calltime='09:00';
+if(state.callReminder===undefined||state.callReminder===''||state.callReminder===null)state.callReminder=30;
+if(state.callInsDate!==morningToday){state.callIns=[];state.callInsDate=morningToday;}
+if(!state.checksDate){state.checksDate=morningToday;}
+else if(state.checksDate!==morningToday){state.checks={};state.checksDate=morningToday;}
+
+function save(){localStorage.setItem(key,JSON.stringify(state));}
+function renderGroup(g){const root=$(g+'Tasks');root.innerHTML='';groups[g].forEach((t,i)=>{const id=g+'-'+i,done=!!state.checks[id],el=document.createElement('label');el.className='task'+(done?' done':'');el.innerHTML=`<input type="checkbox" ${done?'checked':''}><div><strong>${esc(t[0])}</strong><span>${esc(t[1])}</span></div>`;el.querySelector('input').addEventListener('change',e=>{state.checks[id]=e.target.checked;save();renderAll()});root.appendChild(el)})}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderProgress(g){let n=groups[g].filter((_,i)=>state.checks[g+'-'+i]).length,total=groups[g].length;$(g+'Count').textContent=`${n}/${total}`;$(g+'Bar').style.width=(100*n/total)+'%';return [n,total]}
+function renderMorningCall(){
+ const taskRoot=$('morningCallTasks'), dayRoot=$('morningDayTasks');
+ if(!taskRoot||!dayRoot)return;
+ taskRoot.innerHTML=''; dayRoot.innerHTML='';
+ const day=morningDayNames[new Date().getDay()];
+ $('morningDayLabel').textContent='Today: '+day;
+ let done=0,total=0;
+ const makeTask=(groupIndex,taskIndex,task,root)=>{
+  const id=groupIndex+'-'+taskIndex, checked=!!state.morningCallChecks[id];
+  total++; if(checked)done++;
+  const row=document.createElement('div');
+  row.style.cssText='display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;padding:9px 4px;border-bottom:1px solid var(--line);align-items:start';
+  const cb=document.createElement('input');cb.type='checkbox';cb.checked=checked;cb.setAttribute('aria-label','Complete '+task[0]);
+  const content=document.createElement('div');
+  const title=document.createElement('strong');title.textContent=task[0];title.style.display='block';
+  const desc=document.createElement('div');desc.className='small';desc.textContent=task[1];
+  const note=document.createElement('input');note.type='text';note.placeholder='Enter result / notes (optional)';note.value=state.morningCallNotes[id]||'';note.style.marginTop='6px';
+  cb.addEventListener('change',()=>{state.morningCallChecks[id]=cb.checked;save();renderMorningCall()});
+  note.addEventListener('input',()=>{state.morningCallNotes[id]=note.value;save()});
+  content.append(title,desc,note);row.append(cb,content);root.appendChild(row);
+ };
+ const dailyGroup=morningReportGroups[0];
+ const heading=document.createElement('div');heading.textContent=dailyGroup[0];heading.style.cssText='font-weight:700;background:var(--soft);padding:8px;margin-top:8px;border-radius:6px';taskRoot.appendChild(heading);
+ dailyGroup[1].forEach((task,ti)=>makeTask(0,ti,task,taskRoot));
+ const dayGroup=morningReportGroups[1];
+ const dayHeading=document.createElement('div');dayHeading.textContent=dayGroup[0];dayHeading.style.cssText='font-weight:700;background:var(--soft);padding:8px;margin-top:8px;border-radius:6px';dayRoot.appendChild(dayHeading);
+ dayGroup[1].forEach((task,ti)=>makeTask(1,ti,task,dayRoot));
+ const pct=Math.round(done/total*100);
+ $('morningCallProgress').textContent=pct+'% complete';
+ $('morningCallBar').style.width=pct+'%';
+ const t=state.calltime?state.calltime:'No call time set';$('morningCallSummary').textContent=t+' · '+pct+'% complete';
+ $('morningCallProgress').setAttribute('aria-label',done+' of '+total+' items complete');
+}
+function renderAll(){['opening','midday','closing'].forEach(renderGroup);let done=0,total=0;['opening','midday','closing'].forEach(g=>{let [n,t]=renderProgress(g);done+=n;total+=t});$('overall').textContent=Math.round(done/total*100)+'% complete';$('overallbar').style.width=(100*done/total)+'%';renderList('priorityList','priorities');renderList('employeeList','employees');renderList('stockList','stock');renderList('conditionList','conditions');renderCalendar();renderCallIns();renderCoaching();renderTeamsMeeting();renderMorningCall();updateCallStatus();renderEmployeeDirectory();$('goalDisplay').textContent=money(state.goal);$('salesDisplay').textContent=money(state.sales);$('salesGap').textContent=Number(state.sales)>=Number(state.goal)?'Sales goal achieved.':money(Math.max(0,state.goal-state.sales))+' remaining to goal';let pct=Number(state.goal)>0?100*Number(state.sales)/Number(state.goal):0;$('achievement').textContent=pct.toFixed(1)+'%';$('remaining').textContent=pct>=100?'Sales goal achieved':money(Math.max(0,state.goal-state.sales))+' remaining to goal'}
+function money(v){return '$'+Number(v||0).toLocaleString('en-US',{maximumFractionDigits:2})}
+function renderList(id,arr){const root=$(id);root.innerHTML='';(state[arr]||[]).forEach((x,i)=>{let d=document.createElement('div');d.className='task';d.innerHTML=`<div style="flex:1"><span>${esc(x.title)}</span>${x.sub?`<div class="small">${esc(x.sub)}</div>`:''}</div><button class="secondary" aria-label="Remove">×</button>`;d.querySelector('button').onclick=()=>{state[arr].splice(i,1);save();renderAll()};root.appendChild(d)})}
+function bind(id,field,type='value'){const el=$(id);el[type]=state[field]??'';el.addEventListener('input',()=>{state[field]=type==='checked'?el.checked:el.value;save();renderAll()})}
+['goal','sales','labor','shrink','outs','complaints','calltime','calltopic','callReminder'].forEach(id=>bind(id,id));
+bind('quicknotes','notes');bind('reportnotes','reportnotes');
+['morningStore','morningLeader','morningHuddleNotes'].forEach(id=>{
+ const field=id;$(id).value=state[field]||'';
+ $(id).addEventListener('input',()=>{state[field]=$(id).value;save()});
+});
+$('resetMorningCall').onclick=()=>{
+ if(!confirm("Clear the morning call checklist and notes for today?"))return;
+ state.morningCallChecks={};state.morningCallNotes={};state.morningHuddleNotes='';
+ $('morningHuddleNotes').value='';save();renderMorningCall();
+};
+
+$('addPriority').onclick=()=>addFrom('priority','priorities','priorityList');
+let editingEmployeeId=null;
+function phoneHref(v){const d=String(v||'').replace(/[^\d+]/g,'');return d?'tel:'+d:'';}
+function renderEmployeeDirectory(){
+ const root=$('employeeDirectory'); if(!root)return;
+ fillCallinEmployees();if(typeof renderTasks==='function')renderTasks();
+ const people=state.employeeDirectory||[];
+ $('employeeDirectoryCount').textContent=people.length+' employee'+(people.length===1?'':'s');
+ root.innerHTML='';
+ if(!people.length){root.innerHTML='<p class="muted">No employee profiles added yet.</p>';return;}
+ people.forEach(person=>{
+  const card=document.createElement('div');card.className='task';card.style.alignItems='flex-start';
+  const details=document.createElement('div');details.style.flex='1';
+  const name=document.createElement('strong');name.textContent=person.name;name.style.fontSize='14px';name.style.color='var(--ink)';
+  details.append(name);
+  const ci=callinForPerson(person);
+  if(ci){const b=document.createElement('span');b.className='pill '+(ci.type==='tardy'?'warn':'bad');b.style.marginLeft='8px';const lm=lateMinutes(ci);b.textContent=(CALLIN_LABEL[ci.type]||'Called in')+' today'+(ci.type==='tardy'&&lm?' · '+lm+' min late':'');details.append(b);
+   if(ci.type!=='tardy'){card.style.background='#fdf3f2';card.style.borderLeft='4px solid #b42318';card.style.paddingLeft='8px';card.style.borderRadius='8px';}}
+  const href=phoneHref(person.phone);
+  if(href){const a=document.createElement('a');a.className='call-link';a.href=href;a.textContent='📞 '+person.phone;a.setAttribute('aria-label','Call '+person.name);details.append(a);}
+  else{const ph=document.createElement('div');ph.className='small';ph.textContent='No phone number entered';details.append(ph);}
+  const days=document.createElement('div');days.className='small';days.textContent='Days: '+((person.days&&person.days.length)?person.days.join(', '):'Not specified');
+  const hours=document.createElement('div');hours.className='small';hours.textContent='Hours: '+(person.from||person.to?((person.from||'—')+' to '+(person.to||'—')):'Not specified');
+  details.append(days,hours);
+  if(person.dept||person.job){const dj=document.createElement('div');dj.className='small';dj.textContent=[person.dept,person.job].filter(Boolean).join(' · ');details.append(dj);}
+  if(person.notes){const notes=document.createElement('div');notes.className='small';notes.textContent=person.notes;details.append(notes);}
+  const actions=document.createElement('div');actions.className='emp-actions';
+  const edit=document.createElement('button');edit.className='secondary';edit.type='button';edit.textContent='Edit';edit.setAttribute('aria-label','Edit '+person.name);edit.onclick=()=>startEmployeeEdit(person.id);
+  const del=document.createElement('button');del.className='secondary';del.type='button';del.textContent='×';del.setAttribute('aria-label','Remove '+person.name);
+  del.onclick=()=>{if(!confirm('Remove '+person.name+' from the employee directory?'))return;if(editingEmployeeId===person.id)stopEmployeeEdit();state.employeeDirectory=state.employeeDirectory.filter(x=>x.id!==person.id);save();renderEmployeeDirectory();};
+  actions.append(edit,del);card.append(details,actions);root.appendChild(card);
+ });
+}
+function clearEmployeeForm(){
+ ['employeeName','employeePhone','employeeAvailableFrom','employeeAvailableTo','employeeAvailabilityNotes'].forEach(id=>$(id).value='');
+ document.querySelectorAll('input[name="employeeDays"]').forEach(x=>x.checked=false);
+}
+function stopEmployeeEdit(){
+ editingEmployeeId=null;clearEmployeeForm();
+ $('saveEmployeeProfile').textContent='Add employee';
+ $('employeeEditBanner').style.display='none';
+ $('employeeFormWrap').style.display='none';
+ $('showEmployeeForm').style.display='';
+}
+function openEmployeeForm(){
+ $('employeeFormWrap').style.display='block';
+ $('showEmployeeForm').style.display='none';
+}
+$('showEmployeeForm').onclick=()=>{openEmployeeForm();$('employeeName').focus();};
+function startEmployeeEdit(id){
+ const p=(state.employeeDirectory||[]).find(x=>x.id===id);if(!p)return;
+ editingEmployeeId=id;
+ $('employeeName').value=p.name||'';$('employeePhone').value=p.phone||'';
+ $('employeeAvailableFrom').value=p.from||'';$('employeeAvailableTo').value=p.to||'';
+ $('employeeAvailabilityNotes').value=p.notes||'';
+ document.querySelectorAll('input[name="employeeDays"]').forEach(x=>x.checked=(p.days||[]).includes(x.value));
+ $('saveEmployeeProfile').textContent='Save changes';
+ openEmployeeForm();
+ const b=$('employeeEditBanner');b.textContent='Editing '+p.name;b.style.display='block';
+ $('employeeName').scrollIntoView({behavior:'smooth',block:'center'});$('employeeName').focus();
+}
+$('cancelEmployeeEdit').onclick=stopEmployeeEdit;
+$('saveEmployeeProfile').onclick=()=>{
+ const name=$('employeeName').value.trim();
+ const phone=$('employeePhone').value.trim();
+ const days=[...document.querySelectorAll('input[name="employeeDays"]:checked')].map(x=>x.value);
+ const from=$('employeeAvailableFrom').value,to=$('employeeAvailableTo').value;
+ const notes=$('employeeAvailabilityNotes').value.trim();
+ if(!name){alert('Please enter the employee name.');return;}
+ state.employeeDirectory=state.employeeDirectory||[];
+ if(editingEmployeeId){
+  const i=state.employeeDirectory.findIndex(x=>x.id===editingEmployeeId);
+  if(i>-1)state.employeeDirectory[i]={...state.employeeDirectory[i],name,phone,days,from,to,notes};
+  stopEmployeeEdit();
+ }else{
+  state.employeeDirectory.push({id:Date.now().toString(),name,phone,days,from,to,notes});
+  stopEmployeeEdit();
+ }
+ save();renderEmployeeDirectory();
+};
+function renderCalendar(){
+ const root=$('calendarEvents'); if(!root)return;
+ const events=[...(state.calendarEvents||[])].filter(ev=>($('showPastEvents')&&$('showPastEvents').checked)||ev.date>=ymd(new Date())).sort((a,b)=>(a.date+' '+(a.time||'')).localeCompare(b.date+' '+(b.time||'')));
+ $('eventCount').textContent=events.length+' event'+(events.length===1?'':'s'); root.innerHTML='';
+ if(!events.length){root.innerHTML='<p class="muted">No events scheduled yet. Add a meeting, delivery or reminder above.</p>';return;}
+ events.forEach(ev=>{const item=document.createElement('div');item.className='event-item';const details=document.createElement('div');details.style.flex='1';
+ const date=document.createElement('div');date.className='event-date';date.textContent=new Date(ev.date+'T00:00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'})+(ev.time?' · '+ev.time:'');
+ const title=document.createElement('div');title.className='event-title';title.textContent=ev.title;
+ const meta=document.createElement('div');meta.className='event-meta';meta.textContent=ev.type+(ev.notes?' · '+ev.notes:'');details.append(date,title,meta);
+ const del=document.createElement('button');del.className='secondary';del.textContent='×';del.setAttribute('aria-label','Delete event');del.onclick=()=>{state.calendarEvents=state.calendarEvents.filter(x=>x.id!==ev.id);save();renderCalendar()};item.append(details,del);root.append(item);
+ });
+}
+function renderTeamsMeeting(){
+ const m=state.teamsMeeting||{};
+ const input=$('teamsMeetingUrl');
+ const status=$('teamsMeetingStatus');
+ if(input && document.activeElement!==input) input.value=m.url||'';
+ if(status) status.textContent=m.url?'Teams link saved on this device. You can join using the button above.':'No Teams link saved yet. Paste the link from your Outlook or Teams invitation and save it on this device.';
+}
+function validTeamsUrl(value){
+ try{const u=new URL(value);return u.protocol==='https:'&&(/(^|\.)teams\.microsoft\.com$/i.test(u.hostname)||/(^|\.)teams\.live\.com$/i.test(u.hostname));}
+ catch{return false;}
+}
+$('saveTeamsMeeting').onclick=()=>{
+ const url=$('teamsMeetingUrl').value.trim();
+ if(!validTeamsUrl(url)){alert('Please paste a valid HTTPS Microsoft Teams meeting link from your invitation.');return;}
+ state.teamsMeeting={...(state.teamsMeeting||{}),url};
+ save();renderTeamsMeeting();alert('Morning conference call Teams link saved on this device.');
+};
+$('joinTeamsMeeting').onclick=()=>{
+ const url=$('teamsMeetingUrl').value.trim()||(state.teamsMeeting&&state.teamsMeeting.url)||'';
+ if(!validTeamsUrl(url)){alert('Paste a valid Microsoft Teams meeting link first.');return;}
+ window.open(url,'_blank','noopener,noreferrer');
+};
+function renderCoaching(){
+ const root=$('coachingRecords'); if(!root)return;
+ const records=[...(state.coachingRecords||[])].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+ $('coachingCount').textContent=records.length+' record'+(records.length===1?'':'s');
+ const today=new Date();today.setHours(0,0,0,0);
+ const due=records.filter(r=>r.followup&&r.status!=='Completed'&&new Date(r.followup+'T00:00:00')<=today).length;
+ $('coachingFollowups').textContent=due+' follow-up'+(due===1?'':'s')+' due'; root.innerHTML='';
+ if(!records.length){root.innerHTML='<p class="muted">No coaching records yet. Add a coaching conversation or development plan above.</p>';return;}
+ records.forEach(r=>{const card=document.createElement('div');card.className='coaching-record';
+ const h=document.createElement('h3');h.textContent=r.associate+' — '+r.type;
+ const meta=document.createElement('div');meta.className='coaching-meta';meta.textContent=[r.department,r.date,r.status,r.followup?'Follow-up: '+r.followup:''].filter(Boolean).join(' · ');
+ const parts=[['Observations',r.observation],['Discussion / associate feedback',r.discussion],['Agreed actions / learning plan',r.action],['Manager / coach',r.owner],['Outcome / follow-up notes',r.outcome]];
+ card.append(h,meta);parts.forEach(([label,value])=>{if(!value)return;const block=document.createElement('div');block.className='coaching-body';const strong=document.createElement('strong');strong.textContent=label+': ';block.append(strong,document.createTextNode(value));card.append(block)});
+ const actions=document.createElement('div');actions.className='coaching-actions';const status=document.createElement('span');status.className='small';status.textContent='Record saved on this device';const del=document.createElement('button');del.className='secondary danger';del.textContent='Delete';del.onclick=()=>{if(!confirm('Delete this coaching record?'))return;state.coachingRecords=state.coachingRecords.filter(x=>x.id!==r.id);save();renderCoaching()};actions.append(status,del);card.append(actions);root.append(card);
+ });
+}
+$('addCoaching').onclick=()=>{
+ const associate=$('coachAssociate').value.trim(); if(!associate){alert('Please enter the associate name.');return;}
+ const date=$('coachDate').value||new Date().toISOString().slice(0,10);
+ const record={id:Date.now().toString(),associate,department:$('coachDepartment').value.trim(),date,type:$('coachType').value,status:$('coachStatus').value,observation:$('coachObservation').value.trim(),discussion:$('coachDiscussion').value.trim(),action:$('coachAction').value.trim(),followup:$('coachFollowup').value,owner:$('coachOwner').value.trim(),outcome:$('coachOutcome').value.trim()};
+ if(!record.observation&&!record.discussion&&!record.action){alert('Please add observations, discussion, or agreed action steps.');return;}
+ state.coachingRecords=state.coachingRecords||[];state.coachingRecords.push(record);
+ ['coachAssociate','coachDepartment','coachObservation','coachDiscussion','coachAction','coachFollowup','coachOwner','coachOutcome'].forEach(id=>$(id).value='');
+ $('coachDate').value=new Date().toISOString().slice(0,10);$('coachType').value='Corrective coaching';$('coachStatus').value='Action plan open';save();renderCoaching();alert('Coaching record saved on this device.');
+};
+$('addEvent').onclick=()=>{const title=$('eventTitle').value.trim(),date=$('eventDate').value;if(!title||!date){alert('Please enter an event name and date.');return;}state.calendarEvents=state.calendarEvents||[];state.calendarEvents.push({id:Date.now().toString(),title,date,time:$('eventTime').value,type:$('eventType').value,notes:$('eventNotes').value.trim()});['eventTitle','eventTime','eventNotes'].forEach(id=>$(id).value='');save();renderCalendar();};
+function addFrom(input,arr){let v=$(input).value.trim();if(!v)return;state[arr].push({title:v});$(input).value='';save();renderAll()}
+$('addEmployee').onclick=()=>{let a=$('employee').value.trim(),b=$('employeeTask').value.trim(),c=$('employeeDue').value;if(!a||!b)return;state.employees.push({title:a+' — '+b,sub:c?'Due '+c:''});['employee','employeeTask','employeeDue'].forEach(x=>$(x).value='');save();renderAll()};
+$('addStock').onclick=()=>{let a=$('stockItem').value.trim(),b=$('stockAction').value.trim();if(!a)return;state.stock.push({title:a,sub:b});$('stockItem').value=$('stockAction').value='';save();renderAll()};
+$('addCondition').onclick=()=>{let a=$('condition').value.trim(),b=$('conditionAction').value.trim();if(!a)return;state.conditions.push({title:a,sub:b});$('condition').value=$('conditionAction').value='';save();renderAll()};
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));$(b.dataset.tab).classList.add('active');document.querySelectorAll(`[data-tab="${b.dataset.tab}"]`).forEach(x=>x.classList.add('active'));window.scrollTo(0,0)});
+$('copyReport').onclick=()=>{let s=`DAILY GROCERY STORE MANAGER REPORT\nDate: ${new Date().toLocaleDateString()}\nSales goal: ${money(state.goal)}\nActual sales: ${money(state.sales)}\nGoal achievement: ${$('achievement').textContent}\nLabor: ${state.labor||'—'}%\nShrink / spoilage: ${money(state.shrink)}\nOut of stocks: ${state.outs||'—'}\nCustomer complaints: ${state.complaints||'—'}\nConference call: ${state.calltime||'Not set'} — ${state.calltopic||''}\nCall-ins: ${callInSummary()}\nNotes: ${state.reportnotes||state.notes||'—'}`;navigator.clipboard?.writeText(s).then(()=>alert('Daily report copied.')).catch(()=>prompt('Copy your report:',s))};
+const d=new Date();$('todayDate').textContent=d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+const coachDateInput=$('coachDate');if(coachDateInput&&!coachDateInput.value)coachDateInput.value=new Date().toISOString().slice(0,10);
+const eventDateInput=$('eventDate');if(eventDateInput&&!eventDateInput.value){const now=new Date();eventDateInput.value=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-')}
+/* ===== Call-ins ===== */
+const CALLIN_LABEL={absent:'Absent',ncns:'No call / no show',tardy:'Tardy'};
+function toMin(t){if(!t)return null;const [h,m]=t.split(':').map(Number);return h*60+m}
+function lateMinutes(e){const a=toMin(e.sched),b=toMin(e.arrived);return(a!==null&&b!==null&&b>a)?b-a:null}
+function callInSummary(){
+ const list=state.callIns||[];if(!list.length)return 'None';
+ return ['absent','ncns','tardy'].map(t=>{
+  const xs=list.filter(e=>e.type===t);if(!xs.length)return '';
+  return xs.length+' '+CALLIN_LABEL[t].toLowerCase()+' ('+xs.map(e=>e.name+((t==='tardy'&&lateMinutes(e))?' '+lateMinutes(e)+' min':'')).join(', ')+')';
+ }).filter(Boolean).join('; ');
+}
+function callInText(){
+ const list=state.callIns||[];
+ let out='CALL-INS — '+new Date().toLocaleDateString();
+ if(!list.length)return out+'\nNone logged.';
+ list.forEach(e=>{
+  const lm=lateMinutes(e);
+  out+='\n• '+e.name+' — '+CALLIN_LABEL[e.type]+(e.dept?' ('+e.dept+')':'')+(e.sched?', scheduled '+fmt12(e.sched):'')+(e.arrived?', arrived '+fmt12(e.arrived):'')+((e.type==='tardy'&&lm)?', '+lm+' min late':'')+(e.reason?'. Reason: '+e.reason:'')+(e.coverage?'. Coverage: '+e.coverage:'');
+ });
+ return out;
+}
+function renderCallIns(){
+ const root=$('callinList');if(!root)return;
+ fillCallinEmployees();
+ try{if(typeof renderSchedules==='function')renderSchedules();}catch(err){}
+ try{if(typeof renderEmployeeDirectory==='function')renderEmployeeDirectory();}catch(err){}
+ const list=state.callIns||[];
+ const c=t=>list.filter(e=>e.type===t).length;
+ $('callinAbsent').textContent=c('absent');$('callinNcns').textContent=c('ncns');$('callinTardy').textContent=c('tardy');
+ $('callinCount').textContent=list.length+' today';
+ const tabBtn=document.querySelector('.nav button[data-tab="callins"]');
+ if(tabBtn)tabBtn.textContent='Call-ins'+(list.length?' ('+list.length+')':'');
+ root.innerHTML='';
+ if(!list.length){root.innerHTML='<p class="muted">No call-ins logged today.</p>';return;}
+ list.forEach(e=>{
+  const card=document.createElement('div');card.className='callin-entry';
+  const top=document.createElement('div');top.className='row';
+  const left=document.createElement('div');left.style.cssText='display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-width:0';
+  const nm=document.createElement('strong');nm.style.fontSize='14px';nm.textContent=e.name;
+  const pill=document.createElement('span');pill.className='pill '+(e.type==='tardy'?'warn':'bad');pill.textContent=CALLIN_LABEL[e.type]||e.type;
+  left.append(nm,pill);
+  const del=document.createElement('button');del.className='secondary';del.type='button';del.textContent='×';del.setAttribute('aria-label','Remove '+e.name);
+  del.onclick=()=>{state.callIns=state.callIns.filter(x=>x.id!==e.id);save();renderCallIns();};
+  top.append(left,del);card.append(top);
+  const lm=lateMinutes(e),bits=[];
+  if(e.dept)bits.push(e.dept);
+  if(e.sched)bits.push('Scheduled '+fmt12(e.sched));
+  if(e.arrived)bits.push('Arrived '+fmt12(e.arrived));
+  if(e.type==='tardy'&&lm)bits.push(lm+' min late');
+  bits.push('Logged '+e.logged);
+  const meta=document.createElement('div');meta.className='line';meta.textContent=bits.join(' · ');card.append(meta);
+  if(e.reason){const r=document.createElement('div');r.className='line';r.textContent='Reason: '+e.reason;card.append(r);}
+  if(e.coverage){const r=document.createElement('div');r.className='line';r.textContent='Coverage / follow-up: '+e.coverage;card.append(r);}
+  const person=(state.employeeDirectory||[]).find(x=>x.name.trim().toLowerCase()===e.name.trim().toLowerCase());
+  const href=person?phoneHref(person.phone):'';
+  if(href){const a=document.createElement('a');a.className='call-link';a.href=href;a.textContent='📞 '+person.phone;card.append(a);}
+  root.append(card);
+ });
+}
+function syncCallinName(){$('callinName').style.display=($('callinEmployee').value==='__other')?'':'none';}
+function fillCallinEmployees(){
+ const sel=$('callinEmployee');if(!sel)return;
+ const prev=sel.value;sel.innerHTML='';
+ const mk=(v,t)=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.append(o);};
+ mk('','Select an employee…');
+ [...(state.employeeDirectory||[])].sort((a,b)=>a.name.localeCompare(b.name)).forEach(p=>mk('emp:'+p.id,p.name));
+ mk('__other','Someone else (type a name)…');
+ sel.value=[...sel.options].some(o=>o.value===prev)?prev:'';
+ syncCallinName();
+}
+$('callinEmployee').addEventListener('change',()=>{syncCallinName();if($('callinEmployee').value==='__other')$('callinName').focus();});
+$('addCallin').onclick=()=>{
+ const sv=$('callinEmployee').value;let name='';
+ if(sv==='__other')name=$('callinName').value.trim();
+ else if(sv.startsWith('emp:')){const per=(state.employeeDirectory||[]).find(x=>'emp:'+x.id===sv);name=per?per.name:'';}
+ if(!name){alert('Please select an associate, or choose "Someone else" and type a name.');return;}
+ state.callIns=state.callIns||[];
+ state.callIns.push({id:Date.now().toString(),name,type:$('callinType').value,dept:$('callinDept').value.trim(),sched:$('callinSched').value,arrived:$('callinArrived').value,reason:$('callinReason').value.trim(),coverage:$('callinCoverage').value.trim(),logged:fmtDateTime(new Date())});
+ ['callinName','callinDept','callinSched','callinArrived','callinReason','callinCoverage'].forEach(id=>$(id).value='');
+ $('callinType').value='absent';$('callinEmployee').value='';syncCallinName();
+ save();renderCallIns();
+};
+$('copyCallins').onclick=()=>{const t=callInText();navigator.clipboard?.writeText(t).then(()=>alert('Call-in summary copied.')).catch(()=>prompt('Copy your summary:',t));};
+
+/* ===== Schedules (PDF / image import, stored in IndexedDB) ===== */
+const PDFJS_BASE='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+let pdfjsPromise=null,schedules=[],schedDate=new Date();
+const ymd=dt=>dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+const parseYmd=str=>{const [y,m,dd]=String(str).split('-').map(Number);return new Date(y,(m||1)-1,dd||1)};
+function weekStartOf(dt){const x=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate());const ws=Number(state.weekStart)||0;x.setDate(x.getDate()-((x.getDay()-ws+7)%7));return x}
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('gsmSchedules',1);r.onupgradeneeded=()=>r.result.createObjectStore('schedules',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+let idbDown=false;const memSchedules=[];
+function memPut(rec){const i=memSchedules.findIndex(x=>x.id===rec.id);if(i>-1)memSchedules[i]=rec;else memSchedules.push(rec);}
+async function dbAllIdb(){const db=await idb();return new Promise((res,rej)=>{const q=db.transaction('schedules').objectStore('schedules').getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);});}
+async function dbAll(){let out=[];try{out=await dbAllIdb();}catch(e){idbDown=true;}return out.concat(memSchedules.filter(m=>!out.some(o=>o.id===m.id)));}
+async function dbPutIdb(rec){const db=await idb();return new Promise((res,rej)=>{const t=db.transaction('schedules','readwrite');t.objectStore('schedules').put(rec);t.oncomplete=()=>res();t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error);});}
+async function dbPut(rec){
+ try{await dbPutIdb(rec);const i=memSchedules.findIndex(x=>x.id===rec.id);if(i>-1)memSchedules.splice(i,1);return;}catch(e1){}
+ try{await dbPutIdb({...rec,pdf:null});return;}catch(e2){}
+ idbDown=true;memPut(rec);
+}
+async function dbDel(id){const i=memSchedules.findIndex(x=>x.id===id);if(i>-1)memSchedules.splice(i,1);try{const db=await idb();return await new Promise((res,rej)=>{const t=db.transaction('schedules','readwrite');t.objectStore('schedules').delete(id);t.oncomplete=()=>res();t.onerror=()=>rej(t.error);});}catch(e){}}
+async function loadSchedules(){try{schedules=await dbAll();}catch(e){schedules=[];$('schedStatus').textContent='Saved schedules are unavailable in this browser mode (storage blocked).';}renderSchedules();}
+function loadPdfJs(){
+ if(window.pdfjsLib&&window.pdfjsLib.GlobalWorkerOptions.workerSrc)return Promise.resolve(window.pdfjsLib);
+ if(pdfjsPromise)return pdfjsPromise;
+ pdfjsPromise=new Promise((resolve,reject)=>{
+  const sc=document.createElement('script');sc.src=PDFJS_BASE+'pdf.min.js';
+  sc.onload=async()=>{try{
+   const res=await fetch(PDFJS_BASE+'pdf.worker.min.js');if(!res.ok)throw new Error('worker');
+   const blob=new Blob([await res.text()],{type:'text/javascript'});
+   window.pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(blob);resolve(window.pdfjsLib);
+  }catch(e){pdfjsPromise=null;reject(e);}};
+  sc.onerror=()=>{pdfjsPromise=null;reject(new Error('load'));};
+  document.head.appendChild(sc);
+ });
+ return pdfjsPromise;
+}
+async function readPdfGrid(pdf){
+ try{
+  const all=[],n=Math.min(pdf.numPages,40);
+  for(let i=1;i<=n;i++){const pg=await pdf.getPage(i),tc=await pg.getTextContent();all.push(tc.items.filter(it=>it.str!==undefined).map(it=>({str:it.str,x:it.transform[4],y:it.transform[5],w:it.width})));}
+  return parseScheduleTextPages(all);
+ }catch(e){return null;}
+}
+async function extractGridFromFile(file){
+ const lib=await loadPdfJs();
+ const pdf=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+ return readPdfGrid(pdf);
+}
+async function pdfToImages(file){
+ const lib=await loadPdfJs();
+ const pdf=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+ const pages=[],n=Math.min(pdf.numPages,12);
+ for(let i=1;i<=n;i++){
+  const page=await pdf.getPage(i),base=page.getViewport({scale:1});
+  const vp=page.getViewport({scale:Math.min(2.5,1700/base.width)});
+  const canvas=document.createElement('canvas');canvas.width=Math.floor(vp.width);canvas.height=Math.floor(vp.height);
+  const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+  await page.render({canvasContext:ctx,viewport:vp}).promise;
+  pages.push(canvas.toDataURL('image/jpeg',0.82));
+ }
+ const grid=await readPdfGrid(pdf);
+ return {pages,total:pdf.numPages,grid};
+}
+function imageToDataUrl(file){return new Promise((res,rej)=>{
+ const url=URL.createObjectURL(file),img=new Image();
+ img.onload=()=>{const sc=Math.min(1,1800/img.width),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',0.85));};
+ img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('image'));};img.src=url;
+});}
+let viewerZoom=0;const ZOOMS=[100,150,200,300,400];
+function openViewer(rec){
+ $('viewerTitle').textContent=rec.title||rec.fileName||'Schedule';
+ const body=$('viewerBody');body.innerHTML='';viewerZoom=0;
+ rec.pages.forEach((src,i)=>{const im=document.createElement('img');im.src=src;im.alt='Schedule page '+(i+1);im.style.width=ZOOMS[0]+'%';body.append(im);});
+ $('schedViewer').style.display='flex';document.body.style.overflow='hidden';body.scrollTop=0;
+}
+function setZoom(delta){viewerZoom=Math.max(0,Math.min(ZOOMS.length-1,viewerZoom+delta));document.querySelectorAll('#viewerBody img').forEach(im=>im.style.width=ZOOMS[viewerZoom]+'%');}
+function closeViewer(){$('schedViewer').style.display='none';document.body.style.overflow='';$('viewerBody').innerHTML='';}
+$('zoomIn').onclick=()=>setZoom(1);$('zoomOut').onclick=()=>setZoom(-1);$('viewerClose').onclick=closeViewer;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('schedViewer').style.display!=='none')closeViewer();});
+function schedEntry(rec){
+ const card=document.createElement('div');card.className='sched-entry';
+ const h=document.createElement('strong');h.style.cssText='display:block;font-size:14px;color:var(--ink)';h.textContent=rec.title||rec.fileName||'Schedule';
+ const meta=document.createElement('div');meta.className='small';
+ meta.textContent=rec.pages.length+' page'+(rec.pages.length===1?'':'s')+' · imported '+new Date(rec.created).toLocaleDateString()+((rec.total&&rec.total>rec.pages.length)?' · first '+rec.pages.length+' of '+rec.total+' pages':'');
+ const img=document.createElement('img');img.src=rec.pages[0];img.alt='Schedule preview';
+ img.style.cssText='width:100%;max-height:240px;object-fit:cover;object-position:top left;border:1px solid var(--line);border-radius:8px;margin-top:8px;background:#fff;cursor:zoom-in';
+ img.onclick=()=>openViewer(rec);
+ const btns=document.createElement('div');btns.className='btns';
+ const open=document.createElement('button');open.className='secondary';open.type='button';open.textContent='🔍 Open full screen';open.onclick=()=>openViewer(rec);btns.append(open);
+ if(rec.pdf){const pdfBtn=document.createElement('button');pdfBtn.className='secondary';pdfBtn.type='button';pdfBtn.textContent='Open original PDF';
+  pdfBtn.onclick=()=>{const u=URL.createObjectURL(rec.pdf);window.open(u,'_blank');setTimeout(()=>URL.revokeObjectURL(u),60000);};btns.append(pdfBtn);}
+ if(rec.pdf&&rec.grid===undefined){const ex=document.createElement('button');ex.className='secondary';ex.type='button';ex.textContent='Read daily shifts';
+  ex.onclick=async()=>{ex.disabled=true;ex.textContent='Reading…';try{rec.grid=(await extractGridFromFile(rec.pdf))||null;await dbPut(rec);await loadSchedules();$('schedStatus').textContent=rec.grid?'Daily shifts read from the PDF.':'No names/shifts could be read from that PDF.';}catch(e){ex.disabled=false;ex.textContent='Read daily shifts';alert("Couldn't load the PDF reader. Connect to the internet and try again.");}};btns.append(ex);}
+ const del=document.createElement('button');del.className='secondary danger';del.type='button';del.textContent='Delete';
+ del.onclick=async()=>{if(!confirm('Delete this imported schedule?'))return;try{await dbDel(rec.id);}catch(e){}await loadSchedules();};btns.append(del);
+ card.append(h,meta,img,btns);return card;
+}
+/*PARSER-START*/
+const SHIFT_RE=/(\d{1,2}:\d{2}\s?[AP]M)\s*-\s*(\d{1,2}:\d{2}\s?[AP]M)/i;
+const HEAD_DATE_RE=/^(?:(?:Sun|Mon|Tue|Wed|Thu|Fri|Sat)\s+)?(\d{1,2})\/(\d{1,2})\/(\d{4})$/;
+function timeToMin(t){const m=String(t).match(/(\d{1,2}):(\d{2})\s?([AP])M/i);if(!m)return 99999;let h=(+m[1])%12;if(m[3].toUpperCase()==='P')h+=12;return h*60+(+m[2]);}
+function mergeLines(items,tol){
+ const arr=items.slice().sort((a,b)=>b.y-a.y||a.x-b.x),lines=[];
+ arr.forEach(it=>{const last=lines[lines.length-1];if(last&&Math.abs(last.y-it.y)<tol)last.parts.push(it);else lines.push({y:it.y,parts:[it]});});
+ return lines.map(l=>({y:l.y,str:l.parts.sort((a,b)=>a.x-b.x).map(p=>p.str.trim()).filter(Boolean).join(' ').replace(/\s+/g,' ').trim()})).filter(l=>l.str);
+}
+function tidyName(n){return n.replace(/(^|[\s,])([a-z])/g,(m,p,c)=>p+c.toUpperCase());}
+function parseSchedulePage(rawItems,carry){
+ const items=rawItems.filter(i=>i.str&&i.str.trim());
+ const heads0=items.map(it=>{const m=it.str.trim().match(HEAD_DATE_RE);return m?{it,key:m[3]+'-'+m[1].padStart(2,'0')+'-'+m[2].padStart(2,'0')}:null;}).filter(Boolean);
+ if(heads0.length<2)return null;
+ const groups=[];heads0.forEach(h=>{const g=groups.find(g=>Math.abs(g[0].it.y-h.it.y)<4);if(g)g.push(h);else groups.push([h]);});
+ const heads=groups.sort((a,b)=>b.length-a.length)[0];
+ if(heads.length<2)return null;
+ heads.sort((a,b)=>(a.it.x+a.it.w/2)-(b.it.x+b.it.w/2));
+ const centers=heads.map(h=>h.it.x+h.it.w/2),spacing=(centers[centers.length-1]-centers[0])/(centers.length-1);
+ const dayLeft=centers[0]-spacing/2,dayRight=centers[centers.length-1]+spacing/2,headY=heads[0].it.y;
+ const near=s=>items.find(i=>i.str.trim()===s&&Math.abs(i.y-headY)<30);
+ const jobH=near('Job'),empH=near('Employee');
+ const empRight=(jobH&&empH)?(empH.x+(jobH.x+jobH.w/2))/2:dayLeft-spacing*1.7;
+ let dept=carry||'';
+ const deptItem=items.find(i=>/^Kroger\/.+\/[^\/]+$/.test(i.str.trim()));
+ if(deptItem)dept=deptItem.str.trim().split('/').pop().trim();
+ const pageItem=items.find(i=>i.str.trim()==='Page');
+ const footY=pageItem?pageItem.y:null;
+ const body=items.filter(i=>i.y<headY-3&&!(footY!==null&&Math.abs(i.y-footY)<3)&&!/^Kroger\//.test(i.str.trim()));
+ const nameItems=body.filter(i=>i.x<empRight);
+ const nameLines=mergeLines(nameItems,2.5),blocks=[],gap=spacing*0.17;
+ nameLines.forEach(l=>{const last=blocks[blocks.length-1];if(last&&last.y-l.y<gap){last.name+=' '+l.str;}else blocks.push({y:l.y,name:l.str});});
+ const rows=[];
+ blocks.forEach((b,bi)=>{
+  const top=b.y+3,bottom=bi+1<blocks.length?blocks[bi+1].y+3:-1e9;
+  const inBlock=body.filter(i=>i.y<=top&&i.y>bottom);
+  const jobLines=mergeLines(inBlock.filter(i=>i.x>=empRight&&(i.x+i.w/2)<dayLeft),2.5);
+  const job=jobLines.map(l=>l.str).join(' ');
+  const shifts={},any=[];
+  heads.forEach((h,ci)=>{
+   const c=centers[ci];
+   const colItems=inBlock.filter(i=>{const cx=i.x+i.w/2;return cx>=dayLeft&&cx<=dayRight&&Math.abs(cx-c)<=spacing/2;});
+   if(!colItems.length)return;
+   const list=[];
+   mergeLines(colItems,2.5).forEach(l=>{
+    const m=l.str.match(SHIFT_RE);
+    if(m){list.push({t:m[1].replace(/\s/g,'').toUpperCase()+'–'+m[2].replace(/\s/g,'').toUpperCase(),x:/\(x-?\)?/i.test(l.str),desc:''});}
+    else if(list.length&&list[list.length-1].t){list[list.length-1].desc=(list[list.length-1].desc+' '+l.str).trim();}
+    else list.push({t:'',x:false,desc:l.str});
+   });
+   list.forEach(s=>{if(s.t&&s.desc){s.desc=s.desc.indexOf('/')>-1?s.desc.slice(s.desc.indexOf('/')+1).trim():s.desc;}});
+   if(list.length){shifts[h.key]=list;any.push(h.key);}
+  });
+  if(any.length)rows.push({dept,name:tidyName(b.name),job,shifts});
+ });
+ return {dates:heads.map(h=>h.key),rows,dept};
+}
+function parseScheduleTextPages(pages){
+ const dates=new Set(),rows=[];let dept='';
+ pages.forEach(items=>{const r=parseSchedulePage(items,dept);if(!r)return;dept=r.dept;r.dates.forEach(d=>dates.add(d));r.rows.forEach(x=>rows.push(x));});
+ return rows.length?{dates:[...dates].sort(),rows}:null;
+}
+/*PARSER-END*/
+
+let schedDeptFilter='';
+function phoneForName(n){
+ const parts=String(n).split(','),last=(parts[0]||'').trim().toLowerCase(),first=((parts[1]||'').trim().split(/\s+/)[0]||'').toLowerCase();
+ if(!last||!first)return '';
+ const p=(state.employeeDirectory||[]).find(x=>{const w=x.name.toLowerCase().split(/[\s,]+/);return w.includes(last)&&w.includes(first);});
+ return p?p.phone:'';
+}
+function minStart(p){return Math.min(...p.shifts.map(sh=>sh.t?timeToMin(sh.t.split('–')[0]):99999));}
+function rosterFor(dayKey){
+ const recs=schedules.filter(r=>r.grid&&r.grid.dates&&r.grid.dates.includes(dayKey)).sort((a,b)=>String(b.created).localeCompare(String(a.created)));
+ if(!recs.length)return null;
+ const rec=recs[0],order=[],groups={};
+ rec.grid.rows.forEach(r=>{const sh=r.shifts[dayKey];if(!sh||!sh.length)return;if(!groups[r.dept]){groups[r.dept]=[];order.push(r.dept);}groups[r.dept].push({name:r.name,job:r.job,shifts:sh});});
+ order.forEach(d=>groups[d].sort((a,b)=>minStart(a)-minStart(b)||a.name.localeCompare(b.name)));
+ return {rec,order,groups};
+}
+function nameKey(n){return String(n).toLowerCase().split(/[\s,]+/).filter(Boolean).sort().join(' ');}
+function callinForPerson(person){
+ const k=nameKey(person.name),hits=(state.callIns||[]).filter(e=>nameKey(e.name)===k);
+ return hits.find(e=>e.type!=='tardy')||hits[0]||null;
+}
+function callinGapNote(root,dayKey,matched){
+ if(dayKey!==ymd(new Date()))return;
+ const extra=(state.callIns||[]).filter(e=>!matched.has(e.id));
+ if(!extra.length)return;
+ const box=document.createElement('div');box.style.cssText='margin-top:14px;padding:10px 12px;border:1px solid #f0c9c5;border-left:4px solid #b42318;border-radius:10px;background:#fdf3f2';
+ const h=document.createElement('strong');h.style.fontSize='13px';h.textContent='Called in but not found on this schedule ('+extra.length+')';box.append(h);
+ extra.forEach(e=>{
+  const row=document.createElement('div');row.style.cssText='margin-top:7px;font-size:13px';
+  const nm=document.createElement('strong');nm.textContent=e.name;
+  const pl=document.createElement('span');pl.className='pill '+(e.type==='tardy'?'warn':'bad');pl.style.marginLeft='8px';pl.textContent=CALLIN_LABEL[e.type]||'Called in';
+  row.append(nm,pl);
+  const bits=[];if(e.dept)bits.push(e.dept);if(e.reason)bits.push('Reason: '+e.reason);if(e.coverage)bits.push('Coverage: '+e.coverage);
+  if(bits.length){const l=document.createElement('div');l.className='small';l.textContent=bits.join(' · ');row.append(l);}
+  box.append(row);
+ });
+ const n=document.createElement('div');n.className='small';n.style.marginTop='8px';n.textContent='They may be scheduled under a different spelling, in another department’s schedule, or called in for a day without a shift.';box.append(n);
+ root.append(box);
+}
+function callinForName(n,dayKey){
+ if(dayKey!==ymd(new Date()))return null;
+ const parts=String(n).split(','),last=(parts[0]||'').trim().toLowerCase().split(/[\s-]+/).filter(Boolean),first=((parts[1]||'').trim().split(/\s+/)[0]||'').toLowerCase();
+ if(!last.length||!first)return null;
+ const hits=(state.callIns||[]).filter(e=>{const w=String(e.name).toLowerCase().split(/[\s,-]+/).filter(Boolean);return w.includes(first)&&last.every(x=>w.includes(x));});
+ return hits.find(e=>e.type!=='tardy')||hits[0]||null;
+}
+function renderRoster(dayKey){
+ const root=$('dailyRoster');if(!root)return false;root.innerHTML='';
+ const r=rosterFor(dayKey);if(!r)return false;
+ const total=r.order.reduce((n,d)=>n+r.groups[d].length,0);
+ const info=document.createElement('div');info.className='small';info.style.marginBottom='8px';
+ let outCount=0;const matchedCallIns=new Set();r.order.forEach(d=>r.groups[d].forEach(pp=>{const m=callinForName(pp.name,dayKey);if(m){outCount++;matchedCallIns.add(m.id);}}));
+ info.textContent=total+' associate'+(total===1?'':'s')+' scheduled · from '+(r.rec.title||r.rec.fileName||'imported schedule');root.append(info);
+ if(outCount){const ci=document.createElement('div');ci.style.marginBottom='8px';const pl=document.createElement('span');pl.className='pill bad';pl.textContent=outCount+' called in today';ci.append(pl);root.append(ci);}
+ if(!total){const p=document.createElement('p');p.className='muted';p.textContent='No one is scheduled on this day in the imported schedule.';root.append(p);callinGapNote(root,dayKey,matchedCallIns);return true;}
+ if(!r.order.includes(schedDeptFilter))schedDeptFilter='';
+ const sel=document.createElement('select');
+ const o0=document.createElement('option');o0.value='';o0.textContent='All departments ('+total+')';sel.append(o0);
+ r.order.forEach(d=>{const o=document.createElement('option');o.value=d;o.textContent=d+' ('+r.groups[d].length+')';sel.append(o);});
+ sel.value=schedDeptFilter;sel.onchange=()=>{schedDeptFilter=sel.value;renderRoster(dayKey);};root.append(sel);
+ r.order.filter(d=>!schedDeptFilter||d===schedDeptFilter).forEach(d=>{
+  const h=document.createElement('div');h.style.cssText='font-weight:800;background:var(--soft);padding:7px 10px;border-radius:8px;margin-top:12px';h.textContent=d+' · '+r.groups[d].length;root.append(h);
+  r.groups[d].forEach(pp=>{
+   const card=document.createElement('div');card.className='callin-entry';
+   const nm=document.createElement('strong');nm.style.fontSize='14px';nm.textContent=pp.name;card.append(nm);
+   const ci=callinForName(pp.name,dayKey);
+   if(ci){
+    const b=document.createElement('span');b.className='pill '+(ci.type==='tardy'?'warn':'bad');b.style.marginLeft='8px';
+    const lm=lateMinutes(ci);
+    b.textContent=(CALLIN_LABEL[ci.type]||'Called in')+(ci.type==='tardy'&&lm?' · '+lm+' min late':'');card.append(b);
+    if(ci.type!=='tardy'){card.style.background='#fdf3f2';card.style.borderLeft='4px solid #b42318';card.style.paddingLeft='8px';}
+   }
+   const ph=phoneForName(pp.name),href=ph?phoneHref(ph):'';
+   if(href){const a=document.createElement('a');a.className='call-link';a.href=href;a.textContent='  📞 '+ph;a.setAttribute('aria-label','Call '+pp.name);card.append(a);}
+   if(pp.job){const j=document.createElement('div');j.className='line';j.textContent=pp.job;card.append(j);}
+   pp.shifts.forEach(sh=>{
+    const l=document.createElement('div');l.style.cssText='font-size:13px;margin-top:3px';
+    l.textContent=sh.t?(sh.t.replace('–',' – ')+(sh.desc?' · '+sh.desc+(sh.x?' (other dept)':''):'')):sh.desc;
+    card.append(l);
+   });
+   if(ci){
+    const bits=[];if(ci.reason)bits.push('Reason: '+ci.reason);if(ci.coverage)bits.push('Coverage / follow-up: '+ci.coverage);if(ci.type==='tardy'&&ci.arrived)bits.push('Arrived '+fmt12(ci.arrived));
+    bits.forEach(t=>{const d=document.createElement('div');d.className='line';d.style.color='#b42318';d.textContent=t;card.append(d);});
+   }
+   root.append(card);
+  });
+ });
+ callinGapNote(root,dayKey,matchedCallIns);
+ return true;
+}
+
+function renderSchedules(){
+ if(!$('dailySchedList'))return;
+ $('weekStart').value=String(Number(state.weekStart)||0);
+ $('schedDate').value=ymd(schedDate);
+ $('schedCount').textContent=schedules.length+' saved';
+ const day=ymd(schedDate),ws=weekStartOf(schedDate),we=new Date(ws);we.setDate(we.getDate()+6);
+ const fmt=dt=>dt.toLocaleDateString(undefined,{month:'short',day:'numeric'});
+ $('dailyHeading').textContent='Daily schedule · '+schedDate.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});
+ $('weeklyHeading').textContent='Weekly schedule · '+fmt(ws)+' – '+fmt(we);
+ const sorted=[...schedules].sort((a,b)=>String(a.created).localeCompare(String(b.created)));
+ const daily=sorted.filter(r=>r.kind==='daily'&&r.date===day);
+ const weekly=sorted.filter(r=>r.kind==='weekly'&&ymd(weekStartOf(parseYmd(r.date)))===ymd(ws));
+ const dRoot=$('dailySchedList'),wRoot=$('weeklySchedList');dRoot.innerHTML='';wRoot.innerHTML='';
+ const hasRoster=renderRoster(day);
+ if(!daily.length&&!hasRoster){const unread=weekly.some(r=>r.pdf&&r.grid===undefined);const p=document.createElement('p');p.className='muted';p.textContent=unread?'No daily schedule for this day yet. Tap "Read daily shifts" on the weekly schedule below to split it into days.':(weekly.length?'No shifts could be read for this day. See the weekly schedule below.':'No daily schedule imported for this day. Use "Import a schedule" below.');dRoot.append(p);}
+ daily.forEach(r=>dRoot.append(schedEntry(r)));
+ if(!weekly.length){const p=document.createElement('p');p.className='muted';p.textContent='No weekly schedule imported for this week.';wRoot.append(p);}
+ weekly.forEach(r=>wRoot.append(schedEntry(r)));
+}
+function shiftSchedDay(n){schedDate=new Date(schedDate.getFullYear(),schedDate.getMonth(),schedDate.getDate()+n);renderSchedules();}
+$('schedPrev').onclick=()=>shiftSchedDay(-1);$('schedNext').onclick=()=>shiftSchedDay(1);
+$('schedToday').onclick=()=>{schedDate=new Date();renderSchedules();};
+$('schedDate').onchange=()=>{if($('schedDate').value){schedDate=parseYmd($('schedDate').value);renderSchedules();}};
+$('weekStart').onchange=()=>{state.weekStart=Number($('weekStart').value)||0;save();renderSchedules();};
+$('schedImportDate').value=ymd(new Date());
+function syncImportLabel(){$('schedImportDateLabel').textContent=$('schedKind').value==='weekly'?'Any date in that week':'Schedule date';}
+$('schedKind').onchange=syncImportLabel;syncImportLabel();
+$('schedImport').onclick=async()=>{
+ const f=$('schedFile').files[0],status=$('schedStatus'),btn=$('schedImport');
+ if(!f){status.textContent='Choose a PDF or a photo of the schedule first.';return;}
+ const date=$('schedImportDate').value;if(!date){status.textContent='Choose the schedule date.';return;}
+ const isPdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name);
+ btn.disabled=true;status.textContent=isPdf?'Reading PDF… this can take a few seconds.':'Importing image…';
+ let stage='reading the file';
+ try{
+  let pages,total=1,grid=null;
+  if(isPdf){({pages,total,grid}=await pdfToImages(f));}else{pages=[await imageToDataUrl(f)];}
+  stage='saving on this device';
+  const rec={id:Date.now().toString(),kind:$('schedKind').value,date,title:$('schedTitle').value.trim(),fileName:f.name,pages,total,grid:grid||null,pdf:isPdf?f:null,created:new Date().toISOString()};
+  try{await dbPut(rec);}catch(e1){rec.pdf=null;await dbPut(rec);}
+  schedDate=parseYmd(date);await loadSchedules();
+  $('schedFile').value='';$('schedTitle').value='';
+  status.textContent='Imported '+pages.length+' page'+(pages.length===1?'':'s')+'.'+(total>pages.length?' (Only the first '+pages.length+' of '+total+' pages were saved.)':'')+(grid?' Read '+grid.rows.length+' shift rows for '+grid.dates.length+' day'+(grid.dates.length===1?'':'s')+'. Open the Daily view to see each day.':(isPdf?' Could not read names and shifts from this PDF, so only the pages were saved.':''));
+  if(idbDown)status.textContent+=' ⚠ Your browser is blocking storage, so this schedule is kept for this session only and will be lost when you close or reload the page.';
+ }catch(e){
+  status.textContent=isPdf&&(!window.pdfjsLib)?"Couldn't load the PDF reader. Connect to the internet and try again, or import a photo/screenshot of the schedule instead.":"Couldn't import that file while "+stage+" ("+((e&&(e.message||e.name))||'unknown error')+"). Try again, or import a screenshot of the schedule instead.";
+ }finally{btn.disabled=false;}
+};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&localDayStamp()!==morningToday)location.reload();});
+window.addEventListener('pageshow',e=>{if(e.persisted&&localDayStamp()!==morningToday)location.reload();});
+loadSchedules();
+
+/* ===== Calendar import (.ics from Google Calendar / Outlook) ===== */
+const ICS_TYPE='Imported calendar',ICS_DOW={SU:0,MO:1,TU:2,WE:3,TH:4,FR:5,SA:6};
+function icsUnescape(v){return String(v).replace(/\\[nN]/g,'\n').replace(/\\,/g,',').replace(/\\;/g,';').replace(/\\\\/g,'\\');}
+function parseIcsDate(v,params){
+ v=String(v).trim();
+ let m=v.match(/^(\d{4})(\d{2})(\d{2})$/);
+ if(m)return {date:new Date(+m[1],m[2]-1,+m[3]),allDay:true};
+ m=v.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})?(Z)?$/);
+ if(!m)return null;
+ const date=m[7]?new Date(Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0))):new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0));
+ return {date,allDay:false};
+}
+function parseIcs(text){
+ const lines=String(text).replace(/\r\n/g,'\n').replace(/\r/g,'\n').replace(/\n[ \t]/g,'').split('\n');
+ const events=[];let cur=null;
+ for(const line of lines){
+  if(line==='BEGIN:VEVENT'){cur={ex:[]};continue;}
+  if(line==='END:VEVENT'){if(cur)events.push(cur);cur=null;continue;}
+  if(!cur)continue;
+  const idx=line.indexOf(':');if(idx<0)continue;
+  const parts=line.slice(0,idx).split(';'),val=line.slice(idx+1),name=parts[0].toUpperCase(),params={};
+  parts.slice(1).forEach(x=>{const [k,v]=x.split('=');if(k)params[k.toUpperCase()]=v;});
+  if(name==='SUMMARY')cur.summary=icsUnescape(val);
+  else if(name==='LOCATION')cur.location=icsUnescape(val);
+  else if(name==='UID')cur.uid=val.trim();
+  else if(name==='STATUS')cur.status=val.trim();
+  else if(name==='DTSTART')cur.start=parseIcsDate(val,params);
+  else if(name==='DTEND')cur.end=parseIcsDate(val,params);
+  else if(name==='RRULE')cur.rrule=val.trim();
+  else if(name==='EXDATE')val.split(',').forEach(x=>{const d=parseIcsDate(x,params);if(d)cur.ex.push(ymd(d.date));});
+  else if(name==='RECURRENCE-ID')cur.recId=parseIcsDate(val,params);
+ }
+ return events;
+}
+function expandIcsEvent(ev,from,to,exSet){
+ const s=ev.start;if(!s)return [];
+ const sd=new Date(s.date.getFullYear(),s.date.getMonth(),s.date.getDate()),out=[];
+ const inWin=d=>d>=from&&d<=to;
+ if(!ev.rrule){if(inWin(sd))out.push(sd);return out;}
+ const r={};ev.rrule.split(';').forEach(x=>{const [k,v]=x.split('=');if(k)r[k.toUpperCase()]=v;});
+ const freq=r.FREQ,interval=Math.max(1,parseInt(r.INTERVAL||'1',10)),maxCount=r.COUNT?parseInt(r.COUNT,10):Infinity;
+ let until=null;if(r.UNTIL){const u=parseIcsDate(r.UNTIL,{});if(u)until=new Date(u.date.getFullYear(),u.date.getMonth(),u.date.getDate(),23,59,59);}
+ const byday=r.BYDAY?r.BYDAY.split(',').map(x=>{const m=x.match(/^([+-]?\d+)?([A-Z]{2})$/);return m?{n:m[1]?parseInt(m[1],10):0,dow:ICS_DOW[m[2]]}:null}).filter(Boolean):[];
+ const bymd=r.BYMONTHDAY?r.BYMONTHDAY.split(',').map(Number):[];
+ const sUTC=Date.UTC(sd.getFullYear(),sd.getMonth(),sd.getDate()),sMon=(sd.getDay()+6)%7;
+ let count=0;
+ for(let d=new Date(sd);d<=to;d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)){
+  if(until&&d>until)break;
+  const diff=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-sUTC)/864e5);
+  let ok=false;
+  if(freq==='DAILY')ok=diff%interval===0;
+  else if(freq==='WEEKLY'){const wk=Math.floor((diff+sMon)/7);ok=wk%interval===0&&(byday.length?byday.some(b=>b.dow===d.getDay()):d.getDay()===sd.getDay());}
+  else if(freq==='MONTHLY'){
+   const md=(d.getFullYear()-sd.getFullYear())*12+d.getMonth()-sd.getMonth();
+   if(md%interval===0){
+    const dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+    if(bymd.length)ok=bymd.some(x=>x>0?x===d.getDate():dim+x+1===d.getDate());
+    else if(byday.length)ok=byday.some(b=>b.dow===d.getDay()&&(!b.n||(b.n>0?Math.ceil(d.getDate()/7)===b.n:Math.floor((dim-d.getDate())/7)+1===-b.n)));
+    else ok=d.getDate()===sd.getDate();
+   }
+  }
+  else if(freq==='YEARLY')ok=(d.getFullYear()-sd.getFullYear())%interval===0&&d.getMonth()===sd.getMonth()&&d.getDate()===sd.getDate();
+  else ok=diff===0;
+  if(!ok)continue;
+  count++;if(count>maxCount)break;
+  if(inWin(d)&&!exSet.has(ymd(d)))out.push(new Date(d));
+ }
+ return out;
+}
+async function importIcsFiles(files,days){
+ const t=new Date(),from=new Date(t.getFullYear(),t.getMonth(),t.getDate()),to=new Date(from.getFullYear(),from.getMonth(),from.getDate()+days,23,59,59);
+ let all=[];for(const f of files)all=all.concat(parseIcs(await f.text()));
+ const overrides={};
+ all.forEach(e=>{if(e.recId&&e.uid){(overrides[e.uid]=overrides[e.uid]||new Set()).add(ymd(e.recId.date));}});
+ const pad=n=>String(n).padStart(2,'0');let made=[];
+ all.forEach(e=>{
+  if(!e.start||(e.status&&e.status.toUpperCase()==='CANCELLED'))return;
+  const exSet=new Set(e.ex||[]);
+  if(!e.recId&&e.uid&&overrides[e.uid])overrides[e.uid].forEach(x=>exSet.add(x));
+  expandIcsEvent(e,from,to,exSet).forEach(d=>{
+   const sv=e.start,notes=[];
+   if(!sv.allDay&&e.end&&e.end.date>sv.date){const en=new Date(d.getFullYear(),d.getMonth(),d.getDate(),sv.date.getHours(),sv.date.getMinutes()+Math.round((e.end.date-sv.date)/60000));notes.push('Ends '+fmtDateTime(en));}
+   if(sv.allDay&&e.end&&(e.end.date-sv.date)>864e5*1.5)notes.push('Multi-day event');
+   if(e.location)notes.push(e.location);
+   made.push({id:'ics-'+(e.uid||e.summary||'event')+'-'+ymd(d),title:e.summary||'(No title)',date:ymd(d),time:sv.allDay?'':pad(sv.date.getHours())+':'+pad(sv.date.getMinutes()),type:ICS_TYPE,notes:notes.join(' · ')});
+  });
+ });
+ let truncated=false;if(made.length>600){made=made.slice(0,600);truncated=true;}
+ const ids=new Set(made.map(m=>m.id));
+ state.calendarEvents=(state.calendarEvents||[]).filter(x=>!ids.has(x.id)).concat(made);
+ save();renderCalendar();return {n:made.length,truncated};
+}
+$('importIcs').onclick=async()=>{
+ const files=[...$('icsFile').files],status=$('icsStatus'),days=Number($('icsRange').value)||30;
+ if(!files.length){status.textContent='Choose a .ics calendar file first.';return;}
+ status.textContent='Importing…';
+ try{
+  const r=await importIcsFiles(files,days);
+  status.textContent=r.n?('Imported '+r.n+' event'+(r.n===1?'':'s')+' for the next '+days+' days.'+(r.truncated?' (Limited to the first 600.)':'')):'No upcoming events found in that file for the next '+days+' days.';
+  $('icsFile').value='';
+ }catch(e){status.textContent="Couldn't read that file. Make sure it's a .ics calendar export.";}
+};
+$('removeImported').onclick=()=>{
+ const n=(state.calendarEvents||[]).filter(x=>x.type===ICS_TYPE).length,status=$('icsStatus');
+ if(!n){status.textContent='There are no imported events to remove.';return;}
+ if(!confirm('Remove '+n+' imported calendar event'+(n===1?'':'s')+'? Events you added yourself are kept.'))return;
+ state.calendarEvents=state.calendarEvents.filter(x=>x.type!==ICS_TYPE);save();renderCalendar();status.textContent='Removed '+n+' imported event'+(n===1?'':'s')+'.';
+};
+$('showPastEvents').onchange=()=>renderCalendar();
+
+const CALL_MIN=30;
+function fmt12(hhmm){const [h,m]=String(hhmm).split(':').map(Number);return ((h%12)||12)+':'+String(m).padStart(2,'0')+' '+(h<12?'AM':'PM');}
+function fmtDateTime(d){return fmt12(String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'));}
+function updateCallStatus(){
+ const box=$('callCountdown'),sum=$('morningCallSummary');if(!box||!sum)return;
+ const pct=$('morningCallProgress').textContent;
+ if(!state.calltime){box.textContent='Set a call time to see the countdown.';box.style.background='#f6f9f6';sum.textContent='No call time set · '+pct;return;}
+ const [h,m]=state.calltime.split(':').map(Number);
+ const now=new Date(),start=new Date();start.setHours(h,m,0,0);
+ const end=new Date(start.getTime()+CALL_MIN*60000);
+ const diff=Math.round((start-now)/60000),rem=Number(state.callReminder)||0,t=fmt12(state.calltime);
+ let msg,short,bg='#f6f9f6';
+ if(diff>rem){
+  const hrs=Math.floor(diff/60),mins=diff%60,when=(hrs?hrs+'h ':'')+mins+'m';
+  msg='Call at '+t+' · starts in '+when+(rem?' · reminder at '+fmtDateTime(new Date(start.getTime()-rem*60000)):'');
+  short=t+' · in '+when;
+ }else if(diff>0){
+  msg='⏰ Call starts in '+diff+' min ('+t+'). Review sales, labor, staffing, inventory and customer concerns now.';
+  short='Starts in '+diff+' min';bg='#fff8e9';
+ }else if(diff>-CALL_MIN){
+  msg='📞 Call in progress ('+t+'–'+fmtDateTime(end)+'). Tap Join morning call below.';
+  short='Call in progress';bg='#e7f2e9';
+ }else{
+  msg="Today's call has ended. Next call: tomorrow at "+t+'.';
+  short='Next: tomorrow '+t;
+ }
+ box.textContent=msg;box.style.background=bg;sum.textContent=short+' · '+pct;
+}
+setInterval(updateCallStatus,30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateCallStatus();});
+$('downloadCallIcs').onclick=()=>{
+ if(!state.calltime){alert('Set a call time first.');return;}
+ const pad=n=>String(n).padStart(2,'0');
+ const ics=d=>d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'T'+pad(d.getHours())+pad(d.getMinutes())+'00';
+ const esc=t=>String(t).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+ const [h,m]=state.calltime.split(':').map(Number);
+ const start=new Date();start.setHours(h,m,0,0);if(start<new Date())start.setDate(start.getDate()+1);
+ const end=new Date(start.getTime()+CALL_MIN*60000),rem=Number(state.callReminder)||0;
+ const url=(state.teamsMeeting&&state.teamsMeeting.url)||'';
+ const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Grocery Store Manager//EN','CALSCALE:GREGORIAN','BEGIN:VEVENT',
+  'UID:morning-call-'+Date.now()+'@grocery-store-manager','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z',
+  'DTSTART:'+ics(start),'DTEND:'+ics(end),'RRULE:FREQ=DAILY',
+  'SUMMARY:'+esc(state.calltopic||'Morning conference call'),
+  'DESCRIPTION:'+esc('Morning conference call. Review sales, labor, staffing, inventory and customer concerns before joining.'+(url?'\nJoin: '+url:''))];
+ if(url)lines.push('URL:'+url);
+ if(rem)lines.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Morning conference call','TRIGGER:-PT'+rem+'M','END:VALARM');
+ lines.push('END:VEVENT','END:VCALENDAR');
+ const blob=new Blob([lines.join('\r\n')],{type:'text/calendar'}),a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download='morning-conference-call.ics';document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+function applyMorningCollapse(){
+ const c=!!state.morningCollapsed;
+ $('morningCallBody').style.display=c?'none':'';
+ const btn=$('toggleMorningCall');
+ btn.textContent=c?'▼ Expand':'▲ Minimize';
+ btn.setAttribute('aria-expanded',c?'false':'true');
+}
+$('toggleMorningCall').onclick=()=>{state.morningCollapsed=!state.morningCollapsed;save();applyMorningCollapse();};
+applyMorningCollapse();
+
+/* ===== Tasks tab ===== */
+if(!Array.isArray(state.tasks))state.tasks=[];
+let taskDraftPhotos=[];const taskPhotoCache={};
+function tdb(){return new Promise((res,rej)=>{const r=indexedDB.open('gsmTasks',1);r.onupgradeneeded=()=>r.result.createObjectStore('photos',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+async function tPhotoPut(id,photos){try{const db=await tdb();return await new Promise((res,rej)=>{const t=db.transaction('photos','readwrite');t.objectStore('photos').put({id,photos});t.oncomplete=()=>res();t.onerror=()=>rej(t.error);});}catch(e){}}
+async function tPhotoDel(id){try{const db=await tdb();return await new Promise((res,rej)=>{const t=db.transaction('photos','readwrite');t.objectStore('photos').delete(id);t.oncomplete=()=>res();t.onerror=()=>rej(t.error);});}catch(e){}}
+async function tPhotoAll(){const db=await tdb();return new Promise((res,rej)=>{const q=db.transaction('photos').objectStore('photos').getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);});}
+function tFmt(v){if(!v)return'';const[h,m]=v.split(':').map(Number);return((h%12)||12)+':'+String(m).padStart(2,'0')+' '+(h<12?'AM':'PM');}
+function taskEmp(id){return(state.employeeDirectory||[]).find(x=>x.id===id);}
+function taskPhone(t){const e=taskEmp(t.empId);return((e&&e.phone)||t.phone||'').trim();}
+function compressImage(file){return new Promise((res,rej)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(1,1280/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',0.75));};img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('bad image'));};img.src=url;});}
+function dataUrlToFile(d,name){const b=atob(d.split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new File([u],name,{type:'image/jpeg'});}
+function taskMessage(t){const first=(t.name||'').trim().split(/\s+/)[0]||'there';let m='Hi '+first+', task for you: '+t.text;if(t.due)m+='\nPlease have it done by '+tFmt(t.due)+'.';return m;}
+function fillTaskEmployees(){
+ const sel=$('taskEmployee');if(!sel)return;const keep=sel.value;sel.innerHTML='';
+ const mk=(v,l)=>{const o=document.createElement('option');o.value=v;o.textContent=l;sel.appendChild(o);};
+ const people=[...(state.employeeDirectory||[])].sort((a,b)=>a.name.localeCompare(b.name));
+ mk('',people.length?'Select an associate…':'Add employees in the Employees tab first');
+ people.forEach(p=>mk(p.id,p.name+(p.phone?'':' (no phone)')));
+ if(people.some(p=>p.id===keep))sel.value=keep;
+ showTaskEmpPhone();
+}
+function showTaskEmpPhone(){const e=taskEmp($('taskEmployee').value);$('taskEmpPhone').textContent=e?(e.phone?'Text will go to '+e.phone:'No phone number saved for '+e.name+'. Add one in the Employees tab.'):'';}
+function renderDraftPhotos(){
+ const root=$('taskDraftPhotos');root.innerHTML='';
+ taskDraftPhotos.forEach((d,i)=>{const w=document.createElement('div');w.className='photo-thumb';const im=document.createElement('img');im.src=d;im.alt='Attached picture '+(i+1);const x=document.createElement('button');x.type='button';x.textContent='×';x.setAttribute('aria-label','Remove picture');x.onclick=()=>{taskDraftPhotos.splice(i,1);renderDraftPhotos();};w.append(im,x);root.appendChild(w);});
+}
+function renderTasks(){
+ fillTaskEmployees();
+ const root=$('taskList');if(!root)return;
+ const list=[...state.tasks].sort((a,b)=>(a.done-b.done)||(b.created-a.created));
+ const open=state.tasks.filter(t=>!t.done).length;
+ $('taskOpenCount').textContent=open+' open';
+ const tb=document.querySelector('.nav button[data-tab="tasks"]');if(tb)tb.textContent='Tasks'+(open?' ('+open+')':'');
+ root.innerHTML='';
+ if(!list.length){root.innerHTML='<p class="muted">No tasks assigned yet.</p>';return;}
+ list.forEach(t=>{
+  const card=document.createElement('div');card.className='task-item'+(t.done?' done':'');
+  const top=document.createElement('div');top.className='row';
+  const nm=document.createElement('strong');nm.textContent=t.name;
+  const pill=document.createElement('span');pill.className='pill'+(t.done?'':(t.sentAt?'':' warn'));
+  pill.textContent=t.done?'Done':(t.sentAt?'Opened in Messages '+new Date(t.sentAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'Not sent');
+  top.append(nm,pill);card.appendChild(top);
+  const tx=document.createElement('div');tx.className='task-text';tx.textContent=t.text;card.appendChild(tx);
+  if(t.due){const d=document.createElement('div');d.className='small';d.textContent='Due by '+tFmt(t.due);card.appendChild(d);}
+  const photos=taskPhotoCache[t.id]||[];
+  if(photos.length){const st=document.createElement('div');st.className='photo-strip';photos.forEach((d,i)=>{const w=document.createElement('div');w.className='photo-thumb';const im=document.createElement('img');im.src=d;im.alt='Task picture '+(i+1);w.appendChild(im);st.appendChild(w);});card.appendChild(st);}
+  else if(t.photoCount){const d=document.createElement('div');d.className='small';d.textContent='📷 '+t.photoCount+' picture'+(t.photoCount===1?'':'s')+' (not available on this device)';card.appendChild(d);}
+  const b=document.createElement('div');b.className='btns';
+  const send=document.createElement('button');send.type='button';send.className='secondary';send.textContent=t.sentAt?'Resend':'Send text';send.onclick=()=>sendTask(t);
+  const dn=document.createElement('button');dn.type='button';dn.className='secondary';dn.textContent=t.done?'Reopen':'Mark done';dn.onclick=()=>{t.done=!t.done;save();renderTasks();};
+  const del=document.createElement('button');del.type='button';del.className='secondary danger';del.textContent='Delete';del.onclick=()=>{if(!confirm('Delete this task for '+t.name+'?'))return;state.tasks=state.tasks.filter(x=>x.id!==t.id);delete taskPhotoCache[t.id];tPhotoDel(t.id);save();renderTasks();};
+  b.append(send,dn,del);
+  if(photos.length&&taskPhone(t)&&navigator.clipboard){const cp=document.createElement('button');cp.type='button';cp.className='secondary';cp.textContent='Copy number';cp.onclick=()=>navigator.clipboard.writeText(taskPhone(t)).then(()=>{cp.textContent='Copied';setTimeout(()=>cp.textContent='Copy number',1500);}).catch(()=>{});b.appendChild(cp);}
+  card.appendChild(b);root.appendChild(card);
+ });
+}
+async function sendTask(t){
+ const msg=taskMessage(t),photos=taskPhotoCache[t.id]||[],phone=taskPhone(t);
+ if(photos.length){
+  const files=photos.map((d,i)=>dataUrlToFile(d,'task-photo-'+(i+1)+'.jpg'));
+  if(navigator.canShare&&navigator.canShare({files})){
+   try{await navigator.share({files,text:msg,title:'Task for '+t.name});t.sentAt=Date.now();save();renderTasks();}
+   catch(e){if(e&&e.name!=='AbortError')alert('Could not open the share sheet. Try again, or send the task without pictures.');}
+   return;
+  }
+  alert('This browser can’t attach pictures to a text. The message will open without them; you can save the pictures from this app and attach them in Messages.');
+ }
+ if(!phone){alert('No phone number saved for '+t.name+'. Add one in the Employees tab.');return;}
+ t.sentAt=Date.now();save();renderTasks();
+ window.location.href='sms:'+phone.replace(/[^\d+]/g,'')+'?&body='+encodeURIComponent(msg);
+}
+function createTask(){
+ const emp=taskEmp($('taskEmployee').value),text=$('taskText').value.trim();
+ if(!emp){alert('Please choose an associate.');return null;}
+ if(!text){alert('Please describe the task.');return null;}
+ const t={id:Date.now().toString(),empId:emp.id,name:emp.name,phone:emp.phone||'',text,due:$('taskDue').value,created:Date.now(),done:false,sentAt:null,photoCount:taskDraftPhotos.length};
+ state.tasks.push(t);
+ if(taskDraftPhotos.length){taskPhotoCache[t.id]=[...taskDraftPhotos];tPhotoPut(t.id,[...taskDraftPhotos]);}
+ save();
+ $('taskText').value='';$('taskDue').value='';taskDraftPhotos=[];renderDraftPhotos();
+ return t;
+}
+$('taskEmployee').onchange=showTaskEmpPhone;
+$('taskAddPhotos').onclick=()=>$('taskPhotoInput').click();
+$('taskPhotoInput').onchange=async e=>{
+ const files=[...e.target.files];e.target.value='';
+ for(const f of files){try{taskDraftPhotos.push(await compressImage(f));}catch(err){alert('Could not read '+f.name+'.');}}
+ renderDraftPhotos();
+};
+$('taskSendNow').onclick=()=>{const t=createTask();if(t){renderTasks();sendTask(t);}};
+$('taskSaveOnly').onclick=()=>{if(createTask())renderTasks();};
+$('taskClearDone').onclick=()=>{const n=state.tasks.filter(t=>t.done).length;if(!n){return;}if(!confirm('Remove '+n+' completed task'+(n===1?'':'s')+'?'))return;state.tasks.filter(t=>t.done).forEach(t=>{delete taskPhotoCache[t.id];tPhotoDel(t.id);});state.tasks=state.tasks.filter(t=>!t.done);save();renderTasks();};
+tPhotoAll().then(rows=>{rows.forEach(r=>taskPhotoCache[r.id]=r.photos);renderTasks();}).catch(()=>{});
+
+/* ===== Import employees from schedule ===== */
+function scheduleStaff(){
+ const out=new Map();
+ (schedules||[]).forEach(rec=>{
+  if(!rec.grid||!rec.grid.rows)return;
+  rec.grid.rows.forEach(r=>{
+   const parts=String(r.name||'').split(','),last=(parts[0]||'').trim(),rest=parts.slice(1).join(' ').trim();
+   const display=(rest?rest+' '+last:last).replace(/\s+/g,' ').trim();
+   if(!display)return;
+   const k=nameKey(display);
+   if(!out.has(k))out.set(k,{name:display,dept:r.dept||'',job:r.job||''});
+  });
+ });
+ return [...out.values()].sort((a,b)=>a.name.localeCompare(b.name));
+}
+function sameStaffName(a,b){
+ const x=nameKey(a).split(' '),y=nameKey(b).split(' '),[sm,lg]=x.length<=y.length?[x,y]:[y,x];
+ return sm.length>=2&&sm.every(t=>lg.includes(t));
+}
+function closeEmployeeImport(){const pn=$('employeeImportPanel');pn.style.display='none';pn.innerHTML='';}
+function openEmployeeImport(){
+ const pn=$('employeeImportPanel');pn.innerHTML='';pn.style.display='block';
+ const note=t=>{const p=document.createElement('p');p.className='muted';p.textContent=t;return p;};
+ const staff=scheduleStaff();
+ if(!staff.length){
+  pn.append(note('No names found yet. Import a weekly schedule as a PDF in the Schedule tab first (photos and screenshots can’t be read for names), then tap "Read daily shifts" if it asks.'));
+  const c=document.createElement('button');c.type='button';c.className='secondary';c.textContent='Close';c.onclick=closeEmployeeImport;pn.append(c);return;
+ }
+ const existing=state.employeeDirectory||[];
+ const fresh=staff.filter(p=>!existing.some(e=>sameStaffName(e.name,p.name)));
+ const have=staff.length-fresh.length;
+ if(!fresh.length){
+  pn.append(note('Everyone on the imported schedule ('+staff.length+') is already in your employee list.'));
+  const c=document.createElement('button');c.type='button';c.className='secondary';c.textContent='Close';c.onclick=closeEmployeeImport;pn.append(c);return;
+ }
+ const box=document.createElement('div');box.style.cssText='border:1px solid var(--line);border-radius:12px;padding:10px;background:#fbfdfb';
+ const h=document.createElement('strong');h.textContent=fresh.length+' new associate'+(fresh.length===1?'':'s')+' found on the schedule';box.append(h);
+ if(have){const d=document.createElement('div');d.className='small';d.textContent=have+' already in your list were skipped.';box.append(d);}
+ const sa=document.createElement('button');sa.type='button';sa.className='secondary';sa.style.marginTop='8px';sa.textContent='Select / clear all';
+ const boxes=[];
+ sa.onclick=()=>{const all=boxes.every(b=>b.checked);boxes.forEach(b=>b.checked=!all);};
+ box.append(sa);
+ fresh.forEach(p=>{
+  const lab=document.createElement('label');lab.className='day-choice';lab.style.cssText='margin:6px 0 0;align-items:flex-start';
+  const cb=document.createElement('input');cb.type='checkbox';cb.checked=true;boxes.push(cb);
+  const tx=document.createElement('span');tx.textContent=p.name;
+  const sub=[p.dept,p.job].filter(Boolean).join(' · ');
+  if(sub){const sm=document.createElement('div');sm.className='small';sm.textContent=sub;tx.append(sm);}
+  lab.append(cb,tx);box.append(lab);
+ });
+ const add=document.createElement('button');add.type='button';add.className='primary';add.textContent='Add selected';
+ add.onclick=()=>{
+  const picked=fresh.filter((_,i)=>boxes[i].checked);
+  if(!picked.length){alert('Select at least one associate.');return;}
+  state.employeeDirectory=state.employeeDirectory||[];
+  const base=Date.now();
+  picked.forEach((p,i)=>state.employeeDirectory.push({id:(base+i).toString(),name:p.name,phone:'',days:[],from:'',to:'',notes:'',dept:p.dept,job:p.job}));
+  save();renderEmployeeDirectory();closeEmployeeImport();
+  alert('Added '+picked.length+' associate'+(picked.length===1?'':'s')+'. Phone numbers aren’t on the schedule, so tap Edit on each person to add theirs.');
+ };
+ const cn=document.createElement('button');cn.type='button';cn.className='secondary';cn.style.cssText='width:100%;margin-top:8px';cn.textContent='Cancel';cn.onclick=closeEmployeeImport;
+ pn.append(box,add,cn);
+}
+$('importEmployeesBtn').onclick=()=>{if($('employeeImportPanel').style.display==='block')closeEmployeeImport();else openEmployeeImport();};
+
+/* ---- Backup & restore ---- */
+(function(){
+ const status=m=>{const e=$('backupStatus');if(e)e.textContent=m;};
+ const blobToObj=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res({__blob:true,type:b.type||'',name:b.name||'',data:r.result});r.onerror=()=>rej(r.error);r.readAsDataURL(b);});
+ async function enc(v){
+  if(v instanceof Blob)return blobToObj(v);
+  if(Array.isArray(v)){const o=[];for(const x of v)o.push(await enc(x));return o;}
+  if(v&&typeof v==='object'){const o={};for(const k of Object.keys(v))o[k]=await enc(v[k]);return o;}
+  return v;
+ }
+ async function dec(v){
+  if(Array.isArray(v)){const o=[];for(const x of v)o.push(await dec(x));return o;}
+  if(v&&typeof v==='object'){
+   if(v.__blob){const b=await (await fetch(v.data)).blob();return v.name?new File([b],v.name,{type:v.type}):b;}
+   const o={};for(const k of Object.keys(v))o[k]=await dec(v[k]);return o;
+  }
+  return v;
+ }
+ $('exportBackup').onclick=async()=>{
+  try{
+   status('Preparing backup…');
+   let sched=[],photos=[];
+   try{sched=await dbAll();}catch(e){}
+   try{photos=await tPhotoAll();}catch(e){}
+   const payload={app:'grocery-manager',version:1,saved:new Date().toISOString(),state:JSON.parse(localStorage.getItem(key)||'{}'),schedules:await enc(sched),taskPhotos:await enc(photos)};
+   const blob=new Blob([JSON.stringify(payload)],{type:'application/json'});
+   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+   a.download='grocery-manager-backup-'+localDayStamp()+'.json';
+   document.body.appendChild(a);a.click();a.remove();
+   setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+   status('Backup downloaded. Keep the file somewhere safe.');
+  }catch(e){status('Backup failed: '+(e&&e.message||e));}
+ };
+ $('importBackupBtn').onclick=()=>$('importBackupFile').click();
+ $('importBackupFile').onchange=async ev=>{
+  const f=ev.target.files[0];ev.target.value='';if(!f)return;
+  try{
+   const p=JSON.parse(await f.text());
+   if(!p||p.app!=='grocery-manager'||!p.state)throw new Error('This is not a Grocery Manager backup file.');
+   if(!confirm('Replace everything in this browser with the backup from '+(p.saved?new Date(p.saved).toLocaleString():'this file')+'?'))return;
+   status('Restoring…');
+   localStorage.setItem(key,JSON.stringify(p.state));
+   const sched=await dec(p.schedules||[]);
+   for(const r of sched)await dbPut(r);
+   const photos=await dec(p.taskPhotos||[]);
+   for(const r of photos)await tPhotoPut(r.id,r.photos);
+   status('Restored. Reloading…');
+   setTimeout(()=>location.reload(),600);
+  }catch(e){status('Restore failed: '+(e&&e.message||e));}
+ };
+})();
+renderAll();
+renderTasks();
+</script>
+</body></html>
