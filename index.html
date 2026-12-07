@@ -701,6 +701,32 @@ html[data-theme="dark"] select option:checked{background:#2c8753!important;color
   #workspaceAlertCenter,#workspaceActivityCard{padding:14px}
 }
 
+
+/* Phase 13 — secure feedback and feature requests */
+.gsm-feedback-launch{background:var(--soft);border-color:#47765a}
+#gsmFeedbackDialog{width:min(620px,calc(100vw - 24px));max-width:620px;max-height:min(90dvh,850px);padding:0;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);box-shadow:0 24px 80px #0008;overflow:hidden}
+#gsmFeedbackDialog::backdrop{background:#050a07b8;backdrop-filter:blur(3px)}
+.gsm-feedback-shell{display:flex;flex-direction:column;max-height:min(90dvh,850px)}
+.gsm-feedback-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;background:var(--soft);border-bottom:1px solid var(--line)}
+.gsm-feedback-head h2{font-size:19px;margin:0}
+.gsm-feedback-body{padding:15px 18px;overflow:auto}
+.gsm-feedback-body label{display:block;margin:12px 0 5px;color:var(--muted);font-size:12px;font-weight:750}
+.gsm-feedback-body input,.gsm-feedback-body textarea,.gsm-feedback-body select{width:100%;font:inherit;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.gsm-feedback-body textarea{min-height:120px;resize:vertical}
+.gsm-feedback-types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 12px}
+.gsm-feedback-type{border:1px solid var(--line);border-radius:11px;padding:10px 8px;background:var(--soft);color:var(--ink);font-size:12px;font-weight:750;cursor:pointer}
+.gsm-feedback-type:has(input:checked){border-color:#398257;background:#1f3a29;color:#a9e8bb}
+.gsm-feedback-type input{width:auto;margin:0 4px 0 0;accent-color:#2c8753}
+.gsm-feedback-warning{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);font-size:12px;color:var(--muted);line-height:1.45}
+.gsm-feedback-status{font-size:13px;margin:10px 0 0;min-height:20px;color:var(--muted)}
+.gsm-feedback-status[data-kind="error"]{color:var(--red)}
+.gsm-feedback-status[data-kind="success"]{color:#2c8753}
+.gsm-feedback-actions{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid var(--line);background:var(--soft)}
+.gsm-feedback-actions button{width:auto;margin:0}
+.gsm-feedback-honey{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
+#gsmFeedbackTurnstile{margin-top:12px;min-height:65px}
+@media(max-width:520px){.gsm-feedback-types{grid-template-columns:1fr}.gsm-feedback-head,.gsm-feedback-body,.gsm-feedback-actions{padding-left:14px;padding-right:14px}}
+
 </style>
 <style id="snapshot-action-tile-style">
 #storeSnapshot .snapshot-action{appearance:none;-webkit-appearance:none;display:block;width:100%;min-width:0;text-align:left;font:inherit;color:inherit;cursor:pointer;position:relative;transition:transform .16s ease,border-color .16s ease,background .16s ease}
@@ -1014,6 +1040,32 @@ html[data-theme="dark"] select option:checked{background:#2c8753!important;color
   <div class="gsm-guide-body" id="gsmGuideBody"></div>
   <div class="gsm-guide-foot"><span class="gsm-guide-note">You can close this at any time and return later. Your guide progress is saved on this device.</span><button type="button" class="gsm-guide-button" id="gsmGuideLater">Finish later</button></div>
  </div>
+</dialog>
+
+<dialog id="gsmFeedbackDialog" aria-labelledby="gsmFeedbackTitle">
+ <form id="gsmFeedbackForm" class="gsm-feedback-shell">
+  <div class="gsm-feedback-head"><div><div class="section-kicker">HELP & IMPROVEMENTS</div><h2 id="gsmFeedbackTitle">Send feedback</h2></div><button type="button" class="gsm-guide-close" id="gsmFeedbackClose">Close</button></div>
+  <div class="gsm-feedback-body">
+   <p class="muted" style="margin-top:0">Tell us what happened or what would make the dashboard more useful. You do not need a GitHub account.</p>
+   <div class="gsm-feedback-warning">Please do not include employee or customer names, personal information, passwords, or confidential store details. This form does not upload screenshots or files.</div>
+   <label>What would you like to send?</label>
+   <div class="gsm-feedback-types">
+    <label class="gsm-feedback-type"><input type="radio" name="feedbackType" value="bug" checked> Report a problem</label>
+    <label class="gsm-feedback-type"><input type="radio" name="feedbackType" value="feature"> Request a feature</label>
+    <label class="gsm-feedback-type"><input type="radio" name="feedbackType" value="improvement"> Suggest an improvement</label>
+   </div>
+   <label for="gsmFeedbackSection">Which part of the app?</label>
+   <select id="gsmFeedbackSection" required><option value="">Choose a section</option><option>Home / Snapshot</option><option>Daily Operations / Checklists</option><option>Schedule / Calendar / Call-ins</option><option>Employees / People</option><option>Tasks</option><option>Sales & Report</option><option>Coaching</option><option>Development & Tools</option><option>Utilities / Backup</option><option>Getting Started / Help</option><option>Other / Not sure</option></select>
+   <label for="gsmFeedbackSummary">Short title</label>
+   <input id="gsmFeedbackSummary" maxlength="120" required placeholder="A brief description of the issue or idea">
+   <label for="gsmFeedbackDetails">Details</label>
+   <textarea id="gsmFeedbackDetails" maxlength="3000" required placeholder="What happened? What did you expect? What would you like to see?"></textarea>
+   <label class="gsm-feedback-honey" aria-hidden="true" for="gsmFeedbackWebsite">Leave this field empty</label><input class="gsm-feedback-honey" id="gsmFeedbackWebsite" name="website" tabindex="-1" autocomplete="off">
+   <div id="gsmFeedbackTurnstile" aria-label="Security verification"></div>
+   <p class="gsm-feedback-status" id="gsmFeedbackStatus" role="status" aria-live="polite">Loading secure submission…</p>
+  </div>
+  <div class="gsm-feedback-actions"><button type="button" class="secondary" id="gsmFeedbackCancel">Cancel</button><button type="submit" class="primary" id="gsmFeedbackSubmit" disabled>Submit feedback</button></div>
+ </form>
 </dialog>
 <div id="clEditor" style="display:none;position:fixed;inset:0;z-index:60;background:var(--bg);flex-direction:column"><div style="display:flex;gap:8px;align-items:center;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top));background:#173d2b;color:#fff"><strong id="clTitle" style="flex:1;min-width:0">Edit checklist</strong><button type="button" class="install" id="clCancel">Cancel</button><button type="button" class="install" id="clSave">Save</button></div><div id="clBody" style="flex:1;overflow:auto;padding:12px;padding-bottom:calc(40px + env(safe-area-inset-bottom))"></div></div>
 
@@ -3117,7 +3169,7 @@ footer{position:static!important;left:auto!important;right:auto!important;bottom
  const progress=()=>{const complete=count()===steps.length;tileProgress.textContent=count()+' of '+steps.length+' setup steps confirmed';const tile=document.getElementById('gsmGettingStartedTile');if(tile)tile.hidden=complete;};
  function open(which){mode=which;title.textContent=which==='help'?'Quick Help':'Getting Started';eyebrow.textContent=which==='help'?'HELP & SHORTCUTS':'NEW MANAGER GUIDE';render();if(typeof dialog.showModal==='function'){if(!dialog.open)dialog.showModal();}else dialog.setAttribute('open','');}
  function render(){
-  if(mode==='help'){body.innerHTML='<p class="muted" style="margin-top:0">Choose a topic to jump straight to the right part of the dashboard.</p><div class="gsm-help-links">'+[['Import and review a schedule','schedule'],['Add or import employee names','people'],['Create tasks','tasks'],['Opening, Midday or Closing checklists','opening'],['Enter sales results','report'],['Coaching records','coaching'],['Back up or restore information','utilities']].map(x=>'<button type="button" class="gsm-guide-button" data-guide-tab="'+x[1]+'"><span>'+x[0]+'</span><span aria-hidden="true">→</span></button>').join('')+'</div><p class="gsm-guide-note" style="margin-top:14px">For the full setup sequence, preparation worksheets and progress checklist, open Getting Started from Home.</p>';return;}
+  if(mode==='help'){body.innerHTML='<p class="muted" style="margin-top:0">Choose a topic to jump straight to the right part of the dashboard.</p><div class="gsm-help-links">'+[['Import and review a schedule','schedule'],['Add or import employee names','people'],['Create tasks','tasks'],['Opening, Midday or Closing checklists','opening'],['Enter sales results','report'],['Coaching records','coaching'],['Back up or restore information','utilities']].map(x=>'<button type="button" class="gsm-guide-button" data-guide-tab="'+x[1]+'"><span>'+x[0]+'</span><span aria-hidden="true">→</span></button>').join('')+'</div><button type="button" class="gsm-guide-button gsm-feedback-launch" data-feedback-open style="width:100%;margin-top:12px;text-align:left">Send feedback or request a feature →</button><p class="gsm-guide-note" style="margin-top:14px">For the full setup sequence, preparation worksheets and progress checklist, open Getting Started from Home.</p>';return;}
   const n=count();body.innerHTML='<p class="muted" style="margin-top:0">Work through the steps in order or jump to any section. Each step includes a preparation worksheet and a review reminder. Mark it complete only after you have checked the information in the app.</p><div class="row"><strong>Setup progress</strong><strong id="gsmGuideProgressText">'+n+' of '+steps.length+' confirmed</strong></div><div class="gsm-guide-progress" role="progressbar" aria-label="Setup progress" aria-valuemin="0" aria-valuemax="'+steps.length+'" aria-valuenow="'+n+'"><span style="width:'+(n/steps.length*100)+'%"></span></div>'+steps.map((s,i)=>'<div class="gsm-guide-step"><div class="gsm-guide-step-top"><input type="checkbox" data-guide-check="'+s.id+'" id="gsmGuideCheck_'+s.id+'" '+(state.completed.includes(s.id)?'checked':'')+'><label for="gsmGuideCheck_'+s.id+'" style="margin:0;flex:1"><strong>'+(i+1)+'. '+s.title+'</strong></label></div><p>'+s.detail+'</p><div class="gsm-guide-prep"><strong>Before you begin</strong><p>'+s.prep+'</p><strong>Preparation template</strong><p>'+s.template+'</p></div><button type="button" class="gsm-guide-button" data-guide-tab="'+s.tab+'">'+s.action+' →</button></div>').join('')+'<p class="gsm-guide-note" style="margin:12px 0 0">Important: operational records are stored in this browser/device, not automatically synchronized to other devices. Use Backup & transfer before changing devices or clearing browser data. Preparation worksheets are guidance only; they do not create or import records.</p>';
  }
  function updateProgress(){const n=count(),p=body.querySelector('.gsm-guide-progress');if(p){p.setAttribute('aria-valuenow',n);p.querySelector('span').style.width=(n/steps.length*100)+'%';}const t=document.getElementById('gsmGuideProgressText');if(t)t.textContent=n+' of '+steps.length+' confirmed';progress();}
@@ -3127,8 +3179,70 @@ footer{position:static!important;left:auto!important;right:auto!important;bottom
  document.getElementById('gsmGuideClose').addEventListener('click',close);
  document.getElementById('gsmGuideLater').addEventListener('click',close);
  body.addEventListener('change',e=>{const id=e.target&&e.target.getAttribute('data-guide-check');if(!id)return;const step=steps.find(s=>s.id===id);if(e.target.checked){if(!window.confirm('Confirm that you completed "'+step.title+'" and reviewed the information you entered. Unclear or duplicate records should be corrected first.')){e.target.checked=false;return;}state.completed=[...new Set(state.completed.concat(id))];}else{state.completed=state.completed.filter(x=>x!==id);}safeSave();updateProgress();});
- body.addEventListener('click',e=>{const b=e.target.closest('[data-guide-tab]');if(!b)return;const tab=b.getAttribute('data-guide-tab');close();if(typeof window.goTab==='function')window.goTab(tab);else{const nav=document.querySelector('.nav button[data-tab="'+tab+'"]');if(nav)nav.click();}});
+ body.addEventListener('click',e=>{const feedback=e.target.closest('[data-feedback-open]');if(feedback){close();if(typeof window.gsmOpenFeedback==='function')window.gsmOpenFeedback();return;}const b=e.target.closest('[data-guide-tab]');if(!b)return;const tab=b.getAttribute('data-guide-tab');close();if(typeof window.goTab==='function')window.goTab(tab);else{const nav=document.querySelector('.nav button[data-tab="'+tab+'"]');if(nav)nav.click();}});
  dialog.addEventListener('click',e=>{if(e.target===dialog)close();});progress();
 })();
 </script>
+
+<script>
+(function(){
+ const dialog=document.getElementById('gsmFeedbackDialog');
+ const form=document.getElementById('gsmFeedbackForm');
+ if(!dialog||!form)return;
+ const status=document.getElementById('gsmFeedbackStatus');
+ const submit=document.getElementById('gsmFeedbackSubmit');
+ const challenge=document.getElementById('gsmFeedbackTurnstile');
+ let config=null,token='',widgetId=null,scriptPromise=null,loading=false;
+ function message(text,kind){status.textContent=text;status.dataset.kind=kind||'';}
+ function updateButton(){submit.disabled=!config||!config.configured||!token||loading;}
+ function loadTurnstile(){
+  if(scriptPromise)return scriptPromise;
+  scriptPromise=new Promise((resolve,reject)=>{
+   if(window.turnstile){resolve();return;}
+   const existing=document.querySelector('script[data-gsm-turnstile]');
+   if(existing){existing.addEventListener('load',resolve,{once:true});existing.addEventListener('error',reject,{once:true});return;}
+   const script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';script.async=true;script.defer=true;script.dataset.gsmTurnstile='1';script.onload=resolve;script.onerror=reject;document.head.appendChild(script);
+  });
+  return scriptPromise;
+ }
+ async function prepare(){
+  if(loading||config)return;loading=true;updateButton();
+  try{
+   const r=await fetch('/api/feedback/config',{headers:{Accept:'application/json'},credentials:'same-origin'});
+   if(!r.ok)throw new Error('Secure feedback settings could not be loaded.');
+   config=await r.json();
+   if(!config.configured||!config.siteKey){message('Secure submission is not configured yet. The app administrator must finish the Cloudflare setup before feedback can be sent.');loading=false;updateButton();return;}
+   await loadTurnstile();
+   if(!window.turnstile)throw new Error('Security verification could not be loaded.');
+   widgetId=window.turnstile.render(challenge,{sitekey:config.siteKey,theme:document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light',callback:function(value){token=value;message('Security check complete. You can submit your feedback.');updateButton();},'expired-callback':function(){token='';message('Security check expired. Please verify again.');updateButton();},'error-callback':function(){token='';message('Security check failed to load. Check your connection and try again.');updateButton();}});
+   message('Complete the security check to enable submission.');
+  }catch(e){message('Secure feedback is unavailable right now. Please try again later.','error');}
+  loading=false;updateButton();
+ }
+ function open(){if(typeof dialog.showModal==='function'){if(!dialog.open)dialog.showModal();}else dialog.setAttribute('open','');prepare();}
+ function close(){if(typeof dialog.close==='function'&&dialog.open)dialog.close();else dialog.removeAttribute('open');}
+ window.gsmOpenFeedback=open;
+ document.getElementById('gsmFeedbackClose').addEventListener('click',close);
+ document.getElementById('gsmFeedbackCancel').addEventListener('click',close);
+ dialog.addEventListener('click',e=>{if(e.target===dialog)close();});
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!token||!config||!config.configured)return;
+  const type=form.querySelector('input[name="feedbackType"]:checked')?.value||'bug';
+  const payload={type,section:document.getElementById('gsmFeedbackSection').value,summary:document.getElementById('gsmFeedbackSummary').value.trim(),details:document.getElementById('gsmFeedbackDetails').value.trim(),appVersion:document.getElementById('appVersion')?.textContent?.trim()||'Unknown',turnstileToken:token,website:document.getElementById('gsmFeedbackWebsite').value};
+  if(!payload.section||!payload.summary||!payload.details){message('Please complete the section, short title, and details.','error');return;}
+  loading=true;updateButton();message('Submitting your feedback…');
+  try{
+   const response=await fetch('/api/feedback',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},credentials:'same-origin',body:JSON.stringify(payload)});
+   const result=await response.json().catch(()=>({}));
+   if(!response.ok||!result.ok)throw new Error(result.message||'Your feedback could not be submitted. Please try again.');
+   form.reset();token='';
+   if(window.turnstile&&widgetId!==null)window.turnstile.reset(widgetId);
+   message('Thank you. Your feedback was received. Reference #'+result.number+'.','success');
+  }catch(err){token='';if(window.turnstile&&widgetId!==null)window.turnstile.reset(widgetId);message(err.message||'Your feedback could not be submitted. Please try again.','error');}
+  loading=false;updateButton();
+ });
+})();
+</script>
+
 </body></html>
