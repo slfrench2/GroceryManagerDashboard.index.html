@@ -1036,6 +1036,10 @@ html[data-theme="dark"] select option:checked{background:#2c8753!important;color
    <div><label for="salesImportDate">Report date</label><input id="salesImportDate" type="date"></div>
    <div><label for="salesImportTotal">Report total ($)</label><input id="salesImportTotal" type="number" step="0.01" placeholder="Not shown"></div>
   </div>
+  <div class="grid" id="salesImportComparisonTotals" hidden style="margin-top:8px">
+   <div><label for="salesImportLastWeekTotal">Previous week total ($)</label><input id="salesImportLastWeekTotal" type="number" step="0.01" placeholder="Not shown"></div>
+   <div><label for="salesImportLastYearTotal">Previous year total ($)</label><input id="salesImportLastYearTotal" type="number" step="0.01" placeholder="Not shown"></div>
+  </div>
   <p class="small" id="salesImportReviewNote" style="margin:10px 0"></p>
   <div style="overflow-x:auto"><table id="salesImportTable" style="width:100%;border-collapse:collapse;font-size:13px"></table></div>
   <div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="primary" id="salesImportConfirm" type="button">Confirm and import</button><button class="secondary" id="salesImportCancel" type="button">Cancel</button></div>
@@ -3297,6 +3301,7 @@ footer{position:static!important;left:auto!important;right:auto!important;bottom
   const matches=cleaned.match(/-?\$?\s*\d[\d,]*(?:\.\d{1,2})?/g)||[];
   return matches.map(numberToken).filter(v=>v!==null);
  }
+ function percentagesFrom(text){return (String(text||'').match(/[+-]?\d+(?:\.\d+)?\s*%/g)||[]).map(x=>Number(x.replace('%','').replace(/\s/g,'')));}
  function detectType(text){
   if(/requested\s+week|previous\s+week/i.test(text))return 'weeklyComparison';
   if(/requested\s+day|day\s+last\s+week/i.test(text))return 'dailyComparison';
@@ -3316,16 +3321,16 @@ footer{position:static!important;left:auto!important;right:auto!important;bottom
  }
  function parseOcr(text){
   const type=detectType(text),date=detectReportDate(text,type),lines=String(text||'').split(/\r?\n/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);
-  const departments=[];let total=null,ambiguous=0;
+  const departments=[];let total=null,lastWeekTotal=null,lastYearTotal=null,ambiguous=0;
   lines.forEach(line=>{
    const isTotal=/^total\b/i.test(line);
    const match=line.match(/^(.{2,55}?)\s*\((\d{1,3})\)\s*(.*)$/);
    if(!match&&!isTotal)return;
    const rest=match?match[3]:line.replace(/^total\b/i,'');
    const vals=amountsFrom(rest);
-   if(isTotal){if(vals.length)total=type==='dailyDepartment'?vals[0]:null;return;}
-   const row={name:match[1].trim(),code:match[2],sales:null,lastWeek:null,lastYear:null,raw:line,needsReview:false};
-   if(type==='dailyDepartment'){row.sales=vals.length?vals[0]:null;if(row.sales===null)row.needsReview=true;}
+   if(isTotal){if(type==='dailyDepartment'){if(vals.length)total=vals[0];}else if(vals.length>=2){lastWeekTotal=vals[0];lastYearTotal=vals[1];}return;}
+   const row={name:match[1].trim(),code:match[2],sales:null,share:null,lastWeek:null,lastYear:null,raw:line,needsReview:false};
+   if(type==='dailyDepartment'){row.sales=vals.length?vals[0]:null;row.share=percentagesFrom(rest).length?percentagesFrom(rest)[0]:null;if(row.sales===null)row.needsReview=true;}
    else{
     if(vals.length>=2){row.lastWeek=vals[0];row.lastYear=vals[1];}
     else if(vals.length===1){row.needsReview=true;ambiguous++;}
@@ -3336,7 +3341,7 @@ footer{position:static!important;left:auto!important;right:auto!important;bottom
   if(type==='dailyDepartment'&&total===null&&departments.length&&departments.every(x=>x.sales!==null))total=departments.reduce((n,x)=>n+x.sales,0);
   const week=String(text).match(/(?:requested\s+week|week)\s*[\r\n ]+(\d{1,2})\s+of\s+(20\d{2})/i);
   const periodKey=type==='weeklyComparison'?(week?week[2]+'-W'+String(week[1]).padStart(2,'0'):'week-'+date):(type+'-'+date);
-  return {type,date,periodKey,weekLabel:week?week[1]+' of '+week[2]:'',total,departments,ambiguous,rawText:text};
+  return {type,date,periodKey,weekLabel:week?week[1]+' of '+week[2]:'',total,lastWeekTotal,lastYearTotal,departments,ambiguous,rawText:text};
  }
  async function loadTesseract(){
   if(window.Tesseract)return;
@@ -3362,18 +3367,22 @@ footer{position:static!important;left:auto!important;right:auto!important;bottom
   $i('salesImportType').value=data.type;
   $i('salesImportDate').value=data.date||'';
   $i('salesImportTotal').value=data.total==null?'':data.total;
+  $i('salesImportTotal').parentElement.hidden=data.type!=='dailyDepartment';
+  $i('salesImportComparisonTotals').hidden=data.type==='dailyDepartment';
+  $i('salesImportLastWeekTotal').value=data.lastWeekTotal==null?'':data.lastWeekTotal;
+  $i('salesImportLastYearTotal').value=data.lastYearTotal==null?'':data.lastYearTotal;
   const note=data.type==='dailyDepartment'
    ?'Daily department report: only the first Custom Date1 net-sales column is imported. Repeated custom-date comparison columns are deliberately ignored.'
    :'Comparison report: the requested period is not assumed to be zero when its sales column is blank. Previous-week and previous-year figures are stored as comparisons only.';
   $i('salesImportReviewNote').textContent=note+(data.ambiguous?' '+data.ambiguous+' row(s) had incomplete OCR values; check those cells before importing.':'');
   const table=$i('salesImportTable');table.innerHTML='';
   const head=document.createElement('tr');
-  const columns=data.type==='dailyDepartment'?['Department','Net sales ($)','OCR check']:['Department','Last week ($)','Last year ($)','OCR check'];
+  const columns=data.type==='dailyDepartment'?['Department','Net sales ($)','% of total','OCR check']:['Department','Last week ($)','Last year ($)','OCR check'];
   columns.forEach(x=>{const th=document.createElement('th');th.textContent=x;head.appendChild(th);});table.appendChild(head);
   data.departments.forEach((row,index)=>{
    const tr=document.createElement('tr');
    const name=document.createElement('td');name.textContent=row.name+' ('+row.code+')';tr.appendChild(name);
-   const fields=data.type==='dailyDepartment'?[['sales',row.sales]]:[['lastWeek',row.lastWeek],['lastYear',row.lastYear]];
+   const fields=data.type==='dailyDepartment'?[['sales',row.sales],['share',row.share]]:[['lastWeek',row.lastWeek],['lastYear',row.lastYear]];
    fields.forEach(([key,value])=>{
     const td=document.createElement('td'),input=document.createElement('input');input.type='number';input.step='0.01';input.dataset.index=String(index);input.dataset.field=key;input.value=value==null?'':value;input.placeholder='Not shown';td.appendChild(input);tr.appendChild(td);
    });
@@ -3390,6 +3399,8 @@ footer{position:static!important;left:auto!important;right:auto!important;bottom
   data.date=$i('salesImportDate').value;
   data.periodKey=data.type==='weeklyComparison'?(data.periodKey&&/^\d{4}-W\d{2}$/.test(data.periodKey)?data.periodKey:'week-'+data.date):(data.type+'-'+data.date);
   const total=$i('salesImportTotal').value;data.total=total===''?null:Number(total);
+  const lw=$i('salesImportLastWeekTotal').value,ly=$i('salesImportLastYearTotal').value;
+  data.lastWeekTotal=lw===''?null:Number(lw);data.lastYearTotal=ly===''?null:Number(ly);
   $i('salesImportTable').querySelectorAll('input[data-index]').forEach(input=>{
    const row=data.departments[Number(input.dataset.index)];if(!row)return;
    row[input.dataset.field]=input.value===''?null:Number(input.value);
@@ -3398,7 +3409,7 @@ footer{position:static!important;left:auto!important;right:auto!important;bottom
   return data;
  }
  function fingerprint(data){
-  const body=JSON.stringify([data.type,data.periodKey,data.date,data.total,data.departments.map(r=>[r.name,r.code,r.sales,r.lastWeek,r.lastYear])]);
+  const body=JSON.stringify([data.type,data.periodKey,data.date,data.total,data.lastWeekTotal,data.lastYearTotal,data.departments.map(r=>[r.name,r.code,r.sales,r.share,r.lastWeek,r.lastYear])]);
   let h=2166136261;for(let i=0;i<body.length;i++){h^=body.charCodeAt(i);h=Math.imul(h,16777619);}
   return (h>>>0).toString(16);
  }
@@ -3416,7 +3427,7 @@ footer{position:static!important;left:auto!important;right:auto!important;bottom
   if(records.some(r=>r.fingerprint===fp)){alert('This exact report has already been imported. No duplicate was added.');return;}
   const key=periodKeyFor(data),existing=records.find(r=>r.type===data.type&&r.periodKey===key);
   if(existing&&!confirm('A '+(data.type==='weeklyComparison'?'weekly':'daily')+' report for this period already exists. Replace the previous import?'))return;
-  const record={id:'sales-'+Date.now(),type:data.type,date:data.date,periodKey:key,total:data.total,departments:data.departments.map(r=>({name:r.name,code:r.code,sales:r.sales,lastWeek:r.lastWeek,lastYear:r.lastYear})),fingerprint:fp,importedAt:new Date().toISOString(),weekLabel:data.weekLabel||''};
+  const record={id:'sales-'+Date.now(),type:data.type,date:data.date,periodKey:key,total:data.total,lastWeekTotal:data.lastWeekTotal,lastYearTotal:data.lastYearTotal,departments:data.departments.map(r=>({name:r.name,code:r.code,sales:r.sales,share:r.share,lastWeek:r.lastWeek,lastYear:r.lastYear})),fingerprint:fp,importedAt:new Date().toISOString(),weekLabel:data.weekLabel||''};
   if(!Array.isArray(state.salesImportRecords))state.salesImportRecords=[];
   if(existing)state.salesImportRecords=state.salesImportRecords.filter(r=>r.id!==existing.id);
   state.salesImportRecords.push(record);
@@ -3441,7 +3452,7 @@ footer{position:static!important;left:auto!important;right:auto!important;bottom
    const row=document.createElement('div');row.style.cssText='display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);align-items:center';
    const left=document.createElement('div');left.style.minWidth='0';
    const title=document.createElement('strong');title.textContent=r.type==='dailyDepartment'?'Daily department sales':r.type==='dailyComparison'?'Daily comparison':'Weekly comparison';
-   const detail=document.createElement('div');detail.className='muted';detail.textContent=(r.date||'Date not set')+' · '+(r.total==null?'Comparison data':money(r.total));
+   const detail=document.createElement('div');detail.className='muted';detail.textContent=(r.date||'Date not set')+' · '+(r.type==='dailyDepartment'?(r.total==null?'Total not shown':money(r.total)):(r.lastWeekTotal==null?'Comparison totals not fully read':('Prior week '+money(r.lastWeekTotal)+' · Prior year '+(r.lastYearTotal==null?'—':money(r.lastYearTotal)))));
    left.append(title,detail);
    const badge=document.createElement('span');badge.className='pill';badge.textContent=r.departments.length+' departments';
    row.append(left,badge);root.append(row);
@@ -3458,15 +3469,16 @@ footer{position:static!important;left:auto!important;right:auto!important;bottom
   function metric(value,label){const d=document.createElement('div'),v=document.createElement('strong'),l=document.createElement('span');v.textContent=value;l.className='muted';l.textContent=label;d.append(v,l);grid.appendChild(d);}
   if(actual){metric(actual.total==null?'—':money(actual.total),'Latest department report · '+actual.date);const top=actual.departments.slice().filter(x=>x.sales!=null).sort((a,b)=>b.sales-a.sales)[0];metric(top?top.name+' · '+money(top.sales):'—','Top department in imported report');}
   function comparisonTotal(record,field){const values=record.departments.map(r=>r[field]).filter(v=>v!==null&&v!==undefined&&v!=='');return values.length?money(values.reduce((n,v)=>n+Number(v),0)):'—';}
-  if(daily){metric(comparisonTotal(daily,'lastWeek'),'Daily report · last week');metric(comparisonTotal(daily,'lastYear'),'Daily report · last year');}
-  if(weekly){metric(comparisonTotal(weekly,'lastWeek'),'Weekly report · previous week');metric(comparisonTotal(weekly,'lastYear'),'Weekly report · previous year');}
+  if(daily){metric(daily.lastWeekTotal==null?comparisonTotal(daily,'lastWeek'):money(daily.lastWeekTotal),'Daily report · last week');metric(daily.lastYearTotal==null?comparisonTotal(daily,'lastYear'):money(daily.lastYearTotal),'Daily report · last year');}
+  if(weekly){metric(weekly.lastWeekTotal==null?comparisonTotal(weekly,'lastWeek'):money(weekly.lastWeekTotal),'Weekly report · previous week');metric(weekly.lastYearTotal==null?comparisonTotal(weekly,'lastYear'):money(weekly.lastYearTotal),'Weekly report · previous year');}
   box.appendChild(grid);
   [actual,daily,weekly].filter(Boolean).forEach(record=>{
    const detail=document.createElement('details');detail.style.marginTop='10px';
    const summary=document.createElement('summary');summary.textContent=(record.type==='dailyDepartment'?'Department sales breakdown':record.type==='dailyComparison'?'Daily department comparisons':'Weekly department comparisons')+' · '+record.date;detail.appendChild(summary);
    const table=document.createElement('table');table.style.cssText='width:100%;border-collapse:collapse;font-size:12px;margin-top:8px';
-   const header=document.createElement('tr');[record.type==='dailyDepartment'?'Department':'Department',record.type==='dailyDepartment'?'Net sales': 'Last week',record.type==='dailyDepartment'?'':'Last year'].filter(Boolean).forEach(label=>{const th=document.createElement('th');th.textContent=label;th.style.cssText='text-align:left;padding:5px;border-bottom:1px solid var(--line)';header.appendChild(th);});table.appendChild(header);
-   record.departments.forEach(dept=>{const tr=document.createElement('tr');const values=[dept.name,record.type==='dailyDepartment'?(dept.sales==null?'—':money(dept.sales)):(dept.lastWeek==null?'—':money(dept.lastWeek))];if(record.type!=='dailyDepartment')values.push(dept.lastYear==null?'—':money(dept.lastYear));values.forEach(value=>{const td=document.createElement('td');td.textContent=value;td.style.cssText='padding:5px;border-bottom:1px solid var(--line)';tr.appendChild(td);});table.appendChild(tr);});
+   const labels=record.type==='dailyDepartment'?['Department','Net sales','% of total']:['Department','Last week','Last year'];
+   const header=document.createElement('tr');labels.forEach(label=>{const th=document.createElement('th');th.textContent=label;th.style.cssText='text-align:left;padding:5px;border-bottom:1px solid var(--line)';header.appendChild(th);});table.appendChild(header);
+   record.departments.forEach(dept=>{const tr=document.createElement('tr');const values=record.type==='dailyDepartment'?[dept.name,dept.sales==null?'—':money(dept.sales),dept.share==null?'—':Number(dept.share).toFixed(1)+'%']:[dept.name,dept.lastWeek==null?'—':money(dept.lastWeek),dept.lastYear==null?'—':money(dept.lastYear)];values.forEach(value=>{const td=document.createElement('td');td.textContent=value;td.style.cssText='padding:5px;border-bottom:1px solid var(--line)';tr.appendChild(td);});table.appendChild(tr);});
    detail.appendChild(table);box.appendChild(detail);
   });
  }
