@@ -355,17 +355,69 @@ html[data-theme="dark"]{color-scheme:dark}
  [data-theme="dark"] .card{border-radius:17px}
 }
 
+
+
+/* Phase 5 command-center preview: reference-inspired visual refinement */
+.header-tag{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:6px 10px;border:1px solid #3c3b50;border-radius:999px;background:#171722;color:#c5c5d3;font-size:10px;font-weight:800;letter-spacing:.12em}
+.header-tag span{color:#43e477;font-size:14px}
+.nav button{display:flex;align-items:center;justify-content:center;gap:7px}
+.nav-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;width:22px;height:22px;border-radius:7px;background:#333346;color:#d9d9e6;font-size:15px;line-height:1;font-weight:800}
+[data-theme="dark"] .nav button.active .nav-icon{background:#563044;color:#ff8bab}
+.quick-actions{padding:16px 17px 17px}
+.quick-actions-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:12px}
+.quick-actions-heading h2{margin:2px 0 0}
+.section-kicker{font-size:10px;font-weight:850;letter-spacing:.14em;color:#48df7b}
+.quick-actions-note{font-size:11px;color:var(--muted);text-align:right}
+.quick-actions-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.quick-action{min-width:0;min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:9px 5px;border:1px solid #3b3b50;border-radius:14px;background:linear-gradient(145deg,#2c2c3e,#20202d);color:#f4f4fa;cursor:pointer;touch-action:manipulation}
+.quick-action>span{display:grid;place-items:center;width:29px;height:29px;border-radius:9px;background:#173e28;color:#68ed91;font-size:18px;font-weight:850}
+.quick-action b{font-size:11px;line-height:1.2;text-align:center}
+.quick-action:hover{border-color:#4bd77a;transform:translateY(-1px)}
+.quick-action:focus-visible{outline:3px solid var(--focus-ring);outline-offset:2px}
+[data-theme="light"] .header-tag{background:#eef5ef;border-color:#d6e4d9;color:#385244}
+[data-theme="light"] .nav-icon{background:#e8efe9;color:#315a40}
+[data-theme="light"] .quick-action{background:#f7faf7;border-color:#dce7de;color:#1c3325}
+[data-theme="light"] .quick-action>span{background:#e1f4e6;color:#20733d}
+[data-theme="dark"] .quick-actions{background:linear-gradient(145deg,#252536,#1c1c29)}
+[data-theme="dark"] .snapshot-metrics .metric:nth-child(1){border-top:3px solid #36df70}
+[data-theme="dark"] .snapshot-metrics .metric:nth-child(2){border-top:3px solid #e34e9a}
+[data-theme="dark"] .snapshot-metrics .metric:nth-child(3){border-top:3px solid #ff596f}
+[data-theme="dark"] .snapshot-metrics .metric:nth-child(4){border-top:3px solid #f0bd42}
+[data-theme="dark"] .snapshot-section>strong{color:#f0f0f8}
+@media(max-width:899px){.quick-actions-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:599px){
+ .header-tag{margin-top:9px;font-size:9px;padding:5px 9px}
+ .nav button{flex-direction:column;gap:4px;padding:8px 3px!important;min-height:58px!important;font-size:11px!important}
+ .nav-icon{width:23px;height:23px;font-size:15px}
+ .quick-actions{padding:13px}
+ .quick-actions-heading{align-items:flex-start}
+ .quick-actions-note{max-width:112px;font-size:10px}
+ .quick-actions-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .quick-action{min-height:70px;padding:8px 3px}
+ .quick-action b{font-size:10px}
+}
+@media(max-width:360px){.quick-actions-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.quick-action{min-height:64px}}
 </style>
 </head>
 <body>
-<header><div class="eyebrow">Store operations</div><h1>Grocery Store Manager</h1><p id="todayDate"></p></header>
+<header><div class="eyebrow">Store operations</div><h1>Grocery Store Manager</h1><p id="todayDate"></p><div class="header-tag">MANAGER WORKSPACE <span aria-hidden="true">•</span> DAILY OVERVIEW</div></header>
 <main>
 <div class="nav">
-<button class="active" data-tab="today">Today</button><button data-tab="opening">Opening</button><button data-tab="midday">Midday</button><button data-tab="closing">Closing</button><button data-tab="calendar">Calendar</button><button data-tab="schedule">Schedule</button><button data-tab="callins">Call-ins</button><button data-tab="people">Employees</button><button data-tab="tasks">Tasks</button><button data-tab="inventory">Inventory</button><button data-tab="report">Sales &amp; report</button><button data-tab="coaching">Coaching</button><button data-tab="utilities">Utilities</button>
+<button class="active" data-tab="today"><span class="nav-icon" aria-hidden="true">⌂</span><span>Today</span></button><button data-tab="opening"><span class="nav-icon" aria-hidden="true">☀</span><span>Opening</span></button><button data-tab="midday"><span class="nav-icon" aria-hidden="true">◷</span><span>Midday</span></button><button data-tab="closing"><span class="nav-icon" aria-hidden="true">☾</span><span>Closing</span></button><button data-tab="calendar"><span class="nav-icon" aria-hidden="true">▦</span><span>Calendar</span></button><button data-tab="schedule"><span class="nav-icon" aria-hidden="true">◷</span><span>Schedule</span></button><button data-tab="callins"><span class="nav-icon" aria-hidden="true">☎</span><span>Call-ins</span></button><button data-tab="people"><span class="nav-icon" aria-hidden="true">♙</span><span>Employees</span></button><button data-tab="tasks"><span class="nav-icon" aria-hidden="true">☑</span><span>Tasks</span></button><button data-tab="inventory"><span class="nav-icon" aria-hidden="true">▤</span><span>Inventory</span></button><button data-tab="report"><span class="nav-icon" aria-hidden="true">$</span><span>Sales &amp; report</span></button><button data-tab="coaching"><span class="nav-icon" aria-hidden="true">✦</span><span>Coaching</span></button><button data-tab="utilities"><span class="nav-icon" aria-hidden="true">⚙</span><span>Utilities</span></button>
 </div>
 <section class="panel active" id="today">
+<div class="quick-actions card">
+  <div class="quick-actions-heading"><div><div class="section-kicker">MANAGER SHORTCUTS</div><h2>Quick actions</h2></div><span class="quick-actions-note">Jump straight to a task</span></div>
+  <div class="quick-actions-grid">
+    <button type="button" class="quick-action" onclick="goTab('schedule')"><span aria-hidden="true">◷</span><b>Schedule</b></button>
+    <button type="button" class="quick-action" onclick="goTab('callins')"><span aria-hidden="true">☎</span><b>Call-in</b></button>
+    <button type="button" class="quick-action" onclick="goTab('tasks')"><span aria-hidden="true">☑</span><b>Tasks</b></button>
+    <button type="button" class="quick-action" onclick="goTab('people')"><span aria-hidden="true">♙</span><b>Employees</b></button>
+    <button type="button" class="quick-action" onclick="goTab('report')"><span aria-hidden="true">$</span><b>Sales report</b></button>
+  </div>
+</div>
 <div class="card" id="storeSnapshot">
-<div class="row"><h2>Store snapshot</h2><span class="pill" id="snapshotDate"></span></div>
+<div class="row"><h2>Store overview</h2><span class="pill" id="snapshotDate"></span></div>
 <div class="snapshot-metrics">
 <button type="button" class="metric snapshot-scheduled-link" onclick="goTab('schedule')" aria-label="View today\'s schedule"><div class="muted">Scheduled · View schedule</div><div class="value" id="snapshotAssociates">0</div></button>
 <div class="metric"><div class="muted">Open tasks</div><div class="value" id="snapshotOpenTasks">0</div></div>
@@ -377,7 +429,7 @@ html[data-theme="dark"]{color-scheme:dark}
 <div class="card" id="dueCard" style="display:none"><div class="row"><h2>Needs attention</h2><span class="pill warn" id="dueCount">0</span></div><div id="dueList"></div></div>
 <div class="card warnbox" id="backupBanner" style="display:none"><strong id="backupBannerText"></strong><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="primary" id="backupNowBtn" type="button">Back up now</button><button class="secondary" id="backupLaterBtn" type="button">Remind me tomorrow</button></div></div>
 <div class="card">
-<div class="row"><h2>Daily command center</h2><span class="pill" id="overall">0% complete</span></div>
+<div class="row"><h2>Daily performance</h2><span class="pill" id="overall">0% complete</span></div>
 <div class="progress"><div class="bar" id="overallbar"></div></div>
 <div class="grid">
 <div class="metric"><div class="muted">Sales goal</div><div class="value" id="goalDisplay">$15,000</div></div>
@@ -1497,7 +1549,7 @@ function renderTasks(){
  const list=[...state.tasks].sort((a,b)=>(a.done-b.done)||(taskOverdue(b)-taskOverdue(a))||(b.created-a.created));
  const open=state.tasks.filter(t=>!t.done).length;
  $('taskOpenCount').textContent=open+' open';
- const tb=document.querySelector('.nav button[data-tab="tasks"]');{const late=state.tasks.filter(taskOverdue).length;if(tb)tb.textContent='Tasks'+(open?' ('+open+')':'')+(late?' \u26A0':'');}
+ const tb=document.querySelector('.nav button[data-tab="tasks"]');{const late=state.tasks.filter(taskOverdue).length;if(tb){const label=tb.querySelector('span:last-child');const text='Tasks'+(open?' ('+open+')':'')+(late?' \u26A0':'');if(label)label.textContent=text;else tb.textContent=text;}}
  root.innerHTML='';
  if(!list.length){root.innerHTML='<p class="muted">No tasks assigned yet.</p>';return;}
  list.forEach(t=>{
@@ -1862,7 +1914,7 @@ function renderDue(){
  open.filter(t=>t.due&&!taskOverdue(t)).forEach(t=>add('Task due today',t.name+': '+clip(t.text,70),'Due by '+tFmt(t.due),false,'tasks'));
  (state.calendarEvents||[]).filter(e=>e.date===morningToday).sort((a,b)=>(a.time||'').localeCompare(b.time||'')).forEach(e=>add('Calendar today',e.title,e.time?tFmt(e.time):'All day',false,'calendar'));
  $('dueCard').style.display=n?'block':'none';$('dueCount').textContent=n;
- const cb=document.querySelector('.nav button[data-tab="coaching"]');if(cb)cb.textContent='Coaching'+(cd.length?' ('+cd.length+')':'');
+ const cb=document.querySelector('.nav button[data-tab="coaching"]');if(cb){const label=cb.querySelector('span:last-child');const text='Coaching'+(cd.length?' ('+cd.length+')':'');if(label)label.textContent=text;else cb.textContent=text;}
 }
 
 /* call-in history + trends */
