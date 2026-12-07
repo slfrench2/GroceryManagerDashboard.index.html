@@ -702,6 +702,14 @@ html[data-theme="dark"] select option:checked{background:#2c8753!important;color
 }
 
 </style>
+<style id="snapshot-action-tile-style">
+#storeSnapshot .snapshot-action{appearance:none;-webkit-appearance:none;display:block;width:100%;min-width:0;text-align:left;font:inherit;color:inherit;cursor:pointer;position:relative;transition:transform .16s ease,border-color .16s ease,background .16s ease}
+#storeSnapshot .snapshot-action:hover{transform:translateY(-2px);border-color:var(--accent,#7c72ff);background:var(--surface-raised,var(--surface))}
+#storeSnapshot .snapshot-action:active{transform:scale(.985)}
+#storeSnapshot .snapshot-action:focus-visible{outline:2px solid var(--accent,#8b83ff);outline-offset:3px}
+#storeSnapshot .snapshot-action-hint{float:right;font-size:10px;font-weight:700;opacity:.68;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){#storeSnapshot .snapshot-action{transition:none}}
+</style>
 </head>
 <body>
 <header class="manager-header"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M5 9h8l6 34h31l7-24H17M23 50a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm25 0a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM21 25h34M23 34h29" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="brand-copy"><h1>Grocery Store Manager</h1><div class="brand-subtitle">Store Operations Dashboard</div><div class="header-meta"><span id="todayDate"></span><span id="currentTime"></span></div></div><span class="store-status" title="Dashboard ready" aria-label="Dashboard ready"></span></header>
@@ -741,10 +749,10 @@ html[data-theme="dark"] select option:checked{background:#2c8753!important;color
 <div class="card" id="storeSnapshot" data-home-widget="snapshot">
 <div class="reference-section-title"><span class="section-symbol">▥</span><div><div class="section-kicker">STORE SNAPSHOT</div><h2>Today</h2></div><span class="pill" id="snapshotDate"></span></div>
 <div class="snapshot-metrics">
-<button type="button" class="metric snapshot-scheduled-link" onclick="goTab('schedule')" aria-label="View today\'s schedule"><div class="muted">Scheduled · View schedule</div><div class="value" id="snapshotAssociates">0</div></button>
-<div class="metric"><div class="muted">Open tasks</div><div class="value" id="snapshotOpenTasks">0</div></div>
-<div class="metric"><div class="muted">Overdue</div><div class="value" id="snapshotOverdueTasks">0</div></div>
-<div class="metric snapshot-checklist"><div class="muted">Checklist completed</div><div class="value" id="snapshotChecklistMetric">0 / 0</div><div class="snapshot-progress"><span id="snapshotChecklistBar"></span></div><div class="snapshot-sales-foot"><span id="snapshotChecklistPct">0%</span><span>complete</span></div></div>
+<button type="button" class="metric snapshot-action snapshot-scheduled-link" onclick="goTab('schedule')" aria-label="View today's schedule"><div class="muted">Scheduled <span class="snapshot-action-hint">View schedule ↗</span></div><div class="value" id="snapshotAssociates">0</div></button>
+<button type="button" class="metric snapshot-action" onclick="goTab('tasks')" aria-label="View open tasks"><div class="muted">Open tasks <span class="snapshot-action-hint">View tasks ↗</span></div><div class="value" id="snapshotOpenTasks">0</div></button>
+<button type="button" class="metric snapshot-action" onclick="goTab('tasks')" aria-label="Review overdue tasks"><div class="muted">Overdue <span class="snapshot-action-hint">Review tasks ↗</span></div><div class="value" id="snapshotOverdueTasks">0</div></button>
+<button type="button" class="metric snapshot-action snapshot-checklist" onclick="document.getElementById('gsm10Closeout').scrollIntoView({behavior:'smooth',block:'start'})" aria-label="Go to daily manager closeout"><div class="muted">Checklist completed <span class="snapshot-action-hint">Open closeout ↗</span></div><div class="value" id="snapshotChecklistMetric">0 / 0</div><div class="snapshot-progress"><span id="snapshotChecklistBar"></span></div><div class="snapshot-sales-foot"><span id="snapshotChecklistPct">0%</span><span>complete</span></div></button>
 </div>
 <div hidden aria-hidden="true" id="snapshotTasks"></div>
 </div>
