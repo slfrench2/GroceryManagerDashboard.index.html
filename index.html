@@ -638,6 +638,69 @@ html[data-theme="dark"] select option:checked{background:#2c8753!important;color
 #gsmSaveStatus.error{color:var(--red);border-color:var(--red)}
 @media(max-width:600px){.page-context{align-items:flex-start}.page-context-status{font-size:8px}.page-context p{max-width:42ch}}
 
+
+/* Phase 9 — responsive visual redesign: desktop command center + purpose-built mobile */
+@media(min-width:980px){
+  body{min-height:100vh;background:var(--bg)}
+  .manager-header{margin-left:264px;min-height:104px;padding:22px 34px;display:flex;align-items:center}
+  main{max-width:none;width:auto;margin:0 0 0 264px;padding:24px 32px 48px}
+  .mobile-nav-toolbar,.mobile-nav-backdrop,.mobile-nav-close{display:none!important}
+  #storeSectionNav.section-nav{
+    position:fixed!important;z-index:120;left:0;top:0;bottom:0;width:248px;height:100vh;
+    margin:0!important;padding:22px 15px 24px!important;overflow-y:auto!important;
+    display:flex!important;flex-direction:column!important;align-items:stretch!important;
+    gap:10px!important;grid-template-columns:none!important;
+    background:#11131a;border-right:1px solid #30313d;box-shadow:8px 0 28px #0002
+  }
+  #storeSectionNav .home-nav-button{width:100%;min-height:62px;flex:none;justify-content:flex-start;border-radius:13px;padding:10px 12px!important}
+  #storeSectionNav .nav-group{width:100%;flex:none;border-radius:13px}
+  #storeSectionNav .nav-group>summary{min-height:62px;padding:10px 11px}
+  #storeSectionNav .nav-subtabs{grid-template-columns:minmax(0,1fr);padding:0 9px 9px}
+  #storeSectionNav .nav-subtabs button{min-height:39px!important}
+  #storeSectionNav .nav-group.call-group{margin-top:auto}
+  .home-dashboard-layout,.home-dashboard-main{width:100%;max-width:none}
+  .home-dashboard-main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+  .home-dashboard-main>#storeSnapshot,.home-dashboard-main>#dueCard,.home-dashboard-main>#todayOperations,
+  .home-dashboard-main>.dashboard-lower-grid{grid-column:1/-1}
+  #storeSnapshot{padding:22px}
+  #storeSnapshot .snapshot-metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:18px 0}
+  #storeSnapshot .snapshot-metrics .metric{min-height:108px;padding:16px}
+  #storeSnapshot .snapshot-metrics .value{font-size:30px;letter-spacing:-.04em}
+  #todayOperations{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:17px 20px}
+  #todayOperations .reference-section-title{margin:0;flex:none}
+  #todayOperations .operations-stats{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .dashboard-lower-grid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px}
+  .dashboard-lower-grid>.card{height:100%;margin:0}
+  #workspaceAlertCenter{grid-column:1!important}
+  #workspaceActivityCard{grid-column:2!important}
+  .home-dashboard-main>.card{border-radius:17px;box-shadow:0 10px 28px #00000018}
+  .reference-section-title h2,.home-dashboard-main .row h2{letter-spacing:-.025em}
+}
+@media(max-width:979px){
+  .home-dashboard-main{gap:13px}
+  #storeSnapshot .snapshot-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #todayOperations{display:block}
+  #todayOperations .operations-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .dashboard-lower-grid{grid-template-columns:minmax(0,1fr);gap:0}
+  #workspaceAlertCenter,#workspaceActivityCard{grid-column:1!important}
+  .home-dashboard-main>.card{border-radius:15px}
+  .snapshot-metrics .metric{min-height:88px}
+}
+@media(max-width:600px){
+  .manager-header{padding:15px 14px 13px}
+  .brand-mark{width:42px;height:42px}
+  .brand-copy h1{font-size:19px}
+  main{padding-left:12px;padding-right:12px}
+  #storeSnapshot{padding:14px}
+  #storeSnapshot .snapshot-metrics{gap:8px}
+  #storeSnapshot .snapshot-metrics .metric{padding:11px;min-height:82px}
+  #storeSnapshot .snapshot-metrics .value{font-size:24px}
+  #todayOperations .operations-stats>div{padding:10px 7px}
+  #todayOperations .operations-stats strong{font-size:20px}
+  .dashboard-lower-grid>.card{margin-bottom:12px}
+  #workspaceAlertCenter,#workspaceActivityCard{padding:14px}
+}
+
 </style>
 </head>
 <body>
