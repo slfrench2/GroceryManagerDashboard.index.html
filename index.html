@@ -3472,7 +3472,7 @@ footer{position:static!important;left:auto!important;right:auto!important;bottom
   const grid=document.createElement('div');grid.className='sales-import-intel-grid';
   function metric(value,label){const d=document.createElement('div'),v=document.createElement('strong'),l=document.createElement('span');v.textContent=value;l.className='muted';l.textContent=label;d.append(v,l);grid.appendChild(d);}
   if(actual){metric(actual.total==null?'—':money(actual.total),'Latest department report · '+actual.date);const top=actual.departments.slice().filter(x=>x.sales!=null).sort((a,b)=>b.sales-a.sales)[0];metric(top?top.name+' · '+money(top.sales):'—','Top department in imported report');}
-  function comparisonTotal(record,field){const values=record.departments.map(r=>r[field]).filter(v=>v!==null&&v!==undefined&&v!=='');return values.length?money(values.reduce((n,v)=>n+Number(v),0)):'—';}
+  function comparisonTotal(record,field){const values=record.departments.map(r=>r[field]).filter(v=>v!==null&&v!==undefined&&v!=='');return values.length&&values.length===record.departments.length?money(values.reduce((n,v)=>n+Number(v),0)):'—';}
   if(daily){metric(daily.lastWeekTotal==null?comparisonTotal(daily,'lastWeek'):money(daily.lastWeekTotal),'Daily report · last week');metric(daily.lastYearTotal==null?comparisonTotal(daily,'lastYear'):money(daily.lastYearTotal),'Daily report · last year');}
   if(weekly){metric(weekly.lastWeekTotal==null?comparisonTotal(weekly,'lastWeek'):money(weekly.lastWeekTotal),'Weekly report · previous week');metric(weekly.lastYearTotal==null?comparisonTotal(weekly,'lastYear'):money(weekly.lastYearTotal),'Weekly report · previous year');}
   box.appendChild(grid);
