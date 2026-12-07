@@ -2686,4 +2686,101 @@ html[data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator,ht
 html[data-theme="light"] input[type="date"]::-webkit-calendar-picker-indicator,html[data-theme="light"] input[type="time"]::-webkit-calendar-picker-indicator{filter:none;opacity:.8}
 </style>
 
+
+<style id="gsm-custom-datetime-style">
+.gsm-datetime-native{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.gsm-datetime-trigger{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:42px;padding:9px 12px;border:1px solid var(--border,#454552);border-radius:9px;background:var(--card,#191923);color:var(--text,#f4f4f7);font:inherit;text-align:left;cursor:pointer}
+.gsm-datetime-trigger:after{content:"▦";opacity:.8}
+.gsm-datetime-trigger:focus-visible,.gsm-dt-btn:focus-visible{outline:2px solid var(--accent,#39a96b);outline-offset:2px}
+.gsm-dt-overlay{position:fixed;inset:0;z-index:20000;display:none;align-items:center;justify-content:center;padding:16px;background:#0009}
+.gsm-dt-overlay.open{display:flex}
+.gsm-dt-dialog{width:min(360px,100%);max-height:min(88vh,620px);overflow:auto;padding:16px;border:1px solid #454552;border-radius:16px;background:#191923;color:#f5f5fa;box-shadow:0 18px 50px #0009}
+.gsm-dt-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.gsm-dt-head strong{font-size:17px}
+.gsm-dt-btn{border:1px solid #454552;border-radius:8px;background:#252532;color:#f5f5fa;padding:8px 10px;font:inherit;cursor:pointer}
+.gsm-dt-btn.primary{background:#286b47;border-color:#39845d;color:white}
+.gsm-dt-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.gsm-dt-day{min-height:38px;padding:5px 0;text-align:center}
+.gsm-dt-day.muted{opacity:.35}
+.gsm-dt-day.selected{background:#286b47;border-color:#39845d}
+.gsm-dt-time-picks{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.gsm-dt-time-picks label{display:grid;gap:7px;font-size:13px;color:#c5c5d0}
+.gsm-dt-time-picks select{width:100%;min-height:44px;padding:8px;border:1px solid #454552;border-radius:8px;background:#252532;color:#fff;color-scheme:dark}
+.gsm-dt-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+html[data-theme="light"] .gsm-datetime-trigger{background:#fff;color:#17231b;border-color:#cbd3cc}
+html[data-theme="light"] .gsm-dt-dialog{background:#fff;color:#17231b;border-color:#cbd3cc}
+html[data-theme="light"] .gsm-dt-btn{background:#f3f5f3;color:#17231b;border-color:#cbd3cc}
+html[data-theme="light"] .gsm-dt-btn.primary{background:#286b47;color:#fff}
+html[data-theme="light"] .gsm-dt-time-picks label{color:#425047}
+html[data-theme="light"] .gsm-dt-time-picks select{background:#fff;color:#17231b;color-scheme:light;border-color:#cbd3cc}
+</style>
+<script id="gsm-custom-datetime">
+(function(){
+ if(window.__gsmCustomDateTime)return;window.__gsmCustomDateTime=true;
+ const pad=n=>String(n).padStart(2,'0');
+ const parseDate=v=>{if(!v)return null;const a=v.split('-').map(Number);return a.length===3?new Date(a[0],a[1]-1,a[2]):null;};
+ let overlay,dialog,currentInput,currentMode,viewYear,viewMonth,chosenDate,chosenHour='09',chosenMinute='00';
+ function ensure(){
+  if(overlay)return;
+  overlay=document.createElement('div');overlay.className='gsm-dt-overlay';overlay.innerHTML='<section class="gsm-dt-dialog" role="dialog" aria-modal="true" aria-labelledby="gsmDtTitle"><div class="gsm-dt-head"><strong id="gsmDtTitle">Choose date</strong><button type="button" class="gsm-dt-btn" data-dt-close aria-label="Close">✕</button></div><div data-dt-content></div><div class="gsm-dt-actions"><button type="button" class="gsm-dt-btn" data-dt-cancel>Cancel</button><button type="button" class="gsm-dt-btn primary" data-dt-apply>Done</button></div></section>';
+  document.body.appendChild(overlay);dialog=overlay.querySelector('.gsm-dt-dialog');
+  overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
+  overlay.querySelectorAll('[data-dt-close],[data-dt-cancel]').forEach(b=>b.addEventListener('click',close));
+  overlay.querySelector('[data-dt-apply]').addEventListener('click',apply);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.classList.contains('open'))close();});
+ }
+ function close(){overlay?.classList.remove('open');currentInput=null;}
+ function show(input,mode){
+  ensure();currentInput=input;currentMode=mode;
+  const now=new Date(),d=mode==='date'?(parseDate(input.value)||now):now;
+  chosenDate=new Date(d.getFullYear(),d.getMonth(),d.getDate());viewYear=d.getFullYear();viewMonth=d.getMonth();
+  if(mode==='time'&&input.value){[chosenHour,chosenMinute]=input.value.split(':');}else{chosenHour=pad(now.getHours());chosenMinute=pad(Math.round(now.getMinutes()/5)*5%60);}
+  overlay.querySelector('#gsmDtTitle').textContent=mode==='date'?'Choose date':'Choose time';
+  render();overlay.classList.add('open');
+  overlay.querySelector('[data-dt-close]').focus();
+ }
+ function render(){
+  const root=overlay.querySelector('[data-dt-content]');root.innerHTML='';
+  if(currentMode==='date'){
+   const head=document.createElement('div');head.className='gsm-dt-head';
+   const prev=document.createElement('button');prev.type='button';prev.className='gsm-dt-btn';prev.textContent='‹';prev.setAttribute('aria-label','Previous month');
+   const label=document.createElement('strong');label.textContent=new Date(viewYear,viewMonth,1).toLocaleDateString(undefined,{month:'long',year:'numeric'});
+   const next=document.createElement('button');next.type='button';next.className='gsm-dt-btn';next.textContent='›';next.setAttribute('aria-label','Next month');
+   prev.onclick=()=>{viewMonth--;if(viewMonth<0){viewMonth=11;viewYear--;}render();};next.onclick=()=>{viewMonth++;if(viewMonth>11){viewMonth=0;viewYear++;}render();};head.append(prev,label,next);root.append(head);
+   const grid=document.createElement('div');grid.className='gsm-dt-grid';
+   ['S','M','T','W','T','F','S'].forEach(x=>{const b=document.createElement('div');b.className='gsm-dt-day';b.textContent=x;b.style.fontWeight='700';grid.append(b);});
+   const first=new Date(viewYear,viewMonth,1).getDay(),days=new Date(viewYear,viewMonth+1,0).getDate();
+   for(let i=0;i<first;i++){const b=document.createElement('div');grid.append(b);}
+   for(let day=1;day<=days;day++){const b=document.createElement('button');b.type='button';b.className='gsm-dt-btn gsm-dt-day';b.textContent=day;if(chosenDate&&chosenDate.getFullYear()===viewYear&&chosenDate.getMonth()===viewMonth&&chosenDate.getDate()===day)b.classList.add('selected');b.onclick=()=>{chosenDate=new Date(viewYear,viewMonth,day);render();};grid.append(b);}
+   root.append(grid);
+  }else{
+   const picks=document.createElement('div');picks.className='gsm-dt-time-picks';
+   const h=document.createElement('label');h.textContent='Hour';const hs=document.createElement('select');for(let i=0;i<24;i++){const o=document.createElement('option');o.value=pad(i);o.textContent=pad(i);hs.append(o);}hs.value=chosenHour;hs.onchange=()=>chosenHour=hs.value;h.append(hs);
+   const m=document.createElement('label');m.textContent='Minute';const ms=document.createElement('select');for(let i=0;i<60;i++){const o=document.createElement('option');o.value=pad(i);o.textContent=pad(i);ms.append(o);}ms.value=chosenMinute;ms.onchange=()=>chosenMinute=ms.value;m.append(ms);
+   picks.append(h,m);root.append(picks);
+  }
+ }
+ function apply(){
+  if(!currentInput)return;
+  if(currentMode==='date'&&chosenDate)currentInput.value=chosenDate.getFullYear()+'-'+pad(chosenDate.getMonth()+1)+'-'+pad(chosenDate.getDate());
+  if(currentMode==='time')currentInput.value=chosenHour+':'+chosenMinute;
+  currentInput.dispatchEvent(new Event('input',{bubbles:true}));currentInput.dispatchEvent(new Event('change',{bubbles:true}));
+  currentInput.dispatchEvent(new Event('blur',{bubbles:true}));close();
+ }
+ function install(input){
+  if(input.dataset.gsmCustomDt)return;input.dataset.gsmCustomDt='1';
+  const wrap=document.createElement('div');wrap.style.position='relative';wrap.style.minWidth='0';wrap.style.flex='1 1 auto';
+  input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);input.classList.add('gsm-datetime-native');
+  const button=document.createElement('button');button.type='button';button.className='gsm-datetime-trigger';
+  const label=input.labels?.[0]?.textContent?.trim()||input.getAttribute('aria-label')||(input.type==='date'?'Select date':'Select time');
+  button.setAttribute('aria-label',label);
+  const value=document.createElement('span');
+  function sync(){value.textContent=input.value||(input.type==='date'?'Select date':'Select time');}
+  button.append(value);wrap.append(button);button.addEventListener('click',()=>show(input,input.type));
+  input.addEventListener('change',sync);sync();
+ }
+ document.querySelectorAll('input[type="date"],input[type="time"]').forEach(install);
+})();
+</script>
+
 </body></html>
