@@ -748,7 +748,7 @@ html[data-theme="dark"] select option:checked{background:#2c8753!important;color
 </div>
 <div class="snapshot-section"><strong>Tasks to follow up</strong><div id="snapshotTasks" class="snapshot-list"><span class="muted">No open tasks.</span></div></div>
 </div>
-<div class="card" id="dueCard" data-home-widget="due" style="display:none"><div class="row"><h2>Needs attention</h2><span class="pill warn" id="dueCount">0</span></div><div id="dueList"></div></div><div hidden aria-hidden="true"><span id="snapshotChecklistDone">0</span><span id="snapshotTaskOpen">0</span><span id="snapshotTaskOverdue">0</span></div>
+<div class="card" id="dueCard" data-home-widget="due" style="display:none"><div class="row"><h2>Needs attention</h2><span class="pill warn" id="dueCount">0</span></div><div id="dueList"></div></div><div hidden aria-hidden="true"><span id="snapshotChecklistDone">0</span><span id="snapshotTaskOpen">0</span><span id="snapshotTaskOverdue">0</span><span id="snapshotSalesGoal">$0</span><span id="snapshotSalesPct">0%</span><span id="snapshotSalesBar"></span></div>
 <div class="dashboard-lower-grid" data-home-widget="performance">
  <div class="card sales-performance-card" id="salesPerformance">
   <div class="reference-section-title"><span class="section-symbol pink">↗</span><div><div class="section-kicker">DAILY RESULTS</div><h2>Sales Performance</h2></div></div>
@@ -1532,12 +1532,6 @@ function renderStoreSnapshot(){
  $('snapshotAssociates').textContent=String(people.length);
  $('snapshotOpenTasks').textContent=String(open.length);
  $('snapshotOverdueTasks').textContent=String(late.length);
- const checklistTotal=['opening','midday','closing'].reduce((n,g)=>n+groups[g].length,0);
- const checklistDone=Object.keys(state.checks||{}).filter(k=>state.checks[k]&&/^(opening|midday|closing)-/.test(k)).length;
- const checklistPct=checklistTotal?Math.round(checklistDone/checklistTotal*100):0;
- const checklistMetric=$('snapshotChecklistMetric');if(checklistMetric)checklistMetric.textContent=checklistDone+' / '+checklistTotal;
- const checklistBar=$('snapshotChecklistBar');if(checklistBar)checklistBar.style.width=checklistPct+'%';
- const checklistPctEl=$('snapshotChecklistPct');if(checklistPctEl)checklistPctEl.textContent=checklistPct+'%';
  $('snapshotSalesGoal').textContent=money(sales);
  $('snapshotSalesPct').textContent=pct+'%';
  $('snapshotSalesBar').style.width=Math.min(100,Math.max(0,pct))+'%';
@@ -1545,6 +1539,10 @@ function renderStoreSnapshot(){
  const checklistTotal=['opening','midday','closing'].reduce((n,g)=>n+groups[g].length,0);
  const checklistDone=Object.keys(state.checks||{}).filter(k=>state.checks[k]&&/^(opening|midday|closing)-/.test(k)).length;
  $('snapshotChecklistDone').textContent=checklistDone+' / '+checklistTotal;
+ const checklistPct=checklistTotal?Math.round(checklistDone/checklistTotal*100):0;
+ const checklistMetric=$('snapshotChecklistMetric');if(checklistMetric)checklistMetric.textContent=checklistDone+' / '+checklistTotal;
+ const checklistBar=$('snapshotChecklistBar');if(checklistBar)checklistBar.style.width=checklistPct+'%';
+ const checklistPctEl=$('snapshotChecklistPct');if(checklistPctEl)checklistPctEl.textContent=checklistPct+'%';
  $('snapshotTaskOpen').textContent=String(open.length);
  $('snapshotTaskOverdue').textContent=String(late.length);
  $('salesPerformanceValue').textContent=money(sales);
