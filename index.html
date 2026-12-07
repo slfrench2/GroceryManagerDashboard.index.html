@@ -746,7 +746,7 @@ html[data-theme="dark"] select option:checked{background:#2c8753!important;color
 <div class="metric"><div class="muted">Overdue</div><div class="value" id="snapshotOverdueTasks">0</div></div>
 <div class="metric snapshot-checklist"><div class="muted">Checklist completed</div><div class="value" id="snapshotChecklistMetric">0 / 0</div><div class="snapshot-progress"><span id="snapshotChecklistBar"></span></div><div class="snapshot-sales-foot"><span id="snapshotChecklistPct">0%</span><span>complete</span></div></div>
 </div>
-<div class="snapshot-section"><strong>Tasks to follow up</strong><div id="snapshotTasks" class="snapshot-list"><span class="muted">No open tasks.</span></div></div>
+<div hidden aria-hidden="true" id="snapshotTasks"></div>
 </div>
 <div class="card" id="dueCard" data-home-widget="due" style="display:none"><div class="row"><h2>Needs attention</h2><span class="pill warn" id="dueCount">0</span></div><div id="dueList"></div></div><div hidden aria-hidden="true"><span id="snapshotChecklistDone">0</span><span id="snapshotTaskOpen">0</span><span id="snapshotTaskOverdue">0</span><span id="snapshotSalesGoal">$0</span><span id="snapshotSalesPct">0%</span><span id="snapshotSalesBar"></span></div>
 <div class="dashboard-lower-grid" data-home-widget="performance">
@@ -757,15 +757,12 @@ html[data-theme="dark"] select option:checked{background:#2c8753!important;color
   <div class="sales-history" id="salesHistory"><span class="muted">No recent sales history recorded.</span></div>
   <button type="button" class="secondary sales-link" onclick="goTab('report')">Open Sales &amp; report →</button>
  </div>
- <div class="card department-status-card" id="departmentStatus">
-  <div class="reference-section-title"><span class="section-symbol green">▣</span><div><div class="section-kicker">STAFFING OVERVIEW</div><h2>Department Status</h2></div><button type="button" class="secondary" onclick="goTab('schedule')">View schedule →</button></div>
-  <div id="departmentStatusList"><p class="muted">Import today's schedule to see department staffing.</p></div>
- </div>
+ <div hidden aria-hidden="true" id="departmentStatus"><div id="departmentStatusList"></div></div>
 </div>
 <div class="card workspace-alerts" id="workspaceAlertCenter"><div class="row"><h2>Priority alert center</h2><span class="pill warn" id="workspaceAlertTotal">0</span></div><div id="workspaceAlertList"></div></div><div class="card" id="workspaceActivityCard"><div class="row"><h2>Recent activity &amp; records</h2><span class="small">Saved records</span></div><div id="workspaceActivityList"></div></div>
-<div class="card warnbox" id="backupBanner" data-home-widget="backup" style="display:none"><strong id="backupBannerText"></strong><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="primary" id="backupNowBtn" type="button">Back up now</button><button class="secondary" id="backupLaterBtn" type="button">Remind me tomorrow</button></div></div>
+<div class="card warnbox" id="backupBanner" data-home-widget="backup" style="display:none"><strong id="backupBannerText"></strong><p class="small" style="margin:8px 0 0">Open Data Protection below to download or restore a backup.</p></div>
 </div></div>
-<div hidden aria-hidden="true"><div class="card"><div class="row"><h2>Daily performance</h2><span id="overall">0% complete</span></div><div id="overallbar"></div><span id="goalDisplay"></span><span id="salesDisplay"></span><span id="salesGap"></span></div><div class="card"><input id="priority"><button id="addPriority" type="button">Add priority</button><div id="priorityList"></div></div><textarea id="quicknotes"></textarea></div>
+<div hidden aria-hidden="true"><div class="card"><div class="row"><h2>Daily performance</h2><span id="overall">0% complete</span></div><div id="overallbar"></div><span id="goalDisplay"></span><span id="salesDisplay"></span><span id="salesGap"></span></div><div class="card"><input id="priority"><button id="addPriority" type="button">Add priority</button><div id="priorityList"></div></div><textarea id="quicknotes"></textarea><button id="backupNowBtn" type="button" hidden></button><button id="backupLaterBtn" type="button" hidden></button></div>
 </section>
 <section class="panel" id="morningcall">
 <div class="card">
@@ -2705,8 +2702,9 @@ document.querySelectorAll('.nav-group [data-tab]').forEach(tab=>{
  function stats(r,items){const g=document.createElement('div');g.className='gsm10-statgrid';items.forEach(([v,l])=>{const d=document.createElement('div');d.className='gsm10-stat';const a=document.createElement('strong'),b=document.createElement('span');a.textContent=v;b.textContent=l;d.append(a,b);g.append(d);});r.append(g);}
  function hours(t){const m=String(t||'').replace(/–/g,'-').match(/(\d{1,2}:\d{2}\s?[AP]M)\s*-\s*(\d{1,2}:\d{2}\s?[AP]M)/i);if(!m)return 0;let a=timeToMin(m[1]),b=timeToMin(m[2]);if(a===99999||b===99999)return 0;if(b<=a)b+=1440;return (b-a)/60;}
  function staffing(){
+  const deptRoot=$('departmentStatusList');if(deptRoot)deptRoot.remove();
   const r=root('gsm10Staffing');r.innerHTML='';const roster=rosterFor(day());
-  if(!roster){const p=document.createElement('p');p.className='muted';p.textContent='Import a schedule to see staffing coverage and weekly shift estimates.';r.append(p);row(r,'Open schedule','View','',()=>go('schedule'));return;}
+  if(!roster){const p=document.createElement('p');p.className='muted';p.textContent='Import a schedule to see staffing coverage and weekly shift estimates.';r.append(p);row(r,'Open schedule','View','',()=>go('schedule'));if(deptRoot){const h=document.createElement('h3');h.textContent='Department coverage';h.style.margin='10px 0 0';r.append(h,deptRoot);}return;}
   const people=[];roster.order.forEach(d=>(roster.groups[d]||[]).forEach(p=>people.push(p)));
   const absent=people.filter(p=>{const c=callinForPerson(p);return c&&c.type!=='tardy';}),tardy=people.filter(p=>{const c=callinForPerson(p);return c&&c.type==='tardy';});
   const affected=roster.order.filter(d=>(roster.groups[d]||[]).some(p=>{const c=callinForPerson(p);return c&&c.type!=='tardy';}));
@@ -2720,6 +2718,7 @@ document.querySelectorAll('.nav-group [data-tab]').forEach(tab=>{
   risk.slice(0,4).forEach(([n,h])=>row(r,n,h.toFixed(1)+' hrs',h>=40?'gsm10-bad':'gsm10-warn'));
   const note=document.createElement('p');note.className='gsm10-notehelp';note.textContent='Estimates use imported shifts, not actual timeclock or payroll data.';r.append(note);
   const b=document.createElement('button');b.className='secondary';b.textContent='Review schedule';b.onclick=()=>go('schedule');r.append(b);
+  if(deptRoot){const h=document.createElement('h3');h.textContent='Department coverage';h.style.margin='10px 0 0';r.append(h,deptRoot);}
  }
  function salesIntel(){
   const card=$('salesPerformance');if(!card)return;
