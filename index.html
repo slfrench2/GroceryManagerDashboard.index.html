@@ -1549,7 +1549,7 @@ function renderTasks(){
  const list=[...state.tasks].sort((a,b)=>(a.done-b.done)||(taskOverdue(b)-taskOverdue(a))||(b.created-a.created));
  const open=state.tasks.filter(t=>!t.done).length;
  $('taskOpenCount').textContent=open+' open';
- const tb=document.querySelector('.nav button[data-tab="tasks"]');{const late=state.tasks.filter(taskOverdue).length;if(tb)tb.textContent='Tasks'+(open?' ('+open+')':'')+(late?' \u26A0':'');}
+ const tb=document.querySelector('.nav button[data-tab="tasks"]');{const late=state.tasks.filter(taskOverdue).length;if(tb){const label=tb.querySelector('span:last-child');const text='Tasks'+(open?' ('+open+')':'')+(late?' \u26A0':'');if(label)label.textContent=text;else tb.textContent=text;}}
  root.innerHTML='';
  if(!list.length){root.innerHTML='<p class="muted">No tasks assigned yet.</p>';return;}
  list.forEach(t=>{
@@ -1914,7 +1914,7 @@ function renderDue(){
  open.filter(t=>t.due&&!taskOverdue(t)).forEach(t=>add('Task due today',t.name+': '+clip(t.text,70),'Due by '+tFmt(t.due),false,'tasks'));
  (state.calendarEvents||[]).filter(e=>e.date===morningToday).sort((a,b)=>(a.time||'').localeCompare(b.time||'')).forEach(e=>add('Calendar today',e.title,e.time?tFmt(e.time):'All day',false,'calendar'));
  $('dueCard').style.display=n?'block':'none';$('dueCount').textContent=n;
- const cb=document.querySelector('.nav button[data-tab="coaching"]');if(cb)cb.textContent='Coaching'+(cd.length?' ('+cd.length+')':'');
+ const cb=document.querySelector('.nav button[data-tab="coaching"]');if(cb){const label=cb.querySelector('span:last-child');const text='Coaching'+(cd.length?' ('+cd.length+')':'');if(label)label.textContent=text;else cb.textContent=text;}
 }
 
 /* call-in history + trends */
