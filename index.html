@@ -1060,7 +1060,23 @@ html[data-theme="dark"] select option:checked{background:#2c8753!important;color
   <div class="row"><h3 style="margin:0">Import history</h3><span class="pill" id="salesImportCount">0 reports</span></div>
   <div id="salesImportHistory" class="small muted" style="margin-top:8px">No sales reports imported yet.</div>
  </div>
-</div><div class="card"><h2>Daily sales & performance</h2><div class="grid"><div><label>Sales goal ($)</label><input id="goal" type="number" min="0" value="15000"></div><div><label>Actual sales ($)</label><input id="sales" type="number" min="0" value="0"></div><div><label>Labor (%)</label><input id="labor" type="number" min="0" step=".1" placeholder="e.g. 12.5"></div><div><label>Shrink / spoilage ($)</label><input id="shrink" type="number" min="0" step=".01" placeholder="0"></div><div><label>Out-of-stock count</label><input id="outs" type="number" min="0" placeholder="0"></div><div><label>Customer complaints</label><input id="complaints" type="number" min="0" placeholder="0"></div></div><div class="metric" style="margin-top:12px"><div class="muted">Sales goal achievement</div><div class="value" id="achievement">0%</div><div class="muted" id="remaining">$15,000 remaining to goal</div></div><button class="primary" id="copyReport">Copy daily report</button></div>
+</div>
+<div class="card" id="isolatedFiscalSalesReport">
+ <div class="reference-section-title"><span class="section-symbol pink">↗</span><div><div class="section-kicker">COMPLETED SALES · SEPARATE REPORT</div><h2>Previous Day & Fiscal Week</h2></div></div>
+ <p class="muted">Read-only reporting from saved sales history. This report does not change Home dashboard calculations or daily sales inputs.</p>
+ <div class="grid" style="align-items:end">
+  <div><label for="fiscalReportDate">Completed sales date</label><input id="fiscalReportDate" type="date"></div>
+  <div><button type="button" class="secondary" id="fiscalReportRefresh">Refresh report</button></div>
+ </div>
+ <div class="sales-import-intel-grid" id="fiscalReportMetrics" style="margin-top:12px">
+  <div><strong>—</strong><span class="muted">Selected day sales</span></div>
+  <div><strong>—</strong><span class="muted">Same fiscal day last year</span></div>
+  <div><strong>—</strong><span class="muted">Fiscal week to date</span></div>
+  <div><strong>—</strong><span class="muted">Comparable fiscal week last year</span></div>
+ </div>
+ <p class="small muted" id="fiscalReportNote" style="margin-top:10px">Fiscal year: February 1–January 31 · Weeks: Sunday–Saturday. Missing history is shown as unavailable, not zero.</p>
+</div>
+<div class="card"><h2>Daily sales & performance</h2><div class="grid"><div><label>Sales goal ($)</label><input id="goal" type="number" min="0" value="15000"></div><div><label>Actual sales ($)</label><input id="sales" type="number" min="0" value="0"></div><div><label>Labor (%)</label><input id="labor" type="number" min="0" step=".1" placeholder="e.g. 12.5"></div><div><label>Shrink / spoilage ($)</label><input id="shrink" type="number" min="0" step=".01" placeholder="0"></div><div><label>Out-of-stock count</label><input id="outs" type="number" min="0" placeholder="0"></div><div><label>Customer complaints</label><input id="complaints" type="number" min="0" placeholder="0"></div></div><div class="metric" style="margin-top:12px"><div class="muted">Sales goal achievement</div><div class="value" id="achievement">0%</div><div class="muted" id="remaining">$15,000 remaining to goal</div></div><button class="primary" id="copyReport">Copy daily report</button></div>
 <div class="card"><h2>Daily report notes</h2><textarea id="reportnotes" rows="5" placeholder="Sales drivers, labor variances, shrink, customer feedback, staffing and follow-up..."></textarea></div>
 <div class="card"><div class="row"><h2>Sales & report history</h2><span class="pill" id="histCount">0 days</span></div><p class="muted">Each day's figures are saved here automatically when a new day starts.</p><div class="grid" id="histSummary"></div><div style="overflow-x:auto;margin-top:12px"><table id="histTable" style="width:100%;border-collapse:collapse;font-size:13px"></table></div><button class="secondary" id="histCopy" type="button" style="margin-top:10px">Copy history (for a spreadsheet)</button></div>
 <div class="card"><h2>Weekly report</h2><label for="weeklyRange">Period</label><select id="weeklyRange"><option value="this">This week so far</option><option value="last">Last week</option><option value="last7">Last 7 days</option></select><textarea id="weeklyText" rows="16" style="margin-top:10px;font-size:13px"></textarea><button class="primary" id="weeklyCopy" type="button">Copy weekly report</button><button class="secondary" id="weeklyRefresh" type="button" style="margin-top:8px">Refresh from latest data</button><p class="small" style="margin-top:8px">You can edit the text before copying. Coaching is shown as counts only, with no names.</p></div>
@@ -3685,4 +3701,76 @@ footer{position:static!important;left:auto!important;right:auto!important;bottom
 }
 </style>
 
+<script id="isolated-fiscal-sales-report">
+(function(){
+ 'use strict';
+ const root=document.getElementById('isolatedFiscalSalesReport');
+ if(!root||root.dataset.initialized==='1')return;
+ root.dataset.initialized='1';
+ const $=id=>document.getElementById(id);
+ const dateInput=$('fiscalReportDate'),metrics=$('fiscalReportMetrics'),note=$('fiscalReportNote');
+ const pad=n=>String(n).padStart(2,'0');
+ const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+ const parse=k=>{const a=String(k).split('-').map(Number);return new Date(a[0],a[1]-1,a[2]);};
+ const add=(d,n)=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x;};
+ const money=v=>'$'+Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+ const fiscalStart=d=>new Date(d.getFullYear()-(d.getMonth()<1?1:0),1,1);
+ const weekAnchor=d=>{const f=fiscalStart(d),x=new Date(f);x.setDate(x.getDate()-x.getDay());return x;};
+ const comparableDate=d=>{
+  const start=fiscalStart(d),prior=new Date(start.getFullYear()-1,1,1);
+  const anchor=weekAnchor(start),priorAnchor=weekAnchor(prior);
+  const week=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(anchor.getFullYear(),anchor.getMonth(),anchor.getDate()))/604800000);
+  const weekday=d.getDay(),mapped=add(priorAnchor,week*7+weekday);
+  return mapped<prior?prior:mapped;
+ };
+ function rowsByDate(){
+  const rows=typeof histRows==='function'?histRows():[];
+  const map=new Map();
+  rows.forEach(r=>{if(r&&/^\\d{4}-\\d{2}-\\d{2}$/.test(r.date)&&r.sales!==undefined&&r.sales!==null&&r.sales!=='')map.set(r.date,Number(r.sales));});
+  return map;
+ }
+ function totalFor(map,start,end){
+  let total=0,count=0,expected=0;
+  for(let d=new Date(start);d<=end;d=add(d,1)){expected++;const k=key(d);if(map.has(k)){total+=map.get(k);count++;}}
+  return {total,count,expected,complete:count===expected};
+ }
+ function metric(value,label){
+  const cell=document.createElement('div'),v=document.createElement('strong'),l=document.createElement('span');
+  v.textContent=value;l.className='muted';l.textContent=label;cell.append(v,l);return cell;
+ }
+ function render(){
+  const chosen=dateInput.value?parse(dateInput.value):add(new Date(),-1);
+  const map=rowsByDate(),yesterday=add(new Date(),-1);
+  const isFuture=chosen>yesterday;
+  const prior=comparableDate(chosen),fiscalWeekStart=weekAnchor(chosen);
+  const selected=map.has(key(chosen))?map.get(key(chosen)):null;
+  const priorDay=map.has(key(prior))?map.get(key(prior)):null;
+  const weekEnd=chosen<yesterday?chosen:yesterday;
+  const currentWeek=totalFor(map,fiscalWeekStart,weekEnd);
+  const priorWeekStart=weekAnchor(prior),priorWeekEnd=comparableDate(weekEnd);
+  const priorWeek=totalFor(map,priorWeekStart,priorWeekEnd);
+  metrics.innerHTML='';
+  metrics.append(
+   metric(selected===null?'—':money(selected),'Selected day · '+key(chosen)),
+   metric(priorDay===null?'—':money(priorDay),'Same fiscal weekday last year · '+key(prior)),
+   metric(currentWeek.complete?money(currentWeek.total):'—','Fiscal week to date · '+currentWeek.count+'/'+currentWeek.expected+' days recorded'),
+   metric(priorWeek.complete?money(priorWeek.total):'—','Comparable fiscal week last year · '+priorWeek.count+'/'+priorWeek.expected+' days recorded')
+  );
+  const delta=selected!==null&&priorDay!==null?selected-priorDay:null;
+  const weekDelta=currentWeek.complete&&priorWeek.complete?currentWeek.total-priorWeek.total:null;
+  const parts=[];
+  if(isFuture)parts.push('The selected date is after yesterday; only completed dates are included in fiscal week totals.');
+  parts.push(delta===null?'Daily year-over-year change unavailable because one or both daily entries are missing.':'Daily change vs last year: '+(delta>=0?'+':'')+money(delta)+'.');
+  parts.push(weekDelta===null?'Fiscal-week comparison unavailable until all days in both periods have saved sales entries.':'Fiscal-week change vs last year: '+(weekDelta>=0?'+':'')+money(weekDelta)+'.');
+  parts.push('Fiscal year begins February 1; fiscal weeks run Sunday–Saturday. This view only reads saved history and never writes to sales data.');
+  note.textContent=parts.join(' ');
+ }
+ dateInput.value=key(add(new Date(),-1));
+ $('fiscalReportRefresh').addEventListener('click',render);
+ dateInput.addEventListener('change',render);
+ const nav=document.getElementById('storeSectionNav');
+ if(nav)nav.addEventListener('click',e=>{const b=e.target.closest('button[data-tab="report"]');if(b)render();});
+ render();
+})();
+</script>
 </body></html>
