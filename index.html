@@ -444,6 +444,40 @@ footer{z-index:12;background:#101018ee;color:#a6a6b5;border-top:1px solid #33334
  footer{bottom:64px;font-size:9px;padding:5px 8px;background:#101018f2}
 }
 @media(max-width:360px){.brand-copy h1{font-size:18px}.nav button,.nav button:last-child:nth-child(3n+2),.nav button:last-child:nth-child(3n+1){font-size:11px!important;min-height:66px}.snapshot-metrics .metric .muted{font-size:11px}.snapshot-metrics .value{font-size:24px}}
+
+/* Phase 6 refinement: operational panels replace duplicate bottom navigation */
+.mobile-dock{display:none!important}
+main{padding-bottom:38px}
+.dashboard-lower-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.dashboard-lower-grid>.card{min-width:0;margin-bottom:16px}
+.section-symbol.pink{background:#49223b;color:#f34d91}
+.sales-performance-main{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:2px 6px 10px}
+.sales-performance-main>div:first-child{display:flex;flex-direction:column;gap:4px}.sales-performance-main strong{font-size:clamp(26px,3.4vw,38px);color:#fff}.sales-performance-main span{color:#b9b9c7}.sales-performance-main b{color:#42e779;font-size:14px}
+.sales-performance-ring{--sales-pct:0%;width:100px;height:100px;flex:0 0 100px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#42e779 var(--sales-pct),#393947 0);position:relative}
+.sales-performance-ring:before{content:"";position:absolute;inset:9px;border-radius:50%;background:#191923}.sales-performance-ring strong{position:relative;font-size:22px;color:#fff}
+.sales-performance-track{height:9px;border-radius:20px;background:#41414e;overflow:hidden}.sales-performance-track span{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#36df6c,#48e55d)}
+.sales-history{height:82px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:end;gap:8px;padding:12px 4px 0;border-bottom:1px solid #454552}
+.sales-day{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;min-width:0}.sales-day span{display:block;width:min(100%,24px);min-height:4px;border-radius:5px 5px 0 0;background:linear-gradient(180deg,#a34df0,#7135c9)}.sales-day small{font-size:10px;color:#b9b9c7}
+.sales-link{margin-top:12px;width:100%}
+.department-status-card .reference-section-title{flex-wrap:wrap}.department-status-card .reference-section-title button{margin-left:auto;font-size:12px}
+#departmentStatusList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.department-status-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 10px;border:1px solid #363644;border-radius:13px;background:#22222d;min-width:0}
+.department-status-name{display:flex;flex-direction:column;min-width:0}.department-status-name strong{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f3f3f8}.department-status-name span{font-size:11px;color:#b6b6c4}
+.department-status-pill{font-size:10px;font-weight:800;color:#43e77a;white-space:nowrap}.department-status-pill.attention{color:#ffd34e}
+[data-theme="light"] .sales-performance-main strong,[data-theme="light"] .sales-performance-ring strong{color:#20202a}
+[data-theme="light"] .sales-performance-ring:before{background:#fff}
+[data-theme="light"] .sales-history{border-color:#dddde6}
+[data-theme="light"] .sales-day small{color:#555565}
+[data-theme="light"] .department-status-row{background:#f2f2f7;border-color:#dddde6}
+[data-theme="light"] .department-status-name strong{color:#20202a}
+[data-theme="light"] .department-status-name span{color:#555565}
+@media(max-width:700px){
+ main{padding-bottom:22px}
+ .dashboard-lower-grid{grid-template-columns:minmax(0,1fr);gap:0}
+ .sales-performance-ring{width:82px;height:82px;flex-basis:82px}.sales-performance-ring:before{inset:8px}
+ .sales-history{height:72px}
+ #departmentStatusList{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 </style>
 </head>
 <body>
@@ -464,6 +498,19 @@ footer{z-index:12;background:#101018ee;color:#a6a6b5;border-top:1px solid #33334
 <div class="snapshot-section"><strong>Tasks to follow up</strong><div id="snapshotTasks" class="snapshot-list"><span class="muted">No open tasks.</span></div></div>
 </div>
 <div class="card" id="dueCard" style="display:none"><div class="row"><h2>Needs attention</h2><span class="pill warn" id="dueCount">0</span></div><div id="dueList"></div></div><div class="card operations-card" id="todayOperations"><div class="reference-section-title"><span class="section-symbol green">▦</span><div><div class="section-kicker">STORE EXECUTION</div><h2>Today's Operations</h2></div></div><div class="operations-stats"><div><strong id="snapshotChecklistDone">0</strong><span>Checklist items completed</span></div><div><strong id="snapshotTaskOpen">0</strong><span>Open tasks</span></div><div><strong id="snapshotTaskOverdue">0</strong><span>Overdue tasks</span></div></div></div>
+<div class="dashboard-lower-grid">
+ <div class="card sales-performance-card" id="salesPerformance">
+  <div class="reference-section-title"><span class="section-symbol pink">↗</span><div><div class="section-kicker">DAILY RESULTS</div><h2>Sales Performance</h2></div></div>
+  <div class="sales-performance-main"><div><strong id="salesPerformanceValue">$0</strong><span>Today's sales</span><b id="salesPerformanceGoalText">$0 goal</b></div><div class="sales-performance-ring" id="salesPerformanceRing"><strong id="salesPerformancePct">0%</strong></div></div>
+  <div class="sales-performance-track"><span id="salesPerformanceBar"></span></div>
+  <div class="sales-history" id="salesHistory"><span class="muted">No recent sales history recorded.</span></div>
+  <button type="button" class="secondary sales-link" onclick="goTab('report')">Open Sales &amp; report →</button>
+ </div>
+ <div class="card department-status-card" id="departmentStatus">
+  <div class="reference-section-title"><span class="section-symbol green">▣</span><div><div class="section-kicker">STAFFING OVERVIEW</div><h2>Department Status</h2></div><button type="button" class="secondary" onclick="goTab('schedule')">View schedule →</button></div>
+  <div id="departmentStatusList"><p class="muted">Import today's schedule to see department staffing.</p></div>
+ </div>
+</div>
 <div class="card warnbox" id="backupBanner" style="display:none"><strong id="backupBannerText"></strong><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="primary" id="backupNowBtn" type="button">Back up now</button><button class="secondary" id="backupLaterBtn" type="button">Remind me tomorrow</button></div></div>
 <div class="card">
 <div class="row"><h2>Daily performance</h2><span class="pill" id="overall">0% complete</span></div>
@@ -679,7 +726,7 @@ footer{z-index:12;background:#101018ee;color:#a6a6b5;border-top:1px solid #33334
 </div>
 <div id="viewerBody" style="flex:1;overflow:auto;padding:8px;-webkit-overflow-scrolling:touch"></div>
 </div>
-<nav class="mobile-dock" aria-label="Quick navigation"><button type="button" class="dock-active" onclick="goTab('today')"><span>▦</span><b>Dashboard</b></button><button type="button" onclick="goTab('inventory')"><span>▤</span><b>Inventory</b></button><button type="button" onclick="goTab('report')"><span>▥</span><b>Reports</b></button><button type="button" onclick="goTab('people')"><span>♙</span><b>Employees</b></button><button type="button" onclick="document.querySelector('.nav').scrollIntoView({behavior:'smooth',block:'start'})"><span>☰</span><b>More</b></button></nav><footer>Private to this browser · Data is stored locally on this device · <span id="appVersion"></span></footer>
+<footer>Private to this browser · Data is stored locally on this device · <span id="appVersion"></span></footer>
 <script>
 const morningReportGroups = [
 ["DAILY REPORT-OUT | COMPLETE EVERY DAY",[
@@ -1240,7 +1287,7 @@ function renderStoreSnapshot(){
  $('snapshotAssociates').textContent=String(people.length);
  $('snapshotOpenTasks').textContent=String(open.length);
  $('snapshotOverdueTasks').textContent=String(late.length);
- $('snapshotSalesGoal').textContent=money(goal);
+ $('snapshotSalesGoal').textContent=money(sales);
  $('snapshotSalesPct').textContent=pct+'%';
  $('snapshotSalesBar').style.width=Math.min(100,Math.max(0,pct))+'%';
  $('snapshotSalesPct').style.color=pct>=100?'var(--green)':'';
@@ -1249,6 +1296,25 @@ function renderStoreSnapshot(){
  $('snapshotChecklistDone').textContent=checklistDone+' / '+checklistTotal;
  $('snapshotTaskOpen').textContent=String(open.length);
  $('snapshotTaskOverdue').textContent=String(late.length);
+ $('salesPerformanceValue').textContent=money(sales);
+ $('salesPerformanceGoalText').textContent=money(goal)+' daily goal';
+ $('salesPerformancePct').textContent=pct+'%';
+ $('salesPerformanceBar').style.width=Math.min(100,Math.max(0,pct))+'%';
+ $('salesPerformanceRing').style.setProperty('--sales-pct',Math.min(100,Math.max(0,pct))+'%');
+ const historyRoot=$('salesHistory');historyRoot.innerHTML='';
+ const historyRows=typeof histRows==='function'?histRows():[];
+ const lastSeven=[];for(let i=6;i>=0;i--){const day=new Date(now);day.setDate(day.getDate()-i);const key=ymd(day);const rec=historyRows.find(x=>x.date===key);lastSeven.push({label:day.toLocaleDateString(undefined,{weekday:'short'}),sales:Number(rec&&rec.sales)||0});}
+ const maxSales=Math.max(1,...lastSeven.map(x=>x.sales));
+ lastSeven.forEach(x=>{const col=document.createElement('div');col.className='sales-day';const bar=document.createElement('span');bar.style.height=Math.max(4,Math.round(x.sales/maxSales*54))+'px';bar.title=x.label+': '+money(x.sales);const label=document.createElement('small');label.textContent=x.label;col.append(bar,label);historyRoot.append(col);});
+ const deptRoot=$('departmentStatusList');deptRoot.innerHTML='';
+ if(!roster||!roster.order.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='Import today’s schedule to see department staffing.';deptRoot.append(empty);}
+ else{
+  roster.order.forEach(dept=>{const members=roster.groups[dept]||[],called=members.filter(person=>callinForPerson(person));const row=document.createElement('div');row.className='department-status-row';
+   const left=document.createElement('div');left.className='department-status-name';const name=document.createElement('strong');name.textContent=dept;const detail=document.createElement('span');detail.textContent=members.length+' scheduled';left.append(name,detail);
+   const status=document.createElement('span');status.className='department-status-pill'+(called.length?' attention':'');status.textContent=called.length?called.length+' call-in'+(called.length===1?'':'s'):'Scheduled';row.append(left,status);deptRoot.append(row);
+  });
+ }
+
  const taskRoot=$('snapshotTasks');taskRoot.innerHTML='';
  const follow=[...open].sort((a,b)=>(Number(taskOverdue(b))-Number(taskOverdue(a)))||String(a.due||'99:99').localeCompare(String(b.due||'99:99'))).slice(0,3);
  if(!follow.length){const empty=document.createElement('div');empty.className='muted';empty.textContent='No open tasks.';taskRoot.append(empty);}
