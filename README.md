@@ -58,6 +58,30 @@ For application changes, use a separate feature branch and pull request. Review 
 
 Do not put real employee or coaching information into a public preview unless preview access is protected appropriately.
 
+
+## In-app feedback and feature requests
+
+The Help (?) menu includes **Send feedback**. App users can report a problem, request a feature, or suggest an improvement without signing in to GitHub. Each accepted submission creates a GitHub issue in the configured repository. The issue is tagged by type and includes the selected app section, app version, short title, and details.
+
+The feedback endpoint is a Cloudflare Pages Function at `/api/feedback`. The GitHub token is used only by that server-side function and must never be placed in `index.html`, browser storage, or a public variable.
+
+### One-time Cloudflare setup
+
+1. Create a **fine-grained GitHub personal access token** scoped only to this repository, with **Issues: Read and write** permission. Do not grant repository contents or administration access.
+2. In Cloudflare, open the Pages project `grocerymanagerdashboard-index-html` → **Settings** → **Environment variables**.
+3. Add these variables for both **Production** and **Preview** as appropriate:
+   - `GITHUB_REPO` — `slfrench2/GroceryManagerDashboard.index.html`
+   - `GITHUB_TOKEN` — the fine-grained token; mark it as a secret.
+   - `TURNSTILE_SITE_KEY` — the public Turnstile site key.
+   - `TURNSTILE_SECRET_KEY` — the Turnstile secret key; mark it as a secret.
+4. Create a Cloudflare Turnstile widget and allow the exact production hostname and the branch-preview hostname you intend to test. Use the same site key and secret in the matching Pages environments.
+5. Save the settings and trigger a new Pages deployment. Pages environment-variable changes are applied to new deployments, not retroactively to an existing deployment.
+6. Test one submission from the app and confirm that a labeled issue appears in the GitHub repository.
+
+If any required setting is missing, the in-app form remains visible but will not enable submission. Turnstile verification, same-origin checks, input limits, and a hidden honeypot field help protect the public endpoint. Do not include employee/customer names, personal information, passwords, or confidential store information in feedback. Screenshot/file upload is intentionally not included in this first version.
+
+**Access note:** this feature does not change the dashboard's existing Cloudflare Access policy. Only people already authorized to open the app can use its feedback form. They do not need GitHub accounts.
+
 ## Troubleshooting
 
 - **Schedule PDF import fails:** confirm the device is online while importing so the PDF reader can load. Try a clear photo/screenshot if the PDF cannot be read.

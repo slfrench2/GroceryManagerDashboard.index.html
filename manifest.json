@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "Grocery Store Manager",
+  "short_name": "Store Manager",
+  "description": "Grocery store manager dashboard",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#082b55",
+  "theme_color": "#0759b5",
+  "icons": [
+    {"src":"app-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"},
+    {"src":"apple-touch-icon.png","sizes":"180x180","type":"image/png","purpose":"any"}
+  ]
+}
