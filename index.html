@@ -3444,7 +3444,16 @@ footer{position:static!important;left:auto!important;right:auto!important;bottom
   if(records.some(r=>r.fingerprint===fp)){alert('This exact report has already been imported. No duplicate was added.');return;}
   const key=periodKeyFor(data),existing=records.find(r=>r.type===data.type&&r.periodKey===key);
   if(existing&&!confirm('A '+(data.type==='weeklyComparison'?'weekly':'daily')+' report for this period already exists. Replace the previous import?'))return;
-  const record={id:'sales-'+Date.now(),type:data.type,date:data.date,periodKey:key,total:data.total,lastWeekTotal:data.lastWeekTotal,lastYearTotal:data.lastYearTotal,departments:data.departments.map(r=>({name:r.name,code:r.code,sales:r.sales,share:r.share,lastWeek:r.lastWeek,lastWeekChange:r.lastWeekChange,lastYear:r.lastYear,lastYearChange:r.lastYearChange})),fingerprint:fp,importedAt:new Date().toISOString(),weekLabel:data.weekLabel||''};
+  let previousApplied=existing&&existing.previousApplied?existing.previousApplied:null;
+  if(data.type==='dailyDepartment'&&!previousApplied){
+   if(data.date===state.figuresDate||data.date===morningToday){
+    previousApplied={scope:'current',sales:state.sales,currentSalesDepartments:state.currentSalesDepartments,hadCurrentSalesDepartments:Object.prototype.hasOwnProperty.call(state,'currentSalesDepartments')};
+   }else{
+    const prior=state.history&&state.history[data.date];
+    previousApplied={scope:'history',date:data.date,existed:!!prior,value:prior?JSON.parse(JSON.stringify(prior)):null};
+   }
+  }
+  const record={id:'sales-'+Date.now(),type:data.type,date:data.date,periodKey:key,total:data.total,lastWeekTotal:data.lastWeekTotal,lastYearTotal:data.lastYearTotal,departments:data.departments.map(r=>({name:r.name,code:r.code,sales:r.sales,share:r.share,lastWeek:r.lastWeek,lastWeekChange:r.lastWeekChange,lastYear:r.lastYear,lastYearChange:r.lastYearChange})),fingerprint:fp,importedAt:new Date().toISOString(),weekLabel:data.weekLabel||'',previousApplied};
   if(!Array.isArray(state.salesImportRecords))state.salesImportRecords=[];
   if(existing)state.salesImportRecords=state.salesImportRecords.filter(r=>r.id!==existing.id);
   state.salesImportRecords.push(record);
@@ -3468,15 +3477,46 @@ footer{position:static!important;left:auto!important;right:auto!important;bottom
   $i('salesImportCount').textContent=records.length+' report'+(records.length===1?'':'s');
   if(!records.length){root.textContent='No sales reports imported yet.';return;}
   root.innerHTML='';
-  records.slice(0,12).forEach(r=>{
-   const row=document.createElement('div');row.style.cssText='display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);align-items:center';
-   const left=document.createElement('div');left.style.minWidth='0';
+  records.forEach(r=>{
+   const row=document.createElement('div');row.style.cssText='display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);align-items:center';
+   const left=document.createElement('div');left.style.minWidth='0';left.style.flex='1';
    const title=document.createElement('strong');title.textContent=r.type==='dailyDepartment'?'Daily department sales':r.type==='dailyComparison'?'Daily comparison':'Weekly comparison';
    const detail=document.createElement('div');detail.className='muted';detail.textContent=(r.date||'Date not set')+' · '+(r.type==='dailyDepartment'?(r.total==null?'Total not shown':money(r.total)):(r.lastWeekTotal==null?'Comparison totals not fully read':('Prior week '+money(r.lastWeekTotal)+' · Prior year '+(r.lastYearTotal==null?'—':money(r.lastYearTotal)))));
    left.append(title,detail);
-   const badge=document.createElement('span');badge.className='pill';badge.textContent=r.departments.length+' departments';
-   row.append(left,badge);root.append(row);
+   const badge=document.createElement('span');badge.className='pill';badge.textContent=(r.departments||[]).length+' departments';
+   const remove=document.createElement('button');remove.type='button';remove.className='secondary danger';remove.textContent='Delete';remove.style.cssText='flex:none;padding:7px 10px;font-size:12px';
+   remove.addEventListener('click',()=>deleteImportedReport(r.id));
+   row.append(left,badge,remove);root.append(row);
   });
+ }
+ function deleteImportedReport(id){
+  const records=Array.isArray(state.salesImportRecords)?state.salesImportRecords:[];
+  const record=records.find(r=>r.id===id);if(!record)return;
+  const label=(record.type==='dailyDepartment'?'daily department sales':record.type==='dailyComparison'?'daily comparison':'weekly comparison')+' report for '+(record.date||'an unknown date');
+  if(!confirm('Delete the '+label+'? This cannot be undone. The imported sales figures will be rolled back where possible.'))return;
+  if(record.type==='dailyDepartment'){
+   const prior=record.previousApplied;
+   if(prior&&prior.scope==='current'){
+    state.sales=prior.sales;
+    if(prior.hadCurrentSalesDepartments)state.currentSalesDepartments=prior.currentSalesDepartments;
+    else delete state.currentSalesDepartments;
+   }else if(prior&&prior.scope==='history'){
+    if(!state.history||typeof state.history!=='object')state.history={};
+    if(prior.existed&&prior.value)state.history[prior.date]=prior.value;
+    else delete state.history[prior.date];
+   }else{
+    // Older imports did not save a rollback snapshot. Remove only the exact imported
+    // value; preserve the goal and all unrelated fields in the saved day.
+    if(record.date===state.figuresDate||record.date===morningToday){
+     if(Number(state.sales)===Number(record.total)){state.sales=0;delete state.currentSalesDepartments;}
+    }else if(state.history&&state.history[record.date]&&Number(state.history[record.date].sales)===Number(record.total)){
+     delete state.history[record.date].sales;delete state.history[record.date].salesDepartments;
+    }
+   }
+  }
+  state.salesImportRecords=records.filter(r=>r.id!==id);
+  save();renderAll();renderImportHistory();renderImportedSalesIntel();
+  status('Report deleted. Sales Performance and imported sales intelligence have been refreshed.','success');
  }
  function renderImportedSalesIntel(){
   const card=$i('salesPerformance');if(!card)return;
