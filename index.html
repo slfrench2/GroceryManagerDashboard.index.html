@@ -729,6 +729,18 @@ html[data-theme="dark"] select option:checked{background:#2c8753!important;color
 @media(max-width:520px){.gsm-feedback-types{grid-template-columns:1fr}.gsm-feedback-head,.gsm-feedback-body,.gsm-feedback-actions{padding-left:14px;padding-right:14px}}
 
 </style>
+<style id="desktop-snapshot-icon-spacing-fix">
+/* Keep the decorative Snapshot icons in their own left gutter on desktop. */
+@media(min-width:980px){
+ #storeSnapshot .snapshot-metrics .metric{
+  box-sizing:border-box;
+  padding:16px 17px 14px 76px!important;
+ }
+ #storeSnapshot .snapshot-metrics .metric:before,
+ #storeSnapshot .snapshot-metrics .metric:after{z-index:0;pointer-events:none}
+ #storeSnapshot .snapshot-metrics .metric>*{position:relative;z-index:1}
+}
+</style>
 <style id="snapshot-action-tile-style">
 #storeSnapshot .snapshot-action{appearance:none;-webkit-appearance:none;display:block;width:100%;min-width:0;text-align:left;font:inherit;color:inherit;cursor:pointer;position:relative;transition:transform .16s ease,border-color .16s ease,background .16s ease}
 #storeSnapshot .snapshot-action:hover{transform:translateY(-2px);border-color:var(--accent,#7c72ff);background:var(--surface-raised,var(--surface))}
@@ -3507,5 +3519,27 @@ footer{position:static!important;left:auto!important;right:auto!important;bottom
  renderImportHistory();renderImportedSalesIntel();
 })();
 </script>
+
+
+<style id="desktop-snapshot-tile-uniformity">
+/* Desktop Snapshot: consistent tile geometry, typography and alignment. */
+@media(min-width:900px){
+ #storeSnapshot .snapshot-metrics{grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;gap:14px}
+ #storeSnapshot .snapshot-metrics>.metric{
+  box-sizing:border-box;display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;gap:7px;
+  position:relative;width:100%;min-width:0;min-height:126px;height:126px;
+  padding:18px 14px 16px 70px!important;border-radius:16px;text-align:left;overflow:hidden
+ }
+ #storeSnapshot .snapshot-metrics>.metric:before{left:15px;top:50%;transform:translateY(-50%);width:40px;height:40px}
+ #storeSnapshot .snapshot-metrics>.metric:after{left:25px;top:50%;transform:translateY(-50%)}
+ #storeSnapshot .snapshot-metrics>.metric>.muted{display:block;min-height:20px;margin:0;font-size:13px;line-height:1.25;font-weight:650;overflow-wrap:anywhere}
+ #storeSnapshot .snapshot-metrics>.metric>.value{display:block;margin:0!important;font-size:clamp(23px,2vw,31px);line-height:1.1;font-weight:800;white-space:nowrap}
+ #storeSnapshot .snapshot-metrics>.snapshot-checklist{justify-content:flex-start;gap:5px;padding-top:17px!important;padding-bottom:12px!important}
+ #storeSnapshot .snapshot-metrics>.snapshot-checklist>.muted{min-height:18px}
+ #storeSnapshot .snapshot-metrics>.snapshot-checklist>.value{font-size:25px}
+ #storeSnapshot .snapshot-metrics>.snapshot-checklist .snapshot-progress{position:relative;left:auto;right:auto;bottom:auto;display:block;width:100%;height:7px;margin:2px 0 0}
+ #storeSnapshot .snapshot-metrics>.snapshot-checklist .snapshot-sales-foot{position:static;display:flex;justify-content:flex-end;width:100%;margin:0;font-size:11px;line-height:1.1}
+}
+</style>
 
 </body></html>
