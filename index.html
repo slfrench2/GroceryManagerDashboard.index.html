@@ -843,8 +843,8 @@ html[data-theme="dark"] select option:checked{background:#2c8753!important;color
 <div class="card" id="dueCard" data-home-widget="due" style="display:none"><div class="row"><h2>Needs attention</h2><span class="pill warn" id="dueCount">0</span></div><div id="dueList"></div></div><div hidden aria-hidden="true"><span id="snapshotChecklistDone">0</span><span id="snapshotTaskOpen">0</span><span id="snapshotTaskOverdue">0</span><span id="snapshotSalesGoal">$0</span><span id="snapshotSalesPct">0%</span><span id="snapshotSalesBar"></span></div>
 <div class="dashboard-lower-grid" data-home-widget="performance">
  <div class="card sales-performance-card" id="salesPerformance">
-  <div class="reference-section-title"><span class="section-symbol pink">↗</span><div><div class="section-kicker">FISCAL SALES RESULTS</div><h2>Sales Performance</h2></div></div>
-  <div class="sales-performance-main"><div><strong id="salesPerformanceValue">$0</strong><span>Previous day sales</span><b id="salesPerformanceGoalText">Daily goal</b></div><div class="sales-performance-ring" id="salesPerformanceRing"><strong id="salesPerformancePct">0%</strong></div></div>
+  <div class="reference-section-title"><span class="section-symbol pink">↗</span><div><div class="section-kicker">DAILY RESULTS</div><h2>Sales Performance</h2></div></div>
+  <div class="sales-performance-main"><div><strong id="salesPerformanceValue">$0</strong><span>Today's sales</span><b id="salesPerformanceGoalText">$0 goal</b></div><div class="sales-performance-ring" id="salesPerformanceRing"><strong id="salesPerformancePct">0%</strong></div></div>
   <div class="sales-performance-track"><span id="salesPerformanceBar"></span></div>
   <div class="sales-history" id="salesHistory"><span class="muted">No recent sales history recorded.</span></div>
   <button type="button" class="secondary sales-link" onclick="goTab('report')">Open Sales &amp; report →</button>
@@ -1399,7 +1399,7 @@ function addFrom(input,arr){let v=$(input).value.trim();if(!v)return;state[arr].
 $('addEmployee').onclick=()=>{let a=$('employee').value.trim(),b=$('employeeTask').value.trim(),c=$('employeeDue').value;if(!a||!b)return;state.employees.push({title:a+' — '+b,sub:c?'Due '+c:''});['employee','employeeTask','employeeDue'].forEach(x=>$(x).value='');save();renderAll()};
 $('addStock').onclick=()=>{let a=$('stockItem').value.trim(),b=$('stockAction').value.trim();if(!a)return;state.stock.push({title:a,sub:b});$('stockItem').value=$('stockAction').value='';save();renderAll()};
 $('addCondition').onclick=()=>{let a=$('condition').value.trim(),b=$('conditionAction').value.trim();if(!a)return;state.conditions.push({title:a,sub:b});$('condition').value=$('conditionAction').value='';save();renderAll()};
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{const target=document.getElementById(b.dataset.tab);if(!target||!target.classList.contains('panel'))return;document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('#storeSectionNav button[data-tab]').forEach(x=>x.classList.remove('active'));target.classList.add('active');document.querySelectorAll(`[data-tab="${b.dataset.tab}"]`).forEach(x=>x.classList.add('active'));document.body.classList.toggle('mobile-home-screen',b.dataset.tab==='today');closeMobileNav();window.scrollTo(0,0)});
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));$(b.dataset.tab).classList.add('active');document.querySelectorAll(`[data-tab="${b.dataset.tab}"]`).forEach(x=>x.classList.add('active'));document.body.classList.toggle('mobile-home-screen',b.dataset.tab==='today');closeMobileNav();window.scrollTo(0,0)});
 $('copyReport').onclick=()=>{let s=`DAILY GROCERY STORE MANAGER REPORT\nDate: ${new Date().toLocaleDateString()}\nSales goal: ${money(state.goal)}\nActual sales: ${money(state.sales)}\nGoal achievement: ${$('achievement').textContent}\nLabor: ${state.labor||'—'}%\nShrink / spoilage: ${money(state.shrink)}\nOut of stocks: ${state.outs||'—'}\nCustomer complaints: ${state.complaints||'—'}\nConference call: ${state.calltime||'Not set'} — ${state.calltopic||''}\nCall-ins: ${callInSummary()}\nNotes: ${state.reportnotes||state.notes||'—'}`;navigator.clipboard?.writeText(s).then(()=>alert('Daily report copied.')).catch(()=>prompt('Copy your report:',s))};
 const d=new Date();$('todayDate').textContent=d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});const timeEl=$('currentTime');if(timeEl)timeEl.textContent=d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
 const coachDateInput=$('coachDate');if(coachDateInput&&!coachDateInput.value)coachDateInput.value=new Date().toISOString().slice(0,10);
@@ -1692,15 +1692,14 @@ function renderStoreSnapshot(){
  const checklistButton=document.querySelector('#storeSnapshot .snapshot-checklist');if(checklistButton)checklistButton.setAttribute('aria-label','Open '+nextChecklist+' checklist');
  $('snapshotTaskOpen').textContent=String(open.length);
  $('snapshotTaskOverdue').textContent=String(late.length);
+ $('salesPerformanceValue').textContent=money(sales);
+ $('salesPerformanceGoalText').textContent=money(goal)+' daily goal';
+ $('salesPerformancePct').textContent=pct+'%';
+ $('salesPerformanceBar').style.width=Math.min(100,Math.max(0,pct))+'%';
+ $('salesPerformanceRing').style.setProperty('--sales-pct',Math.min(100,Math.max(0,pct))+'%');
  const historyRoot=$('salesHistory');historyRoot.innerHTML='';
- const completed=completedSalesRows(),yesterday=new Date(now);yesterday.setDate(yesterday.getDate()-1);const priorDate=ymd(yesterday),prior=completed.find(x=>x.date===priorDate),priorSales=prior?Number(prior.sales)||0:null;
- const goal=Number(state.goal)||0,priorPct=goal>0&&priorSales!==null?Math.round(priorSales/goal*100):0;
- $('salesPerformanceValue').textContent=priorSales===null?'—':money(priorSales);
- $('salesPerformanceGoalText').textContent=fmtHistDate(priorDate)+' · '+(goal?money(goal)+' daily goal':'goal not set');
- $('salesPerformancePct').textContent=priorSales===null?'—':priorPct+'%';
- $('salesPerformanceBar').style.width=Math.min(100,Math.max(0,priorPct))+'%';
- $('salesPerformanceRing').style.setProperty('--sales-pct',Math.min(100,Math.max(0,priorPct))+'%');
- const lastSeven=[];for(let i=6;i>=0;i--){const d=new Date(yesterday);d.setDate(d.getDate()-i);const key=ymd(d),rec=completed.find(x=>x.date===key);lastSeven.push({label:d.toLocaleDateString(undefined,{weekday:'short'}),sales:Number(rec&&rec.sales)||0});}
+ const historyRows=typeof histRows==='function'?histRows():[];
+ const lastSeven=[];for(let i=6;i>=0;i--){const day=new Date(now);day.setDate(day.getDate()-i);const key=ymd(day);const rec=historyRows.find(x=>x.date===key);lastSeven.push({label:day.toLocaleDateString(undefined,{weekday:'short'}),sales:Number(rec&&rec.sales)||0});}
  const maxSales=Math.max(1,...lastSeven.map(x=>x.sales));
  lastSeven.forEach(x=>{const col=document.createElement('div');col.className='sales-day';const bar=document.createElement('span');bar.style.height=Math.max(4,Math.round(x.sales/maxSales*54))+'px';bar.title=x.label+': '+money(x.sales);const label=document.createElement('small');label.textContent=x.label;col.append(bar,label);historyRoot.append(col);});
  const deptRoot=$('departmentStatusList');deptRoot.innerHTML='';
@@ -2248,28 +2247,6 @@ function histRows(){
  if(hasToday)rows.push({date:morningToday,goal:Number(state.goal)||0,sales:Number(state.sales)||0,labor:state.labor,shrink:state.shrink,outs:state.outs,complaints:state.complaints,today:true});
  rows.sort((a,b)=>b.date.localeCompare(a.date));return rows;
 }
-function completedSalesRows(){
- const cutoff=new Date();cutoff.setDate(cutoff.getDate()-1);const through=ymdLocal(cutoff);
- return histRows().filter(r=>r.date<=through&&r.sales!==undefined&&r.sales!==null&&r.sales!=='').sort((a,b)=>a.date.localeCompare(b.date));
-}
-function fiscalYearStartFor(date){
- const start=new Date(date.getFullYear(),1,1);if(date<start)start.setFullYear(start.getFullYear()-1);start.setHours(0,0,0,0);return start;
-}
-function fiscalWeekStartFor(date){
- const start=fiscalYearStartFor(date),sunday=new Date(start);sunday.setDate(sunday.getDate()-sunday.getDay());return sunday;
-}
-function priorFiscalComparableDate(date){
- const currentStart=fiscalYearStartFor(date),currentWeek=fiscalWeekStartFor(date),weekIndex=Math.floor((Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())-Date.UTC(currentWeek.getFullYear(),currentWeek.getMonth(),currentWeek.getDate()))/604800000),dayOffset=date.getDay();
- const priorStart=new Date(currentStart);priorStart.setFullYear(priorStart.getFullYear()-1);
- const priorWeek=new Date(priorStart);priorWeek.setDate(priorWeek.getDate()-priorWeek.getDay());
- const comparable=new Date(priorWeek);comparable.setDate(comparable.getDate()+weekIndex*7+dayOffset);
- return comparable<priorStart?priorStart:comparable;
-}
-function fiscalWeekSalesThrough(date,rows){
- const fyStart=fiscalYearStartFor(date),weekStart=fiscalWeekStartFor(date),start=weekStart<fyStart?fyStart:weekStart,values=[];
- for(let d=new Date(start);d<=date;d.setDate(d.getDate()+1)){const rec=rows.find(r=>r.date===ymdLocal(d));if(rec)values.push(Number(rec.sales)||0);}
- return {total:values.reduce((n,v)=>n+v,0),count:values.length};
-}
 function fmtHistDate(d){return new Date(d+'T00:00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});}
 function renderHistory(){
  const rows=histRows();
@@ -2404,7 +2381,7 @@ applyLocks();
 
 /* ---- v2.1: needs-attention, overdue tasks, weekly report, trends, display ---- */
 const clip=(t,n)=>{t=String(t||'');return t.length>n?t.slice(0,n-1)+'\u2026':t;};
-function goTab(id){const b=document.querySelector('#storeSectionNav button[data-tab="'+id+'"]')||document.querySelector('button[data-tab="'+id+'"]');if(b)b.click();}
+function goTab(id){const b=document.querySelector('.nav button[data-tab="'+id+'"]');if(b)b.click();}
 function nextIncompleteChecklist(){for(const g of ['opening','midday','closing']){if((groups[g]||[]).some((_,i)=>!state.checks[g+'-'+i]))return g;}return 'closing';}
 function goToNextIncompleteChecklist(){goTab(nextIncompleteChecklist());}
 function taskOverdue(t){
@@ -2896,18 +2873,15 @@ document.querySelectorAll('.nav-group [data-tab]').forEach(tab=>{
   if(deptRoot){const h=document.createElement('h3');h.textContent='Department coverage';h.style.margin='10px 0 0';r.append(h,deptRoot);}
  }
  function salesIntel(){
-   const card=$('salesPerformance');if(!card)return;
-   let extra=$('gsm10SalesComparison');if(!extra){extra=document.createElement('div');extra.id='gsm10SalesComparison';extra.className='gsm10-statgrid';const history=$('salesHistory');if(history)history.insertAdjacentElement('afterend',extra);else card.append(extra);}
-   extra.innerHTML='';
-   const rows=completedSalesRows(),yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);
-   const priorDate=ymdLocal(yesterday),prior=rows.find(x=>x.date===priorDate),priorComparable=ymdLocal(priorFiscalComparableDate(yesterday)),priorYearDay=rows.find(x=>x.date===priorComparable);
-   const thisWeek=fiscalWeekSalesThrough(yesterday,rows),priorWeek=fiscalWeekSalesThrough(priorFiscalComparableDate(yesterday),rows);
-   const change=(a,b)=>a===null||b===null?'—':(a-b>=0?'+':'')+cash(a-b);
-   stats(extra,[[prior?cash(Number(prior.sales)||0):'—','Previous day'],[priorYearDay?cash(Number(priorYearDay.sales)||0):'—','Same fiscal day last year'],[change(prior?Number(prior.sales)||0:null,priorYearDay?Number(priorYearDay.sales)||0:null),'Daily change vs. last year'],[thisWeek.count?cash(thisWeek.total):'—','Fiscal week to date'],[priorWeek.count?cash(priorWeek.total):'—','Same fiscal week last year'],[change(thisWeek.count?thisWeek.total:null,priorWeek.count?priorWeek.total:null),'Week change vs. last year']]);
-   let note=$('gsm10SalesNote');if(!note){note=document.createElement('p');note.id='gsm10SalesNote';note.className='gsm10-notehelp';extra.insertAdjacentElement('afterend',note);}
-   note.textContent='Fiscal year begins February 1 · weeks run Sunday–Saturday · completed sales through '+fmtHistDate(priorDate)+'. Missing prior-year dates are shown as unavailable.';
-  }
-const ck='gsmDailyCloseoutsV1',getClose=()=>{try{return JSON.parse(localStorage.getItem(ck)||'{}')}catch(e){return {}; }},putClose=x=>localStorage.setItem(ck,JSON.stringify(x));
+  const card=$('salesPerformance');if(!card)return;
+  let extra=$('gsm10SalesComparison');if(!extra){extra=document.createElement('div');extra.id='gsm10SalesComparison';extra.className='gsm10-statgrid';const history=$('salesHistory');if(history)history.insertAdjacentElement('afterend',extra);else card.append(extra);}
+  extra.innerHTML='';
+  const rows=histRows(),y=new Date();y.setDate(y.getDate()-1);const prev=rows.find(x=>x.date===ymd(y)),last=rows.filter(x=>x.date<day()).slice(-7),avg=last.length?last.reduce((n,x)=>n+(Number(x.sales)||0),0)/last.length:0,sales=Number(state.sales)||0,goal=Number(state.goal)||0,pct=goal?Math.round(sales/goal*100):0;
+  stats(extra,[[prev?((sales-(Number(prev.sales)||0)>=0?'+':'')+cash(sales-(Number(prev.sales)||0))):'—','Vs. yesterday'],[last.length?cash(avg):'—','Prior 7-day average']]);
+  let note=$('gsm10SalesNote');if(!note){note=document.createElement('p');note.id='gsm10SalesNote';note.className='gsm10-notehelp';extra.insertAdjacentElement('afterend',note);}
+  note.textContent='Sales intelligence · '+(goal?'Daily goal progress: '+pct+'% · ':'Goal not entered · ')+(prev?'Compared with yesterday':'No prior-day sales entry')+'. Based on saved sales entries.';
+ }
+ const ck='gsmDailyCloseoutsV1',getClose=()=>{try{return JSON.parse(localStorage.getItem(ck)||'{}')}catch(e){return {}; }},putClose=x=>localStorage.setItem(ck,JSON.stringify(x));
  function closeout(){
   const r=root('gsm10Closeout');r.innerHTML='';const open=state.tasks.filter(t=>!t.done),late=open.filter(taskOverdue),roster=rosterFor(day()),data={date:day(),sales:Number(state.sales)||0,goal:Number(state.goal)||0,open:open.length,overdue:late.length,checklistDone:Object.keys(state.checks||{}).filter(k=>state.checks[k]&&/^(opening|midday|closing)-/.test(k)).length,checklistTotal:['opening','midday','closing'].reduce((n,g)=>n+groups[g].length,0),scheduled:roster?roster.order.reduce((n,d)=>n+roster.groups[d].length,0):null,callIns:state.callIns.length,inventory:state.stock.length,conditions:state.conditions.length},saved=getClose()[day()]||{},checks=saved.checks||{};
   stats(r,[[data.checklistDone+'/'+data.checklistTotal,'Checklist complete'],[data.overdue,'Overdue tasks'],[data.callIns,'Call-ins'],[data.inventory+data.conditions,'Store follow-ups']]);
