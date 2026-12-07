@@ -13,7 +13,7 @@ The worksheets are planning aids, not import files. They do not create records o
 1. **Employees** — add names and supported details manually, or import names from an already-imported weekly schedule. There is no general employee CSV/XLSX importer.
 2. **Schedules** — import a daily or weekly schedule from a PDF or image/photo/screenshot. Choose the schedule type and date, then compare extracted names, departments, and shift times with the source. Correct uncertain text manually. PDF reading requires an internet connection during import.
 3. **Tasks and checklists** — create tasks in Tasks. Configure Opening, Midday, and Closing checklist items in the checklist screens or Utilities. Check for existing tasks before creating duplicates.
-4. **Sales & report** — enter the sales goal and actual sales, plus available labor, shrink, out-of-stock, and customer-complaint figures. Sales entry is manual; there is no live POS connection.
+4. **Sales & report** — enter the sales goal and actual sales, plus available labor, shrink, out-of-stock, and customer-complaint figures. Import a department sales report from a PDF or image/photo/screenshot, review and correct the extracted figures, then confirm. Manual entry remains available; there is no live POS connection.
 5. **Coaching** — record factual observations, discussion notes, agreed action steps, and follow-up dates. Check for an existing note about the same conversation before adding another.
 6. **Backup & transfer** — download a JSON backup from Utilities after setup and before moving devices or making major changes.
 
@@ -25,7 +25,7 @@ The worksheets are planning aids, not import files. They do not create records o
 | Daily / weekly schedules | PDF or image file in Schedule | Confirm schedule type/date; compare each name, department, and shift time with the source. PDF reading needs internet during import. |
 | Calendar events | Import an .ics file from Google Calendar or Outlook | Imports a copy for the selected future date range; it does not remain synchronized. Re-import to refresh. |
 | Tasks | Create tasks in Tasks | Check existing items before adding another task for the same work. |
-| Sales results | Enter figures in Sales & report | Manual entry; confirm the business date and avoid entering the same date twice. |
+| Sales results | Import a PDF or image/photo/screenshot in Sales & report, or enter figures manually | Review extracted values before confirming; check the business date and avoid duplicate imports. PDF reading requires an internet connection. |
 | Coaching | Enter records in Coaching | Verify the employee and search for a duplicate note about the same conversation. |
 
 ### Preparation worksheets
@@ -84,7 +84,7 @@ If any required setting is missing, the in-app form remains visible but will not
 
 ## Troubleshooting
 
-- **Schedule PDF import fails:** confirm the device is online while importing so the PDF reader can load. Try a clear photo/screenshot if the PDF cannot be read.
+- **Schedule or Sales PDF import fails:** confirm the device is online while importing so the PDF reader can load. Sales PDFs are limited to 20 pages and 25 MB. Scanned PDF pages are read with OCR; try a clear photo/screenshot if the PDF cannot be read.
 - **Imported schedule is not visible:** confirm the selected schedule type/date and check both Daily and Weekly schedule views.
 - **Employee names are not available to import:** import a weekly schedule first. The name importer uses schedule data; it cannot extract names from arbitrary photos/screenshots.
 - **A name or record may be duplicated:** compare the person, date, department, and details with existing records before adding another. Similar names are not proof that two records belong to the same person.
