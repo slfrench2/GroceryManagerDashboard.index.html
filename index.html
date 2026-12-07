@@ -3506,7 +3506,10 @@ footer{position:static!important;left:auto!important;right:auto!important;bottom
   for(let i=1;i<=pdf.numPages;i++){
    status('Reading PDF page '+i+' of '+pdf.numPages+'…');
    const page=await pdf.getPage(i),content=await page.getTextContent();
-   let pageText=content.items.filter(item=>typeof item.str==='string').map(item=>item.str).join(' ');
+   const textItems=content.items.filter(item=>typeof item.str==='string'&&item.str.trim());
+   const lineMap=new Map();
+   textItems.forEach(item=>{const y=Math.round((item.transform&&item.transform[5]||0)/2)*2;const line=lineMap.get(y)||[];line.push(item);lineMap.set(y,line);});
+   let pageText=Array.from(lineMap.entries()).sort((a,b)=>b[0]-a[0]).map(([,items])=>items.sort((a,b)=>(a.transform?.[4]||0)-(b.transform?.[4]||0)).map(item=>item.str).join(' ')).join('\\n');
    if(pageText.replace(/\\s/g,'').length<12){
     const base=page.getViewport({scale:1}),viewport=page.getViewport({scale:Math.min(2.2,1700/base.width)});
     const canvas=document.createElement('canvas');canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
