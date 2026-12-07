@@ -3646,4 +3646,19 @@ footer{position:static!important;left:auto!important;right:auto!important;bottom
 }
 </style>
 
+
+<style id="desktop-alert-activity-grid-fix">
+/* Override legacy desktop placement rules that force these cards into one grid column. */
+@media(min-width:980px){
+  .home-dashboard-main>#workspaceAlertCenter,
+  .home-dashboard-main>#workspaceActivityCard{
+    grid-column:span 6!important;
+    min-width:0;
+    width:100%;
+    max-width:none;
+    justify-self:stretch;
+  }
+}
+</style>
+
 </body></html>
