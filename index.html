@@ -709,6 +709,10 @@ html[data-theme="dark"] select option:checked{background:#2c8753!important;color
 #storeSnapshot .snapshot-action:focus-visible{outline:2px solid var(--accent,#8b83ff);outline-offset:3px}
 #storeSnapshot .snapshot-action-hint{float:right;font-size:10px;font-weight:700;opacity:.68;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){#storeSnapshot .snapshot-action{transition:none}}
+#storeSnapshot .snapshot-checklist{padding-bottom:14px!important;}
+#storeSnapshot .snapshot-checklist .snapshot-progress{position:static;left:auto;right:auto;bottom:auto;width:100%;height:9px;margin:9px 0 0;}
+#storeSnapshot .snapshot-checklist .snapshot-sales-foot{position:static;display:flex;justify-content:flex-end;right:auto;bottom:auto;margin-top:4px;line-height:1.1;}
+#storeSnapshot .snapshot-checklist .snapshot-sales-foot span+span{display:none;}
 </style>
 </head>
 <body>
@@ -752,7 +756,7 @@ html[data-theme="dark"] select option:checked{background:#2c8753!important;color
 <button type="button" class="metric snapshot-action snapshot-scheduled-link" onclick="goTab('schedule')" aria-label="View today's schedule"><div class="muted">Scheduled <span class="snapshot-action-hint">View schedule ↗</span></div><div class="value" id="snapshotAssociates">0</div></button>
 <button type="button" class="metric snapshot-action" onclick="goTab('tasks')" aria-label="View open tasks"><div class="muted">Open tasks <span class="snapshot-action-hint">View tasks ↗</span></div><div class="value" id="snapshotOpenTasks">0</div></button>
 <button type="button" class="metric snapshot-action" onclick="goTab('tasks')" aria-label="Review overdue tasks"><div class="muted">Overdue <span class="snapshot-action-hint">Review tasks ↗</span></div><div class="value" id="snapshotOverdueTasks">0</div></button>
-<button type="button" class="metric snapshot-action snapshot-checklist" onclick="document.getElementById('gsm10Closeout').scrollIntoView({behavior:'smooth',block:'start'})" aria-label="Go to daily manager closeout"><div class="muted">Checklist completed <span class="snapshot-action-hint">Open closeout ↗</span></div><div class="value" id="snapshotChecklistMetric">0 / 0</div><div class="snapshot-progress"><span id="snapshotChecklistBar"></span></div><div class="snapshot-sales-foot"><span id="snapshotChecklistPct">0%</span><span>complete</span></div></button>
+<button type="button" class="metric snapshot-action snapshot-checklist" onclick="goToNextIncompleteChecklist()" aria-label="Open next incomplete checklist"><div class="muted">Checklist completed <span class="snapshot-action-hint" id="snapshotChecklistHint">Open opening ↗</span></div><div class="value" id="snapshotChecklistMetric">0 / 0</div><div class="snapshot-progress"><span id="snapshotChecklistBar"></span></div><div class="snapshot-sales-foot"><span id="snapshotChecklistPct">0%</span></div></button>
 </div>
 <div hidden aria-hidden="true" id="snapshotTasks"></div>
 </div>
@@ -1548,6 +1552,8 @@ function renderStoreSnapshot(){
  const checklistMetric=$('snapshotChecklistMetric');if(checklistMetric)checklistMetric.textContent=checklistDone+' / '+checklistTotal;
  const checklistBar=$('snapshotChecklistBar');if(checklistBar)checklistBar.style.width=checklistPct+'%';
  const checklistPctEl=$('snapshotChecklistPct');if(checklistPctEl)checklistPctEl.textContent=checklistPct+'%';
+ const nextChecklist=nextIncompleteChecklist(),checklistHint=$('snapshotChecklistHint');if(checklistHint)checklistHint.textContent='Open '+nextChecklist+' ↗';
+ const checklistButton=document.querySelector('#storeSnapshot .snapshot-checklist');if(checklistButton)checklistButton.setAttribute('aria-label','Open '+nextChecklist+' checklist');
  $('snapshotTaskOpen').textContent=String(open.length);
  $('snapshotTaskOverdue').textContent=String(late.length);
  $('salesPerformanceValue').textContent=money(sales);
@@ -2240,6 +2246,8 @@ applyLocks();
 /* ---- v2.1: needs-attention, overdue tasks, weekly report, trends, display ---- */
 const clip=(t,n)=>{t=String(t||'');return t.length>n?t.slice(0,n-1)+'\u2026':t;};
 function goTab(id){const b=document.querySelector('.nav button[data-tab="'+id+'"]');if(b)b.click();}
+function nextIncompleteChecklist(){for(const g of ['opening','midday','closing']){if((groups[g]||[]).some((_,i)=>!state.checks[g+'-'+i]))return g;}return 'closing';}
+function goToNextIncompleteChecklist(){goTab(nextIncompleteChecklist());}
 function taskOverdue(t){
  if(!t||t.done||!t.due)return false;
  const created=ymdLocal(new Date(t.created||Date.now()));
