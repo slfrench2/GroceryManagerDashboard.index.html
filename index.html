@@ -614,8 +614,10 @@ button.secondary{font-weight:650}
 button.danger{background:transparent;color:var(--red);border:1px solid color-mix(in srgb,var(--red) 42%,transparent)}
 input,textarea,select{min-height:42px;border-radius:var(--control-radius);accent-color:var(--accent)}
 textarea{resize:vertical;min-height:88px}
-select{color-scheme:light}
-[data-theme="dark"] select,[data-theme="dark"] option{background:#111b14;color:#e6efe8;color-scheme:dark}
+html[data-theme="light"] select,html[data-theme="light"] option,html[data-theme="light"] optgroup{color-scheme:light;background-color:#fff;color:#17231b}
+html[data-theme="dark"] select,html[data-theme="dark"] option,html[data-theme="dark"] optgroup{color-scheme:dark!important;background-color:#15151f!important;color:#f5f5fa!important}
+html[data-theme="dark"] select{background-image:none}
+html[data-theme="dark"] select option:checked{background:#2c8753!important;color:#fff!important}
 [data-theme="dark"] input,[data-theme="dark"] textarea{color-scheme:dark}
 [data-theme="dark"] button.secondary{background:#202d24;color:#c5e7cf;border-color:#3b5543}
 [data-theme="dark"] button.secondary:hover{background:#293b2e;border-color:#548364}
