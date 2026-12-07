@@ -11,6 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Store Manager">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Grocery Store Manager</title>
+<script>(function(){try{var p=JSON.parse(localStorage.getItem('gsmPrefs')||'{}'),d=document.documentElement,t=p.theme||'auto';var dark=t==='dark'||(t==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);d.setAttribute('data-theme',dark?'dark':'light');d.setAttribute('data-text',p.text||'normal');}catch(e){}})();</script>
 <style>
 :root{--green:#173d2b;--green2:#246443;--bg:#f3f6f3;--card:#fff;--ink:#17231b;--muted:#68756d;--line:#e0e8e1;--amber:#a96308;--red:#b42318;--surface:#fff;--soft:#eef4ef}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -49,9 +50,46 @@ button.danger{color:var(--red);border-color:#f0c9c5}
 .meeting-link{overflow-wrap:anywhere;font-size:12px;color:#536158;margin-top:8px}
 .panel.pin-locked>*:not(.pinGate){display:none!important}
 .pinGate{display:none}.panel.pin-locked>.pinGate{display:block}
-#histTable th,#histTable td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-#histTable th:first-child,#histTable td:first-child{text-align:left}
-#histTable th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+#histTable th,#histTable td,#trendTable th,#trendTable td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+#histTable th:first-child,#histTable td:first-child,#trendTable th:first-child,#trendTable td:first-child{text-align:left}
+#histTable th,#trendTable th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.warnbox{border-color:#f1d9a8;background:#fff8e8}
+html[data-text="large"] body{zoom:1.12}html[data-text="xl"] body{zoom:1.28}
+html[data-theme="dark"]{color-scheme:dark}
+[data-theme="dark"]{--bg:#0e1511;--card:#17221b;--ink:#e6efe8;--muted:#9bafa1;--line:#2a3a2f;--surface:#17221b;--soft:#1d2b22;--amber:#e0a43a;--red:#ff8a80}
+[data-theme="dark"] .nav button{background:#17221b;color:#b8c9bd}
+[data-theme="dark"] .nav button.active{background:#2c8753;border-color:#2c8753;color:#fff}
+[data-theme="dark"] input,[data-theme="dark"] textarea,[data-theme="dark"] select{background:#0f1812;border-color:#2f4136;color:var(--ink)}
+[data-theme="dark"] label{color:#b3c4b8}
+[data-theme="dark"] .task strong{color:#a9bcaf}
+[data-theme="dark"] .task,[data-theme="dark"] .coaching-record,[data-theme="dark"] .callin-entry,[data-theme="dark"] .event-item{border-top-color:#243329}
+[data-theme="dark"] .task.done span,[data-theme="dark"] .task-item.done .task-text{color:#6f8576}
+[data-theme="dark"] .metric,[data-theme="dark"] .photo-thumb{background:#1d2b22}
+[data-theme="dark"] .progress{background:#243329}
+[data-theme="dark"] button.secondary{background:#1d2b22;color:#a8dbb8;border-color:#35503f}
+[data-theme="dark"] button.danger{color:#ff9b92;border-color:#5a2f2b}
+[data-theme="dark"] .pill{background:#1f3a29;color:#8fdba9}
+[data-theme="dark"] .pill.warn{background:#3d2f12;color:#f0c068}
+[data-theme="dark"] .pill.bad{background:#40201d;color:#ff9b92}
+[data-theme="dark"] .callbox,[data-theme="dark"] .editing-banner,[data-theme="dark"] .warnbox{background:#2a2413;border-color:#5c4a1c}
+[data-theme="dark"] .teamsbox{background:#1f2038}
+[data-theme="dark"] .day-choice{background:#17221b;color:var(--ink)}
+[data-theme="dark"] .day-choice:has(input:checked){background:#1f3a29;border-color:#3f7a56}
+[data-theme="dark"] .sched-entry,[data-theme="dark"] .task-item{background:#1b281f}
+[data-theme="dark"] footer{background:#0e1511ee}
+[data-theme="dark"] .meeting-link{color:#a9bcaf}
+[data-theme="dark"] a.call-link{color:#8fdba9}
+[data-theme="dark"] [style*="#f6f9f6"]{background:#1d2b22!important}
+[data-theme="dark"] [style*="#fdf3f2"]{background:#3a1f1d!important}
+[data-theme="dark"] [style*="#fbfdfb"]{background:#1b281f!important}
+[data-theme="dark"] .line[style*="#b42318"]{color:#ff9b92!important}
+[data-theme="dark"] [style*="rgb(246, 249, 246)"]{background:#1d2b22!important}
+[data-theme="dark"] [style*="rgb(253, 243, 242)"]{background:#3a1f1d!important}
+[data-theme="dark"] [style*="rgb(251, 253, 251)"]{background:#1b281f!important}
+[data-theme="dark"] [style*="rgb(255, 248, 233)"]{background:#2a2413!important}
+[data-theme="dark"] [style*="#fff8e9"]{background:#2a2413!important}
+[data-theme="dark"] [style*="rgb(231, 242, 233)"],[data-theme="dark"] [style*="#e7f2e9"]{background:#1f3a29!important}
+[data-theme="dark"] .line[style*="rgb(180, 35, 24)"]{color:#ff9b92!important}
 footer{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;border-top:1px solid var(--line);padding:9px 14px calc(9px + env(safe-area-inset-bottom));text-align:center;color:var(--muted);font-size:11px}
 .day-choice{display:flex;align-items:center;gap:6px;margin:0;padding:9px 8px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:13px;font-weight:600;color:var(--ink)}
 .day-choice input{width:18px;height:18px;padding:0;margin:0;flex:none;accent-color:var(--green2)}
@@ -84,7 +122,8 @@ a.call-link{display:inline-flex;align-items:center;gap:5px;color:var(--green2);f
 <button class="active" data-tab="today">Today</button><button data-tab="opening">Opening</button><button data-tab="midday">Midday</button><button data-tab="closing">Closing</button><button data-tab="calendar">Calendar</button><button data-tab="schedule">Schedule</button><button data-tab="callins">Call-ins</button><button data-tab="people">Employees</button><button data-tab="tasks">Tasks</button><button data-tab="inventory">Inventory</button><button data-tab="report">Sales &amp; report</button><button data-tab="coaching">Coaching</button>
 </div>
 <section class="panel active" id="today">
-<div class="card" id="backupBanner" style="display:none;border-color:#f1d9a8;background:#fff8e8"><strong id="backupBannerText"></strong><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="primary" id="backupNowBtn" type="button">Back up now</button><button class="secondary" id="backupLaterBtn" type="button">Remind me tomorrow</button></div></div>
+<div class="card" id="dueCard" style="display:none"><div class="row"><h2>Needs attention</h2><span class="pill warn" id="dueCount">0</span></div><div id="dueList"></div></div>
+<div class="card warnbox" id="backupBanner" style="display:none"><strong id="backupBannerText"></strong><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="primary" id="backupNowBtn" type="button">Back up now</button><button class="secondary" id="backupLaterBtn" type="button">Remind me tomorrow</button></div></div>
 <div class="card">
 <div class="row"><h2>Daily command center</h2><span class="pill" id="overall">0% complete</span></div>
 <div class="progress"><div class="bar" id="overallbar"></div></div>
@@ -166,6 +205,7 @@ a.call-link{display:inline-flex;align-items:center;gap:5px;color:var(--green2);f
 <button class="primary" id="addCallin" type="button">Add call-in</button>
 </div>
 <div class="card"><div class="row"><h2>Today's call-ins</h2><button class="secondary" id="copyCallins" type="button">Copy summary</button></div><div id="callinList"></div></div>
+<div class="card"><div class="row"><h2>Attendance trends</h2><span class="pill" id="trendCount">0 call-ins</span></div><p class="muted">Spot repeat call-ins and tardies. Names are matched by spelling, so type each associate's name the same way every time.</p><label for="trendRange">Time period</label><select id="trendRange"><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="180">Last 6 months</option><option value="365">Last 12 months</option></select><div class="grid" id="trendSummary" style="margin-top:10px"></div><div style="overflow-x:auto;margin-top:12px"><table id="trendTable" style="width:100%;border-collapse:collapse;font-size:13px"></table></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="secondary" id="trendCopy" type="button">Copy trends</button><button class="secondary danger" id="trendClear" type="button">Clear call-in history</button></div><p class="small" style="margin-top:8px">Each day's call-ins are saved here automatically when a new day starts.</p></div>
 </section>
 <section class="panel" id="schedule">
 <div class="card">
@@ -280,6 +320,8 @@ a.call-link{display:inline-flex;align-items:center;gap:5px;color:var(--green2);f
 <section class="panel" id="report"><div class="card"><h2>Daily sales & performance</h2><div class="grid"><div><label>Sales goal ($)</label><input id="goal" type="number" min="0" value="15000"></div><div><label>Actual sales ($)</label><input id="sales" type="number" min="0" value="0"></div><div><label>Labor (%)</label><input id="labor" type="number" min="0" step=".1" placeholder="e.g. 12.5"></div><div><label>Shrink / spoilage ($)</label><input id="shrink" type="number" min="0" step=".01" placeholder="0"></div><div><label>Out-of-stock count</label><input id="outs" type="number" min="0" placeholder="0"></div><div><label>Customer complaints</label><input id="complaints" type="number" min="0" placeholder="0"></div></div><div class="metric" style="margin-top:12px"><div class="muted">Sales goal achievement</div><div class="value" id="achievement">0%</div><div class="muted" id="remaining">$15,000 remaining to goal</div></div><button class="primary" id="copyReport">Copy daily report</button></div>
 <div class="card"><h2>Daily report notes</h2><textarea id="reportnotes" rows="5" placeholder="Sales drivers, labor variances, shrink, customer feedback, staffing and follow-up..."></textarea></div>
 <div class="card"><div class="row"><h2>Sales & report history</h2><span class="pill" id="histCount">0 days</span></div><p class="muted">Each day's figures are saved here automatically when a new day starts.</p><div class="grid" id="histSummary"></div><div style="overflow-x:auto;margin-top:12px"><table id="histTable" style="width:100%;border-collapse:collapse;font-size:13px"></table></div><button class="secondary" id="histCopy" type="button" style="margin-top:10px">Copy history (for a spreadsheet)</button></div>
+<div class="card"><h2>Weekly report</h2><label for="weeklyRange">Period</label><select id="weeklyRange"><option value="this">This week so far</option><option value="last">Last week</option><option value="last7">Last 7 days</option></select><textarea id="weeklyText" rows="16" style="margin-top:10px;font-size:13px"></textarea><button class="primary" id="weeklyCopy" type="button">Copy weekly report</button><button class="secondary" id="weeklyRefresh" type="button" style="margin-top:8px">Refresh from latest data</button><p class="small" style="margin-top:8px">You can edit the text before copying. Coaching is shown as counts only, with no names.</p></div>
+<div class="card"><h2>Display</h2><label for="prefTheme">Theme</label><select id="prefTheme"><option value="auto">Match my phone</option><option value="light">Light</option><option value="dark">Dark</option></select><label for="prefText">Text size</label><select id="prefText"><option value="normal">Normal</option><option value="large">Large</option><option value="xl">Extra large</option></select><p class="small" style="margin-top:8px">Saved on this device only.</p></div>
 <div class="card" id="pinCard"><h2>Privacy lock</h2><p class="muted">Lock the Employees and Coaching tabs behind a PIN so someone who picks up your phone can't read phone numbers or coaching notes. It is a privacy screen for casual snooping, not bank-level security.</p><p class="small" id="pinStatus"></p><div id="pinForm" style="display:none"><div id="pinCurWrap"><label>Current PIN</label><input id="pinCur" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div><div id="pinNewWrap"><label>New PIN (4 to 8 digits)</label><input id="pinNew" type="password" inputmode="numeric" maxlength="8" autocomplete="off"><label>Confirm new PIN</label><input id="pinNew2" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="primary" id="pinSave" type="button">Save</button><button class="secondary" id="pinCancel" type="button">Cancel</button></div></div><div id="pinButtons" style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" id="pinSet" type="button">Set PIN</button><button class="secondary" id="pinChange" type="button">Change PIN</button><button class="secondary" id="pinLockNow" type="button">Lock now</button><button class="secondary danger" id="pinRemove" type="button">Remove PIN</button></div><p class="small" id="pinMsg" style="margin-top:8px"></p></div>
 <div class="card"><h2>Backup & transfer</h2><p class="muted">Save everything (employees, schedules, calendar, coaching, tasks) to a file, or load a saved backup on another device or web address. Loading a backup replaces what is currently in this browser.</p><button class="primary" id="exportBackup" type="button">Download backup</button><button class="secondary" id="importBackupBtn" type="button" style="margin-top:8px">Restore from backup</button><input type="file" id="importBackupFile" accept=".json,application/json" style="display:none"><p class="small" id="backupStatus" style="margin-top:8px"></p><p class="small" id="lastBackupInfo"></p><p class="small" id="persistInfo"></p><p class="small">App version <span id="appVersion2"></span></p></div>
 </section>
@@ -355,7 +397,12 @@ if(state.morningCallDate!==morningToday){
 
 if(!state.calltime)state.calltime='09:00';
 if(state.callReminder===undefined||state.callReminder===''||state.callReminder===null)state.callReminder=30;
-if(state.callInsDate!==morningToday){state.callIns=[];state.callInsDate=morningToday;}
+if(!Array.isArray(state.callInHistory))state.callInHistory=[];
+if(state.callInsDate!==morningToday){
+ if(state.callInsDate&&Array.isArray(state.callIns))state.callIns.forEach(e=>state.callInHistory.push({date:state.callInsDate,name:e.name,type:e.type,dept:e.dept||'',reason:e.reason||''}));
+ state.callIns=[];state.callInsDate=morningToday;
+}
+{const cut=new Date();cut.setDate(cut.getDate()-400);const cs=cut.getFullYear()+'-'+String(cut.getMonth()+1).padStart(2,'0')+'-'+String(cut.getDate()).padStart(2,'0');state.callInHistory=state.callInHistory.filter(x=>x.date>=cs);}
 if(!state.checksDate){state.checksDate=morningToday;}
 else if(state.checksDate!==morningToday){state.checks={};state.checksDate=morningToday;}
 if(!state.history||typeof state.history!=='object'||Array.isArray(state.history))state.history={};
@@ -547,7 +594,7 @@ function renderCoaching(){
  const meta=document.createElement('div');meta.className='coaching-meta';meta.textContent=[r.department,r.date,r.status,r.followup?'Follow-up: '+r.followup:''].filter(Boolean).join(' · ');
  const parts=[['Observations',r.observation],['Discussion / associate feedback',r.discussion],['Agreed actions / learning plan',r.action],['Manager / coach',r.owner],['Outcome / follow-up notes',r.outcome]];
  card.append(h,meta);parts.forEach(([label,value])=>{if(!value)return;const block=document.createElement('div');block.className='coaching-body';const strong=document.createElement('strong');strong.textContent=label+': ';block.append(strong,document.createTextNode(value));card.append(block)});
- const actions=document.createElement('div');actions.className='coaching-actions';const status=document.createElement('span');status.className='small';status.textContent='Record saved on this device';const del=document.createElement('button');del.className='secondary danger';del.textContent='Delete';del.onclick=()=>{if(!confirm('Delete this coaching record?'))return;state.coachingRecords=state.coachingRecords.filter(x=>x.id!==r.id);save();renderCoaching()};actions.append(status,del);card.append(actions);root.append(card);
+ const actions=document.createElement('div');actions.className='coaching-actions';const status=document.createElement('span');status.className='small';status.textContent='Record saved on this device';const del=document.createElement('button');del.className='secondary danger';del.textContent='Delete';del.onclick=()=>{if(!confirm('Delete this coaching record?'))return;state.coachingRecords=state.coachingRecords.filter(x=>x.id!==r.id);save();renderCoaching()};actions.append(status,del);if(r.followup&&r.status!=='Completed'){const ic=document.createElement('button');ic.type='button';ic.className='secondary';ic.textContent='\uD83D\uDD14 Remind me';ic.onclick=()=>coachIcs(r);actions.insertBefore(ic,del);}card.append(actions);root.append(card);
  });
 }
 $('addCoaching').onclick=()=>{
@@ -1157,10 +1204,10 @@ function renderDraftPhotos(){
 function renderTasks(){
  fillTaskEmployees();
  const root=$('taskList');if(!root)return;
- const list=[...state.tasks].sort((a,b)=>(a.done-b.done)||(b.created-a.created));
+ const list=[...state.tasks].sort((a,b)=>(a.done-b.done)||(taskOverdue(b)-taskOverdue(a))||(b.created-a.created));
  const open=state.tasks.filter(t=>!t.done).length;
  $('taskOpenCount').textContent=open+' open';
- const tb=document.querySelector('.nav button[data-tab="tasks"]');if(tb)tb.textContent='Tasks'+(open?' ('+open+')':'');
+ const tb=document.querySelector('.nav button[data-tab="tasks"]');{const late=state.tasks.filter(taskOverdue).length;if(tb)tb.textContent='Tasks'+(open?' ('+open+')':'')+(late?' \u26A0':'');}
  root.innerHTML='';
  if(!list.length){root.innerHTML='<p class="muted">No tasks assigned yet.</p>';return;}
  list.forEach(t=>{
@@ -1171,7 +1218,7 @@ function renderTasks(){
   pill.textContent=t.done?'Done':(t.sentAt?'Opened in Messages '+new Date(t.sentAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'Not sent');
   top.append(nm,pill);card.appendChild(top);
   const tx=document.createElement('div');tx.className='task-text';tx.textContent=t.text;card.appendChild(tx);
-  if(t.due){const d=document.createElement('div');d.className='small';d.textContent='Due by '+tFmt(t.due);card.appendChild(d);}
+  if(t.due){const od=taskOverdue(t);const d=document.createElement('div');d.className='small';d.textContent=(od?'Overdue \u00b7 was due by ':'Due by ')+tFmt(t.due);if(od){d.style.color='var(--red)';d.style.fontWeight='700';card.style.borderColor='var(--red)';}card.appendChild(d);}
   const photos=taskPhotoCache[t.id]||[];
   if(photos.length){const st=document.createElement('div');st.className='photo-strip';photos.forEach((d,i)=>{const w=document.createElement('div');w.className='photo-thumb';const im=document.createElement('img');im.src=d;im.alt='Task picture '+(i+1);w.appendChild(im);st.appendChild(w);});card.appendChild(st);}
   else if(t.photoCount){const d=document.createElement('div');d.className='small';d.textContent='📷 '+t.photoCount+' picture'+(t.photoCount===1?'':'s')+' (not available on this device)';card.appendChild(d);}
@@ -1340,7 +1387,7 @@ $('importEmployeesBtn').onclick=()=>{if($('employeeImportPanel').style.display==
 })();
 
 /* ---- v2: version, history, backup reminder, PIN lock, offline ---- */
-const APP_VERSION='2.0 · Dec 7, 2026';
+const APP_VERSION='2.1 · Dec 7, 2026';
 ['appVersion','appVersion2'].forEach(id=>{const e=$(id);if(e)e.textContent=APP_VERSION;});
 
 /* history */
@@ -1481,6 +1528,172 @@ document.addEventListener('visibilitychange',()=>{
 const _renderAllV1=renderAll;
 renderAll=function(){_renderAllV1();renderHistory();renderBackupInfo();};
 applyLocks();
+
+
+/* ---- v2.1: needs-attention, overdue tasks, weekly report, trends, display ---- */
+const clip=(t,n)=>{t=String(t||'');return t.length>n?t.slice(0,n-1)+'\u2026':t;};
+function goTab(id){const b=document.querySelector('.nav button[data-tab="'+id+'"]');if(b)b.click();}
+function taskOverdue(t){
+ if(!t||t.done||!t.due)return false;
+ const created=ymdLocal(new Date(t.created||Date.now()));
+ if(created<morningToday)return true;
+ const n=new Date(),hm=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
+ return t.due<hm;
+}
+function coachingDue(){
+ const today=new Date();today.setHours(0,0,0,0);
+ return (state.coachingRecords||[]).filter(r=>r.followup&&r.status!=='Completed'&&new Date(r.followup+'T00:00:00')<=today).sort((a,b)=>a.followup.localeCompare(b.followup));
+}
+function coachIcs(r){
+ const d=String(r.followup).replace(/-/g,''),first=(r.associate||'').trim().split(/\s+/)[0]||'associate';
+ const stamp=new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
+ const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Grocery Store Manager//EN','BEGIN:VEVENT','UID:coach-'+r.id+'@grocery-store-manager','DTSTAMP:'+stamp,'DTSTART:'+d+'T090000','DTEND:'+d+'T093000','SUMMARY:Coaching follow-up: '+first,'DESCRIPTION:Open Grocery Store Manager > Coaching for details.','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Coaching follow-up','TRIGGER:PT0S','END:VALARM','END:VEVENT','END:VCALENDAR'];
+ const blob=new Blob([lines.join('\r\n')],{type:'text/calendar'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='coaching-followup.ics';
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+}
+function renderDue(){
+ const root=$('dueList');if(!root)return;root.innerHTML='';
+ let n=0;
+ const add=(kind,title,sub,late,tab)=>{
+  n++;const d=document.createElement('div');d.className='task';d.style.alignItems='center';
+  const box=document.createElement('div');box.style.flex='1';box.style.minWidth='0';
+  const k=document.createElement('strong');k.textContent=kind;const sp=document.createElement('span');sp.textContent=title;box.append(k,sp);
+  if(sub){const s=document.createElement('div');s.className='small';s.textContent=sub;if(late){s.style.color='var(--red)';s.style.fontWeight='700';}box.appendChild(s);}
+  d.appendChild(box);const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent='Open';b.onclick=()=>goTab(tab);d.appendChild(b);root.appendChild(d);
+ };
+ const cd=coachingDue();
+ if(cd.length){
+  if(isLocked())add('Coaching',cd.length+' follow-up'+(cd.length===1?'':'s')+' due','Unlock the Coaching tab to see who',true,'coaching');
+  else cd.forEach(r=>{const late=r.followup<morningToday;add('Coaching follow-up',r.associate,(late?'Overdue since ':'Due ')+fmtHistDate(r.followup),late,'coaching');});
+ }
+ const open=(state.tasks||[]).filter(t=>!t.done);
+ open.filter(taskOverdue).forEach(t=>{const old=ymdLocal(new Date(t.created))<morningToday;add('Task overdue',t.name+': '+clip(t.text,70),'Was due by '+tFmt(t.due)+(old?' \u00b7 assigned '+fmtHistDate(ymdLocal(new Date(t.created))):''),true,'tasks');});
+ open.filter(t=>t.due&&!taskOverdue(t)).forEach(t=>add('Task due today',t.name+': '+clip(t.text,70),'Due by '+tFmt(t.due),false,'tasks'));
+ (state.calendarEvents||[]).filter(e=>e.date===morningToday).sort((a,b)=>(a.time||'').localeCompare(b.time||'')).forEach(e=>add('Calendar today',e.title,e.time?tFmt(e.time):'All day',false,'calendar'));
+ $('dueCard').style.display=n?'block':'none';$('dueCount').textContent=n;
+ const cb=document.querySelector('.nav button[data-tab="coaching"]');if(cb)cb.textContent='Coaching'+(cd.length?' ('+cd.length+')':'');
+}
+
+/* call-in history + trends */
+function callInEntries(){
+ const out=(state.callInHistory||[]).slice();
+ (state.callIns||[]).forEach(e=>out.push({date:morningToday,name:e.name,type:e.type,dept:e.dept||'',reason:e.reason||''}));
+ return out;
+}
+const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],PATTERN_MIN=3;
+function trendData(days){
+ const from=new Date();from.setDate(from.getDate()-(days-1));const cut=ymdLocal(from);
+ const list=callInEntries().filter(x=>x.date>=cut);
+ const by={};
+ list.forEach(x=>{
+  const nm=String(x.name||'').trim();const k=nm.toLowerCase().replace(/\s+/g,' ');if(!k)return;
+  const o=by[k]||(by[k]={name:nm,absent:0,ncns:0,tardy:0,total:0,dows:[0,0,0,0,0,0,0]});
+  if(x.type in o)o[x.type]++;o.total++;o.name=nm;o.dows[new Date(x.date+'T00:00:00').getDay()]++;
+ });
+ const arr=Object.values(by).sort((a,b)=>b.total-a.total||a.name.localeCompare(b.name));
+ return {list,arr};
+}
+function renderTrends(){
+ const root=$('trendTable');if(!root)return;
+ const days=Number($('trendRange').value)||30,{list,arr}=trendData(days);
+ $('trendCount').textContent=list.length+' call-in'+(list.length===1?'':'s');
+ const sum=$('trendSummary');sum.innerHTML='';root.innerHTML='';
+ const mk=(l,v)=>{const d=document.createElement('div');d.className='metric';d.innerHTML='<div class="muted">'+esc(l)+'</div><div class="value">'+esc(v)+'</div>';sum.appendChild(d);};
+ if(!list.length){const p=document.createElement('p');p.className='muted';p.textContent='No call-ins in this period yet.';sum.appendChild(p);return;}
+ const c=t=>list.filter(x=>x.type===t).length;
+ const dw=[0,0,0,0,0,0,0];list.forEach(x=>dw[new Date(x.date+'T00:00:00').getDay()]++);
+ const top=dw.indexOf(Math.max(...dw));
+ mk('Absent',c('absent'));mk('No call / no show',c('ncns'));mk('Tardy',c('tardy'));mk('Busiest day',DOW[top]+' ('+dw[top]+')');
+ const hr=document.createElement('tr');['Associate','Absent','NCNS','Tardy','Total'].forEach(h=>{const th=document.createElement('th');th.textContent=h;hr.appendChild(th);});root.appendChild(hr);
+ arr.forEach(o=>{
+  const tr=document.createElement('tr');
+  const td0=document.createElement('td');td0.style.whiteSpace='normal';
+  const nm=document.createElement('strong');nm.textContent=o.name;td0.appendChild(nm);
+  if(o.total>=PATTERN_MIN){const p=document.createElement('span');p.className='pill warn';p.style.marginLeft='6px';p.textContent='Pattern';td0.appendChild(p);
+   const m=Math.max(...o.dows);if(m>=2){const s=document.createElement('div');s.className='small';s.textContent='Most often on '+DOW[o.dows.indexOf(m)]+'s';td0.appendChild(s);}}
+  tr.appendChild(td0);
+  [o.absent,o.ncns,o.tardy,o.total].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});
+  root.appendChild(tr);
+ });
+}
+$('trendRange').onchange=renderTrends;
+$('trendCopy').onclick=()=>{
+ const days=Number($('trendRange').value)||30,{arr}=trendData(days);
+ let out='Attendance trends - last '+days+' days\nAssociate\tAbsent\tNo call/no show\tTardy\tTotal\n';
+ arr.forEach(o=>{out+=[o.name,o.absent,o.ncns,o.tardy,o.total].join('\t')+'\n';});
+ (navigator.clipboard?navigator.clipboard.writeText(out).then(()=>alert('Trends copied.')):Promise.reject()).catch(()=>prompt('Copy trends:',out));
+};
+$('trendClear').onclick=()=>{
+ if(!(state.callInHistory||[]).length){alert('There is no saved call-in history to clear. Today\u2019s call-ins are not affected.');return;}
+ if(!confirm('Delete all saved call-in history? Today\u2019s call-ins are not affected. This cannot be undone.'))return;
+ state.callInHistory=[];save();renderTrends();
+};
+
+/* weekly report */
+function weekRange(kind){
+ const t=new Date(),today=new Date(t.getFullYear(),t.getMonth(),t.getDate());let s,e;
+ if(kind==='last7'){e=today;s=new Date(today);s.setDate(s.getDate()-6);}
+ else{const ws=weekStartOf(today);if(kind==='this'){s=ws;e=today;}else{s=new Date(ws);s.setDate(s.getDate()-7);e=new Date(s);e.setDate(e.getDate()+6);}}
+ return {s:ymdLocal(s),e:ymdLocal(e),sd:s,ed:e};
+}
+function buildWeekly(){
+ const r=weekRange($('weeklyRange').value),N=v=>Number(v)||0;
+ const rows=histRows().filter(x=>x.date>=r.s&&x.date<=r.e).sort((a,b)=>a.date.localeCompare(b.date));
+ const f=d=>d.toLocaleDateString(undefined,{month:'short',day:'numeric'});
+ const L=['WEEKLY STORE REPORT'];
+ if(state.morningStore)L.push('Store: '+state.morningStore+(state.morningLeader?' \u00b7 '+state.morningLeader:''));
+ L.push('Period: '+f(r.sd)+' \u2013 '+f(r.ed)+', '+r.ed.getFullYear(),'','SALES & PERFORMANCE');
+ if(!rows.length)L.push('No daily figures were saved for this period.');
+ else{
+  const tot=rows.reduce((a,x)=>a+N(x.sales),0),goal=rows.reduce((a,x)=>a+N(x.goal),0);
+  const met=rows.filter(x=>N(x.goal)>0&&N(x.sales)>=N(x.goal)).length;
+  const best=rows.reduce((a,x)=>N(x.sales)>N(a.sales)?x:a),low=rows.reduce((a,x)=>N(x.sales)<N(a.sales)?x:a);
+  const labs=rows.map(x=>x.labor).filter(v=>v!==''&&v!=null&&!isNaN(Number(v))).map(Number);
+  L.push('Total sales: '+money(tot)+' vs goal '+money(goal)+(goal>0?' ('+Math.round(100*tot/goal)+'%)':''));
+  L.push('Days at or above goal: '+met+' of '+rows.length);
+  if(rows.length>1)L.push('Best day: '+fmtHistDate(best.date)+' '+money(best.sales)+' \u00b7 Lowest: '+fmtHistDate(low.date)+' '+money(low.sales));
+  L.push('Average labor: '+(labs.length?(labs.reduce((a,b)=>a+b,0)/labs.length).toFixed(1)+'%':'not recorded'));
+  L.push('Shrink / spoilage: '+money(rows.reduce((a,x)=>a+N(x.shrink),0)));
+  L.push('Out-of-stocks logged: '+rows.reduce((a,x)=>a+N(x.outs),0)+' \u00b7 Customer complaints: '+rows.reduce((a,x)=>a+N(x.complaints),0));
+ }
+ const cis=callInEntries().filter(x=>x.date>=r.s&&x.date<=r.e),c=t=>cis.filter(x=>x.type===t).length;
+ L.push('','ATTENDANCE','Absent: '+c('absent')+' \u00b7 No call / no show: '+c('ncns')+' \u00b7 Tardy: '+c('tardy'));
+ const cnt={};cis.forEach(x=>{const n=String(x.name||'').trim();if(n)cnt[n]=(cnt[n]||0)+1;});
+ const rep2=Object.keys(cnt).filter(n=>cnt[n]>=2).sort((a,b)=>cnt[b]-cnt[a]).map(n=>n+' ('+cnt[n]+')');
+ if(rep2.length)L.push('Repeat call-ins: '+rep2.join(', '));
+ const recs=state.coachingRecords||[];
+ L.push('','ASSOCIATE DEVELOPMENT','Coaching conversations this period: '+recs.filter(x=>x.date>=r.s&&x.date<=r.e).length,'Open plans: '+recs.filter(x=>x.status!=='Completed').length+' \u00b7 Follow-ups due: '+coachingDue().length);
+ const open=(state.tasks||[]).filter(t=>!t.done);
+ L.push('','TASKS','Open: '+open.length+' \u00b7 Overdue: '+open.filter(taskOverdue).length);
+ const notes=rows.filter(x=>String(x.notes||'').trim());
+ if(notes.length){L.push('','NOTES');notes.forEach(x=>L.push(fmtHistDate(x.date)+': '+clip(String(x.notes).replace(/\s+/g,' ').trim(),220)));}
+ return L.join('\n');
+}
+let weeklyDirty=false;
+function refreshWeekly(force){if(force)weeklyDirty=false;if(!weeklyDirty)$('weeklyText').value=buildWeekly();}
+$('weeklyRange').onchange=()=>refreshWeekly(true);
+$('weeklyRefresh').onclick=()=>refreshWeekly(true);
+$('weeklyText').addEventListener('input',()=>{weeklyDirty=true;});
+$('weeklyCopy').onclick=()=>{const t=$('weeklyText').value;(navigator.clipboard?navigator.clipboard.writeText(t).then(()=>alert('Weekly report copied.')):Promise.reject()).catch(()=>prompt('Copy your weekly report:',t));};
+
+/* display preferences */
+function getPrefs(){try{return JSON.parse(localStorage.getItem('gsmPrefs')||'{}');}catch(e){return {};}}
+function applyPrefs(){
+ const p=getPrefs(),t=p.theme||'auto',d=document.documentElement;
+ const dark=t==='dark'||(t==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+ d.setAttribute('data-theme',dark?'dark':'light');d.setAttribute('data-text',p.text||'normal');
+}
+$('prefTheme').value=getPrefs().theme||'auto';$('prefText').value=getPrefs().text||'normal';
+$('prefTheme').onchange=$('prefText').onchange=()=>{try{localStorage.setItem('gsmPrefs',JSON.stringify({theme:$('prefTheme').value,text:$('prefText').value}));}catch(e){}applyPrefs();};
+if(window.matchMedia){const mq=matchMedia('(prefers-color-scheme: dark)');if(mq.addEventListener)mq.addEventListener('change',applyPrefs);}
+
+/* hooks */
+const _applyLocksV2=applyLocks;
+applyLocks=function(){_applyLocksV2();renderDue();};
+const _renderAllV2=renderAll;
+renderAll=function(){_renderAllV2();renderDue();renderTrends();refreshWeekly(false);};
+setInterval(()=>{renderDue();const a=document.activeElement;if(!a||!$('tasks').contains(a))renderTasks();},60000);
 
 /* offline support */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
