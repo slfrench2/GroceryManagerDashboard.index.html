@@ -3457,9 +3457,18 @@ footer{position:static!important;left:auto!important;right:auto!important;bottom
   const grid=document.createElement('div');grid.className='sales-import-intel-grid';
   function metric(value,label){const d=document.createElement('div'),v=document.createElement('strong'),l=document.createElement('span');v.textContent=value;l.className='muted';l.textContent=label;d.append(v,l);grid.appendChild(d);}
   if(actual){metric(actual.total==null?'—':money(actual.total),'Latest department report · '+actual.date);const top=actual.departments.slice().filter(x=>x.sales!=null).sort((a,b)=>b.sales-a.sales)[0];metric(top?top.name+' · '+money(top.sales):'—','Top department in imported report');}
-  if(daily){const sum=(field)=>daily.departments.reduce((n,r)=>n+(Number(r[field])||0),0);metric(money(sum('lastWeek')),'Daily report · last week');metric(money(sum('lastYear')),'Daily report · last year');}
-  if(weekly){const sum=(field)=>weekly.departments.reduce((n,r)=>n+(Number(r[field])||0),0);metric(money(sum('lastWeek')),'Weekly report · previous week');metric(money(sum('lastYear')),'Weekly report · previous year');}
+  function comparisonTotal(record,field){const values=record.departments.map(r=>r[field]).filter(v=>v!==null&&v!==undefined&&v!=='');return values.length?money(values.reduce((n,v)=>n+Number(v),0)):'—';}
+  if(daily){metric(comparisonTotal(daily,'lastWeek'),'Daily report · last week');metric(comparisonTotal(daily,'lastYear'),'Daily report · last year');}
+  if(weekly){metric(comparisonTotal(weekly,'lastWeek'),'Weekly report · previous week');metric(comparisonTotal(weekly,'lastYear'),'Weekly report · previous year');}
   box.appendChild(grid);
+  [actual,daily,weekly].filter(Boolean).forEach(record=>{
+   const detail=document.createElement('details');detail.style.marginTop='10px';
+   const summary=document.createElement('summary');summary.textContent=(record.type==='dailyDepartment'?'Department sales breakdown':record.type==='dailyComparison'?'Daily department comparisons':'Weekly department comparisons')+' · '+record.date;detail.appendChild(summary);
+   const table=document.createElement('table');table.style.cssText='width:100%;border-collapse:collapse;font-size:12px;margin-top:8px';
+   const header=document.createElement('tr');[record.type==='dailyDepartment'?'Department':'Department',record.type==='dailyDepartment'?'Net sales': 'Last week',record.type==='dailyDepartment'?'':'Last year'].filter(Boolean).forEach(label=>{const th=document.createElement('th');th.textContent=label;th.style.cssText='text-align:left;padding:5px;border-bottom:1px solid var(--line)';header.appendChild(th);});table.appendChild(header);
+   record.departments.forEach(dept=>{const tr=document.createElement('tr');const values=[dept.name,record.type==='dailyDepartment'?(dept.sales==null?'—':money(dept.sales)):(dept.lastWeek==null?'—':money(dept.lastWeek))];if(record.type!=='dailyDepartment')values.push(dept.lastYear==null?'—':money(dept.lastYear));values.forEach(value=>{const td=document.createElement('td');td.textContent=value;td.style.cssText='padding:5px;border-bottom:1px solid var(--line)';tr.appendChild(td);});table.appendChild(tr);});
+   detail.appendChild(table);box.appendChild(detail);
+  });
  }
  $i('salesImportFile').addEventListener('change',async function(){
   const file=this.files&&this.files[0];if(!file)return;
