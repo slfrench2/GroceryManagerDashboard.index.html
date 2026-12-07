@@ -616,6 +616,9 @@ main{padding-bottom:38px}
 <details class="nav-group tools-group"><summary><span class="group-icon">✦</span><span class="group-copy"><strong>Development &amp; Tools</strong><small>Coaching · Utilities</small></span><span class="group-chevron">⌄</span></summary><div class="nav-subtabs">
 <button data-tab="coaching"><span class="nav-icon" aria-hidden="true">✦</span><span>Coaching</span></button><button data-tab="utilities"><span class="nav-icon" aria-hidden="true">⚙</span><span>Utilities</span></button>
 </div></details>
+<details class="nav-group call-group"><summary><span class="group-icon">☎</span><span class="group-copy"><strong>Morning Conference Call</strong><small>Daily call · RALLY · Teams</small></span><span class="group-chevron">⌄</span></summary><div class="nav-subtabs">
+<button data-tab="morningcall"><span class="nav-icon" aria-hidden="true">☎</span><span>Conference Call</span></button>
+</div></details>
 </nav>
 
 <section class="panel active" id="today">
@@ -663,6 +666,13 @@ main{padding-bottom:38px}
 </div>
 <p class="muted" id="salesGap" style="margin-bottom:0">Enter today's sales in the Sales & report tab.</p>
 </div>
+<div class="card"><h2>Today's priorities</h2>
+<label for="priority">Priority or follow-up</label><input id="priority" placeholder="e.g. Resolve dairy out-of-stocks">
+<button class="primary" id="addPriority">Add priority</button><div id="priorityList"></div>
+</div>
+<div class="card"><h2>Manager quick notes</h2><textarea id="quicknotes" rows="4" placeholder="Issues, wins, coaching, follow-ups, handoff notes..."></textarea><p class="small">Saved on this device automatically.</p></div>
+</section>
+<section class="panel" id="morningcall">
 <div class="card">
 <div class="row" style="margin-bottom:10px"><div style="min-width:0"><h2 style="margin:0">Morning conference call</h2><div class="small" id="morningCallSummary"></div></div><button class="secondary" id="toggleMorningCall" type="button" aria-expanded="true" aria-controls="morningCallBody" style="flex:none">▲ Minimize</button></div>
 <div class="callbox" id="morningCallBody"><div class="row"><strong>Scheduled call</strong><span class="pill">Morning</span></div>
@@ -709,11 +719,7 @@ main{padding-bottom:38px}
 <p class="small">The join button opens the official Teams meeting link. Teams sign-in, lobby, microphone and camera permissions still apply.</p>
 </div>
 </div>
-<div class="card"><h2>Today's priorities</h2>
-<label for="priority">Priority or follow-up</label><input id="priority" placeholder="e.g. Resolve dairy out-of-stocks">
-<button class="primary" id="addPriority">Add priority</button><div id="priorityList"></div>
-</div>
-<div class="card"><h2>Manager quick notes</h2><textarea id="quicknotes" rows="4" placeholder="Issues, wins, coaching, follow-ups, handoff notes..."></textarea><p class="small">Saved on this device automatically.</p></div>
+
 </section>
 <section class="panel" id="opening"><div class="card"><div class="row"><h2>Opening checklist</h2><span class="pill" id="openingCount">0/0</span></div><div class="progress"><div class="bar" id="openingBar"></div></div><div style="margin:0 0 6px"><button class="secondary" data-editlist="opening" type="button">✏️ Edit checklist</button></div><div id="openingTasks"></div></div></section>
 <section class="panel" id="midday"><div class="card"><div class="row"><h2>Midday checklist</h2><span class="pill" id="middayCount">0/0</span></div><div class="progress"><div class="bar" id="middayBar"></div></div><div style="margin:0 0 6px"><button class="secondary" data-editlist="midday" type="button">✏️ Edit checklist</button></div><div id="middayTasks"></div></div></section>
@@ -2400,9 +2406,10 @@ document.querySelectorAll('.nav-group [data-tab]').forEach(tab=>{
   inventory:['Inventory & Conditions','Record stock needs, store conditions and follow-up actions.'],
   report:['Sales & Performance','Review sales results, labor, shrink and daily reporting.'],
   coaching:['Coaching & Development','Document conversations, commitments and associate progress.'],
-  utilities:['Manager Tools','Manage checklists, display preferences, privacy and backups.']
+  utilities:['Manager Tools','Manage checklists, display preferences, privacy and backups.'],
+  morningcall:['Morning Conference Call','Prepare the daily report-out, review the RALLY checklist and join the Teams call.']
  };
- const labels={today:'Home',opening:'Opening',midday:'Midday',closing:'Closing',calendar:'Calendar',schedule:'Schedule',callins:'Call-ins',people:'Employees',tasks:'Tasks',inventory:'Inventory',report:'Sales & Reports',coaching:'Coaching',utilities:'Utilities'};
+ const labels={today:'Home',opening:'Opening',midday:'Midday',closing:'Closing',calendar:'Calendar',schedule:'Schedule',callins:'Call-ins',people:'Employees',tasks:'Tasks',inventory:'Inventory',report:'Sales & Reports',coaching:'Coaching',utilities:'Utilities',morningcall:'Morning Call'};
  Object.keys(pageInfo).forEach(id=>{
   const panel=document.getElementById(id);if(!panel||panel.querySelector(':scope > .page-context'))return;
   const [title,desc]=pageInfo[id],head=document.createElement('div');
@@ -2416,6 +2423,7 @@ document.querySelectorAll('.nav-group [data-tab]').forEach(tab=>{
   if(current)current.textContent=labels[id]||'Home';
   document.querySelectorAll('.nav-group').forEach(g=>g.classList.toggle('has-active-page',!!g.querySelector('[data-tab="'+id+'"]')));
   document.querySelectorAll('.nav-group [data-tab]').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===id?'page':'false'));
+  document.querySelectorAll('.nav-group').forEach(g=>g.classList.toggle('has-active-page',!!g.querySelector('[data-tab="'+id+'"]')));
   const home=document.querySelector('.home-nav-button');
   if(home)home.classList.toggle('active',id==='today');
  }
