@@ -776,7 +776,11 @@ html[data-theme="dark"] select option:checked{background:#2c8753!important;color
 [data-theme="light"] .gsm-help-button{background:#fff;color:#17432c;border-color:#d6e4da}
 
 </style>
-</head>
+
+<style id="sales-report-import-styles">
+#salesImportCard .row{gap:10px;align-items:center}#salesImportCard table th,#salesImportCard table td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}#salesImportCard table th{color:var(--muted);font-weight:700}#salesImportCard table input{min-width:86px;margin:0;padding:8px}#salesImportCard table input[type=text]{min-width:130px}#salesImportCard .sales-import-warning{color:var(--amber);font-weight:650}#salesImportCard .sales-import-success{color:#16834a;font-weight:650}#salesImportIntel{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px}#salesImportIntel .sales-import-intel-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}#salesImportIntel .sales-import-intel-grid>div{background:var(--soft);border-radius:9px;padding:9px;min-width:0}#salesImportIntel strong{display:block;font-size:17px}#salesImportIntel .muted{font-size:12px}
+@media(max-width:520px){#salesImportCard .grid{grid-template-columns:1fr}#salesImportCard table{font-size:12px}#salesImportCard table input{min-width:72px;padding:7px}}
+</style></head>
 <body>
 <header class="manager-header"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M5 9h8l6 34h31l7-24H17M23 50a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm25 0a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM21 25h34M23 34h29" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="brand-copy"><h1>Grocery Store Manager</h1><div class="brand-subtitle">Store Operations Dashboard</div><div class="header-meta"><span id="todayDate"></span><span id="currentTime"></span></div></div><button type="button" class="gsm-help-button" id="gsmQuickHelp" aria-label="Help and quick answers" title="Help">?</button><span class="store-status" title="Dashboard ready" aria-label="Dashboard ready"></span></header>
 <main>
@@ -1021,7 +1025,30 @@ html[data-theme="dark"] select option:checked{background:#2c8753!important;color
 </section>
 <section class="panel" id="inventory"><div class="card"><h2>Inventory & store conditions</h2><label>Out-of-stock / low-stock item</label><input id="stockItem" placeholder="Item and department"><label>Action / owner</label><input id="stockAction" placeholder="Replenish, order, investigate..."><button class="primary" id="addStock">Add inventory follow-up</button><div id="stockList"></div></div>
 <div class="card"><h2>Store condition / safety issue</h2><label>Issue</label><input id="condition" placeholder="Spill, equipment, temperature, repair..."><label>Action taken / person notified</label><input id="conditionAction" placeholder="Describe action"><button class="primary" id="addCondition">Log issue</button><div id="conditionList"></div></div></section>
-<section class="panel" id="report"><div class="card"><h2>Daily sales & performance</h2><div class="grid"><div><label>Sales goal ($)</label><input id="goal" type="number" min="0" value="15000"></div><div><label>Actual sales ($)</label><input id="sales" type="number" min="0" value="0"></div><div><label>Labor (%)</label><input id="labor" type="number" min="0" step=".1" placeholder="e.g. 12.5"></div><div><label>Shrink / spoilage ($)</label><input id="shrink" type="number" min="0" step=".01" placeholder="0"></div><div><label>Out-of-stock count</label><input id="outs" type="number" min="0" placeholder="0"></div><div><label>Customer complaints</label><input id="complaints" type="number" min="0" placeholder="0"></div></div><div class="metric" style="margin-top:12px"><div class="muted">Sales goal achievement</div><div class="value" id="achievement">0%</div><div class="muted" id="remaining">$15,000 remaining to goal</div></div><button class="primary" id="copyReport">Copy daily report</button></div>
+<section class="panel" id="report">
+<div class="card" id="salesImportCard">
+ <div class="row"><div><h2>Import Sales Report</h2><p class="muted">Upload a photo or screenshot of a department sales report. Review the extracted figures before saving.</p></div><span class="pill">Photo import</span></div>
+ <input id="salesImportFile" type="file" accept="image/*" capture="environment" style="margin:8px 0">
+ <div class="small" id="salesImportStatus" role="status" aria-live="polite">Supports daily department sales, daily comparisons, and weekly comparisons.</div>
+ <div id="salesImportReview" hidden style="margin-top:14px">
+  <div class="grid">
+   <div><label for="salesImportType">Report type</label><select id="salesImportType"><option value="dailyDepartment">Daily department sales</option><option value="dailyComparison">Daily comparison</option><option value="weeklyComparison">Weekly comparison</option></select></div>
+   <div><label for="salesImportDate">Report date</label><input id="salesImportDate" type="date"></div>
+   <div><label for="salesImportTotal">Report total ($)</label><input id="salesImportTotal" type="number" step="0.01" placeholder="Not shown"></div>
+  </div>
+  <div class="grid" id="salesImportComparisonTotals" hidden style="margin-top:8px">
+   <div><label for="salesImportLastWeekTotal">Previous week total ($)</label><input id="salesImportLastWeekTotal" type="number" step="0.01" placeholder="Not shown"></div>
+   <div><label for="salesImportLastYearTotal">Previous year total ($)</label><input id="salesImportLastYearTotal" type="number" step="0.01" placeholder="Not shown"></div>
+  </div>
+  <p class="small" id="salesImportReviewNote" style="margin:10px 0"></p>
+  <div style="overflow-x:auto"><table id="salesImportTable" style="width:100%;border-collapse:collapse;font-size:13px"></table></div>
+  <div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="primary" id="salesImportConfirm" type="button">Confirm and import</button><button class="secondary" id="salesImportCancel" type="button">Cancel</button></div>
+ </div>
+ <div style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px">
+  <div class="row"><h3 style="margin:0">Import history</h3><span class="pill" id="salesImportCount">0 reports</span></div>
+  <div id="salesImportHistory" class="small muted" style="margin-top:8px">No sales reports imported yet.</div>
+ </div>
+</div><div class="card"><h2>Daily sales & performance</h2><div class="grid"><div><label>Sales goal ($)</label><input id="goal" type="number" min="0" value="15000"></div><div><label>Actual sales ($)</label><input id="sales" type="number" min="0" value="0"></div><div><label>Labor (%)</label><input id="labor" type="number" min="0" step=".1" placeholder="e.g. 12.5"></div><div><label>Shrink / spoilage ($)</label><input id="shrink" type="number" min="0" step=".01" placeholder="0"></div><div><label>Out-of-stock count</label><input id="outs" type="number" min="0" placeholder="0"></div><div><label>Customer complaints</label><input id="complaints" type="number" min="0" placeholder="0"></div></div><div class="metric" style="margin-top:12px"><div class="muted">Sales goal achievement</div><div class="value" id="achievement">0%</div><div class="muted" id="remaining">$15,000 remaining to goal</div></div><button class="primary" id="copyReport">Copy daily report</button></div>
 <div class="card"><h2>Daily report notes</h2><textarea id="reportnotes" rows="5" placeholder="Sales drivers, labor variances, shrink, customer feedback, staffing and follow-up..."></textarea></div>
 <div class="card"><div class="row"><h2>Sales & report history</h2><span class="pill" id="histCount">0 days</span></div><p class="muted">Each day's figures are saved here automatically when a new day starts.</p><div class="grid" id="histSummary"></div><div style="overflow-x:auto;margin-top:12px"><table id="histTable" style="width:100%;border-collapse:collapse;font-size:13px"></table></div><button class="secondary" id="histCopy" type="button" style="margin-top:10px">Copy history (for a spreadsheet)</button></div>
 <div class="card"><h2>Weekly report</h2><label for="weeklyRange">Period</label><select id="weeklyRange"><option value="this">This week so far</option><option value="last">Last week</option><option value="last7">Last 7 days</option></select><textarea id="weeklyText" rows="16" style="margin-top:10px;font-size:13px"></textarea><button class="primary" id="weeklyCopy" type="button">Copy weekly report</button><button class="secondary" id="weeklyRefresh" type="button" style="margin-top:8px">Refresh from latest data</button><p class="small" style="margin-top:8px">You can edit the text before copying. Coaching is shown as counts only, with no names.</p></div>
@@ -3243,6 +3270,241 @@ footer{position:static!important;left:auto!important;right:auto!important;bottom
   }catch(err){token='';if(window.turnstile&&widgetId!==null)window.turnstile.reset(widgetId);message(err.message||'Your feedback could not be submitted. Please try again.','error');}
   loading=false;updateButton();
  });
+})();
+</script>
+
+
+<script id="sales-report-photo-import">
+(function(){
+ 'use strict';
+ const $i=id=>document.getElementById(id);
+ let pending=null, ocrWorker=null;
+ function status(message,kind){
+  const el=$i('salesImportStatus');if(!el)return;
+  el.textContent=message;el.className='small'+(kind?' sales-import-'+kind:'');
+ }
+ function escImport(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+ function parseDateText(text){
+  let m=String(text||'').match(/\b(20\d{2})[-/](\d{1,2})[-/](\d{1,2})\b/);
+  if(m)return m[1]+'-'+String(m[2]).padStart(2,'0')+'-'+String(m[3]).padStart(2,'0');
+  m=String(text||'').match(/\b(\d{1,2})\/(\d{1,2})\/(20\d{2})\b/);
+  if(m)return m[3]+'-'+String(m[1]).padStart(2,'0')+'-'+String(m[2]).padStart(2,'0');
+  return '';
+ }
+ function numberToken(v){
+  let s=String(v||'').replace(/[$,\s]/g,'');
+  if(/^\(.*\)$/.test(s))s='-'+s.slice(1,-1);
+  const n=Number(s);return Number.isFinite(n)?n:null;
+ }
+ function amountsFrom(text){
+  const cleaned=String(text||'').replace(/[+-]?\d+(?:\.\d+)?\s*%/g,' ').replace(/\b(?:n\/?a|na)\b/gi,' ');
+  const matches=cleaned.match(/-?\$?\s*\d[\d,]*(?:\.\d{1,2})?/g)||[];
+  return matches.map(numberToken).filter(v=>v!==null);
+ }
+ function percentagesFrom(text){return (String(text||'').match(/[+-]?\d+(?:\.\d+)?\s*%/g)||[]).map(x=>Number(x.replace('%','').replace(/\s/g,'')));}
+ function detectType(text){
+  if(/requested\s+week|previous\s+week/i.test(text))return 'weeklyComparison';
+  if(/requested\s+day|day\s+last\s+week/i.test(text))return 'dailyComparison';
+  if(/custom\s+date\s*1|custom\s+date1/i.test(text))return 'dailyDepartment';
+  return 'dailyDepartment';
+ }
+ function detectReportDate(text,type){
+  if(type==='weeklyComparison'){
+   const asof=String(text).match(/as\s+of\s+([0-9]{1,2}\/[0-9]{1,2}\/20\d{2})/i);
+   if(asof)return parseDateText(asof[1]);
+  }
+  const requested=String(text).match(/requested\s+(?:day|week)[^\n]*\n?\s*([0-9]{1,2}\/[0-9]{1,2}\/20\d{2})/i);
+  if(requested)return parseDateText(requested[1]);
+  const range=String(text).match(/(20\d{2}-\d{2}-\d{2})\s+to\s+20\d{2}-\d{2}-\d{2}/i);
+  if(range)return range[1];
+  return parseDateText(text);
+ }
+ function parseOcr(text){
+  const type=detectType(text),date=detectReportDate(text,type),lines=String(text||'').split(/\r?\n/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);
+  const departments=[];let total=null,lastWeekTotal=null,lastYearTotal=null,ambiguous=0;
+  lines.forEach(line=>{
+   const isTotal=/^total\b/i.test(line);
+   const match=line.match(/^(.{2,55}?)\s*\((\d{1,3})\)\s*(.*)$/);
+   if(!match&&!isTotal)return;
+   const rest=match?match[3]:line.replace(/^total\b/i,'');
+   const vals=amountsFrom(rest);
+   if(isTotal){if(type==='dailyDepartment'){if(vals.length)total=vals[0];}else if(vals.length>=2){lastWeekTotal=vals[0];lastYearTotal=vals[1];}return;}
+   const row={name:match[1].trim(),code:match[2],sales:null,share:null,lastWeek:null,lastYear:null,lastWeekChange:null,lastYearChange:null,raw:line,needsReview:false};
+   const changes=percentagesFrom(rest);
+   if(type==='dailyDepartment'){row.sales=vals.length?vals[0]:null;row.share=changes.length?changes[0]:null;if(row.sales===null)row.needsReview=true;}
+   else{
+    if(vals.length>=2){row.lastWeek=vals[0];row.lastYear=vals[1];row.lastWeekChange=changes.length?changes[0]:null;row.lastYearChange=changes.length>1?changes[1]:null;}
+    else if(vals.length===1){row.needsReview=true;ambiguous++;}
+    else row.needsReview=true;
+   }
+   departments.push(row);
+  });
+  if(type==='dailyDepartment'&&total===null&&departments.length&&departments.every(x=>x.sales!==null))total=departments.reduce((n,x)=>n+x.sales,0);
+  const week=String(text).match(/(?:requested\s+week|week)\s*[\r\n ]+(\d{1,2})\s+of\s+(20\d{2})/i);
+  const periodKey=type==='weeklyComparison'?(week?week[2]+'-W'+String(week[1]).padStart(2,'0'):'week-'+date):(type+'-'+date);
+  return {type,date,periodKey,weekLabel:week?week[1]+' of '+week[2]:'',total,lastWeekTotal,lastYearTotal,departments,ambiguous,rawText:text};
+ }
+ async function loadTesseract(){
+  if(window.Tesseract)return;
+  await new Promise((resolve,reject)=>{
+   const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';s.onload=resolve;s.onerror=()=>reject(new Error('Could not load the local image-reading engine. Check your internet connection and try again.'));document.head.appendChild(s);
+  });
+ }
+ async function recognize(file){
+  await loadTesseract();
+  const worker=await window.Tesseract.createWorker('eng',1,{
+   workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js',
+   corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@5/tesseract-core.wasm.js',
+   langPath:'https://tessdata.projectnaptha.com/4.0.0',
+   logger:m=>{if(m&&m.status==='recognizing text')status('Reading report… '+Math.round((m.progress||0)*100)+'%');}
+  });
+  ocrWorker=worker;
+  try{const result=await worker.recognize(file);return result.data.text||'';}
+  finally{await worker.terminate();ocrWorker=null;}
+ }
+ function renderReview(data){
+  pending=data;
+  $i('salesImportReview').hidden=false;
+  $i('salesImportType').value=data.type;
+  $i('salesImportDate').value=data.date||'';
+  $i('salesImportTotal').value=data.total==null?'':data.total;
+  $i('salesImportTotal').parentElement.hidden=data.type!=='dailyDepartment';
+  $i('salesImportComparisonTotals').hidden=data.type==='dailyDepartment';
+  $i('salesImportLastWeekTotal').value=data.lastWeekTotal==null?'':data.lastWeekTotal;
+  $i('salesImportLastYearTotal').value=data.lastYearTotal==null?'':data.lastYearTotal;
+  const note=data.type==='dailyDepartment'
+   ?'Daily department report: only the first Custom Date1 net-sales column is imported. Repeated custom-date comparison columns are deliberately ignored.'
+   :'Comparison report: the requested period is not assumed to be zero when its sales column is blank. Previous-week and previous-year figures are stored as comparisons only.';
+  $i('salesImportReviewNote').textContent=note+(data.ambiguous?' '+data.ambiguous+' row(s) had incomplete OCR values; check those cells before importing.':'');
+  const table=$i('salesImportTable');table.innerHTML='';
+  const head=document.createElement('tr');
+  const columns=data.type==='dailyDepartment'?['Department','Net sales ($)','% of total','OCR check']:['Department','Last week ($)','Last week %','Last year ($)','Last year %','OCR check'];
+  columns.forEach(x=>{const th=document.createElement('th');th.textContent=x;head.appendChild(th);});table.appendChild(head);
+  data.departments.forEach((row,index)=>{
+   const tr=document.createElement('tr');
+   const name=document.createElement('td');name.textContent=row.name+' ('+row.code+')';tr.appendChild(name);
+   const fields=data.type==='dailyDepartment'?[['sales',row.sales],['share',row.share]]:[['lastWeek',row.lastWeek],['lastWeekChange',row.lastWeekChange],['lastYear',row.lastYear],['lastYearChange',row.lastYearChange]];
+   fields.forEach(([key,value])=>{
+    const td=document.createElement('td'),input=document.createElement('input');input.type='number';input.step='0.01';input.dataset.index=String(index);input.dataset.field=key;input.value=value==null?'':value;input.placeholder='Not shown';td.appendChild(input);tr.appendChild(td);
+   });
+   const check=document.createElement('td');check.textContent=row.needsReview?'Check value':'Read';check.className=row.needsReview?'sales-import-warning':'muted';tr.appendChild(check);table.appendChild(tr);
+  });
+  if(!data.departments.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=columns.length;td.textContent='No department rows were recognized. You can still cancel and try a clearer image.';tr.appendChild(td);table.appendChild(tr);}
+  status('Report read. Review the dates and every highlighted or blank figure before confirming.','success');
+  $i('salesImportReview').scrollIntoView({behavior:'smooth',block:'nearest'});
+ }
+ function currentPendingFromInputs(){
+  if(!pending)return null;
+  const data=JSON.parse(JSON.stringify(pending));
+  data.type=$i('salesImportType').value;
+  data.date=$i('salesImportDate').value;
+  data.periodKey=data.type==='weeklyComparison'?(data.periodKey&&/^\d{4}-W\d{2}$/.test(data.periodKey)?data.periodKey:'week-'+data.date):(data.type+'-'+data.date);
+  const total=$i('salesImportTotal').value;data.total=total===''?null:Number(total);
+  const lw=$i('salesImportLastWeekTotal').value,ly=$i('salesImportLastYearTotal').value;
+  data.lastWeekTotal=lw===''?null:Number(lw);data.lastYearTotal=ly===''?null:Number(ly);
+  $i('salesImportTable').querySelectorAll('input[data-index]').forEach(input=>{
+   const row=data.departments[Number(input.dataset.index)];if(!row)return;
+   row[input.dataset.field]=input.value===''?null:Number(input.value);
+   row.needsReview=false;
+  });
+  return data;
+ }
+ function fingerprint(data){
+  const body=JSON.stringify([data.type,data.periodKey,data.date,data.total,data.lastWeekTotal,data.lastYearTotal,data.departments.map(r=>[r.name,r.code,r.sales,r.share,r.lastWeek,r.lastWeekChange,r.lastYear,r.lastYearChange])]);
+  let h=2166136261;for(let i=0;i<body.length;i++){h^=body.charCodeAt(i);h=Math.imul(h,16777619);}
+  return (h>>>0).toString(16);
+ }
+ function periodKeyFor(data){return data.type==='weeklyComparison'?(data.periodKey||'week-'+data.date):(data.type+'-'+data.date);}
+ function confirmImport(){
+  const data=currentPendingFromInputs();
+  if(!data||!data.date){alert('Confirm the report date before importing.');return;}
+  if(!data.departments.length){alert('No department rows were recognized. Please upload a clearer report.');return;}
+  if(data.type==='dailyDepartment'&&data.total===null){
+   const complete=data.departments.every(r=>r.sales!==null);
+   if(complete)data.total=data.departments.reduce((n,r)=>n+Number(r.sales||0),0);
+   else if(!confirm('The report total is missing and some department values are blank. Import the recognized values without changing the daily sales total?'))return;
+  }
+  const fp=fingerprint(data),records=Array.isArray(state.salesImportRecords)?state.salesImportRecords:[];
+  if(records.some(r=>r.fingerprint===fp)){alert('This exact report has already been imported. No duplicate was added.');return;}
+  const key=periodKeyFor(data),existing=records.find(r=>r.type===data.type&&r.periodKey===key);
+  if(existing&&!confirm('A '+(data.type==='weeklyComparison'?'weekly':'daily')+' report for this period already exists. Replace the previous import?'))return;
+  const record={id:'sales-'+Date.now(),type:data.type,date:data.date,periodKey:key,total:data.total,lastWeekTotal:data.lastWeekTotal,lastYearTotal:data.lastYearTotal,departments:data.departments.map(r=>({name:r.name,code:r.code,sales:r.sales,share:r.share,lastWeek:r.lastWeek,lastWeekChange:r.lastWeekChange,lastYear:r.lastYear,lastYearChange:r.lastYearChange})),fingerprint:fp,importedAt:new Date().toISOString(),weekLabel:data.weekLabel||''};
+  if(!Array.isArray(state.salesImportRecords))state.salesImportRecords=[];
+  if(existing)state.salesImportRecords=state.salesImportRecords.filter(r=>r.id!==existing.id);
+  state.salesImportRecords.push(record);
+  if(data.type==='dailyDepartment'&&data.total!==null){
+   if(data.date===state.figuresDate||data.date===morningToday){
+    state.sales=Number(data.total);state.currentSalesDepartments=record.departments;
+   }else{
+    if(!state.history||typeof state.history!=='object')state.history={};
+    const old=state.history[data.date]||{};
+    state.history[data.date]=Object.assign({},old,{sales:Number(data.total),goal:old.goal!==undefined?old.goal:Number(state.goal)||0,salesDepartments:record.departments});
+   }
+  }
+  save();
+  pending=null;$i('salesImportReview').hidden=true;$i('salesImportFile').value='';
+  renderAll();renderImportHistory();renderImportedSalesIntel();
+  status('Report imported. Sales Performance and Sales Intelligence have been refreshed.','success');
+ }
+ function renderImportHistory(){
+  const root=$i('salesImportHistory');if(!root)return;
+  const records=(state.salesImportRecords||[]).slice().sort((a,b)=>String(b.importedAt).localeCompare(String(a.importedAt)));
+  $i('salesImportCount').textContent=records.length+' report'+(records.length===1?'':'s');
+  if(!records.length){root.textContent='No sales reports imported yet.';return;}
+  root.innerHTML='';
+  records.slice(0,12).forEach(r=>{
+   const row=document.createElement('div');row.style.cssText='display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);align-items:center';
+   const left=document.createElement('div');left.style.minWidth='0';
+   const title=document.createElement('strong');title.textContent=r.type==='dailyDepartment'?'Daily department sales':r.type==='dailyComparison'?'Daily comparison':'Weekly comparison';
+   const detail=document.createElement('div');detail.className='muted';detail.textContent=(r.date||'Date not set')+' · '+(r.type==='dailyDepartment'?(r.total==null?'Total not shown':money(r.total)):(r.lastWeekTotal==null?'Comparison totals not fully read':('Prior week '+money(r.lastWeekTotal)+' · Prior year '+(r.lastYearTotal==null?'—':money(r.lastYearTotal)))));
+   left.append(title,detail);
+   const badge=document.createElement('span');badge.className='pill';badge.textContent=r.departments.length+' departments';
+   row.append(left,badge);root.append(row);
+  });
+ }
+ function renderImportedSalesIntel(){
+  const card=$i('salesPerformance');if(!card)return;
+  let box=$i('salesImportIntel');if(!box){box=document.createElement('div');box.id='salesImportIntel';const anchor=$i('gsm10SalesComparison')||$i('salesHistory');if(anchor)anchor.insertAdjacentElement('afterend',box);else card.appendChild(box);}
+  const records=(state.salesImportRecords||[]).slice().sort((a,b)=>String(b.importedAt).localeCompare(String(a.importedAt)));
+  const daily=records.find(r=>r.type==='dailyComparison'),weekly=records.find(r=>r.type==='weeklyComparison'),actual=records.find(r=>r.type==='dailyDepartment');
+  box.innerHTML='<strong>Imported sales intelligence</strong>';
+  if(!records.length){const p=document.createElement('p');p.className='muted';p.textContent='Import a department sales report to see department trends and period comparisons here.';box.appendChild(p);return;}
+  const grid=document.createElement('div');grid.className='sales-import-intel-grid';
+  function metric(value,label){const d=document.createElement('div'),v=document.createElement('strong'),l=document.createElement('span');v.textContent=value;l.className='muted';l.textContent=label;d.append(v,l);grid.appendChild(d);}
+  if(actual){metric(actual.total==null?'—':money(actual.total),'Latest department report · '+actual.date);const top=actual.departments.slice().filter(x=>x.sales!=null).sort((a,b)=>b.sales-a.sales)[0];metric(top?top.name+' · '+money(top.sales):'—','Top department in imported report');}
+  function comparisonTotal(record,field){const values=record.departments.map(r=>r[field]).filter(v=>v!==null&&v!==undefined&&v!=='');return values.length&&values.length===record.departments.length?money(values.reduce((n,v)=>n+Number(v),0)):'—';}
+  if(daily){metric(daily.lastWeekTotal==null?comparisonTotal(daily,'lastWeek'):money(daily.lastWeekTotal),'Daily report · last week');metric(daily.lastYearTotal==null?comparisonTotal(daily,'lastYear'):money(daily.lastYearTotal),'Daily report · last year');}
+  if(weekly){metric(weekly.lastWeekTotal==null?comparisonTotal(weekly,'lastWeek'):money(weekly.lastWeekTotal),'Weekly report · previous week');metric(weekly.lastYearTotal==null?comparisonTotal(weekly,'lastYear'):money(weekly.lastYearTotal),'Weekly report · previous year');}
+  box.appendChild(grid);
+  [actual,daily,weekly].filter(Boolean).forEach(record=>{
+   const detail=document.createElement('details');detail.style.marginTop='10px';
+   const summary=document.createElement('summary');summary.textContent=(record.type==='dailyDepartment'?'Department sales breakdown':record.type==='dailyComparison'?'Daily department comparisons':'Weekly department comparisons')+' · '+record.date;detail.appendChild(summary);
+   const table=document.createElement('table');table.style.cssText='width:100%;border-collapse:collapse;font-size:12px;margin-top:8px';
+   const labels=record.type==='dailyDepartment'?['Department','Net sales','% of total']:['Department','Last week','Last week %','Last year','Last year %'];
+   const header=document.createElement('tr');labels.forEach(label=>{const th=document.createElement('th');th.textContent=label;th.style.cssText='text-align:left;padding:5px;border-bottom:1px solid var(--line)';header.appendChild(th);});table.appendChild(header);
+   record.departments.forEach(dept=>{const tr=document.createElement('tr');const values=record.type==='dailyDepartment'?[dept.name,dept.sales==null?'—':money(dept.sales),dept.share==null?'—':Number(dept.share).toFixed(1)+'%']:[dept.name,dept.lastWeek==null?'—':money(dept.lastWeek),dept.lastWeekChange==null?'—':Number(dept.lastWeekChange).toFixed(1)+'%',dept.lastYear==null?'—':money(dept.lastYear),dept.lastYearChange==null?'—':Number(dept.lastYearChange).toFixed(1)+'%'];values.forEach(value=>{const td=document.createElement('td');td.textContent=value;td.style.cssText='padding:5px;border-bottom:1px solid var(--line)';tr.appendChild(td);});table.appendChild(tr);});
+   detail.appendChild(table);box.appendChild(detail);
+  });
+ }
+ $i('salesImportFile').addEventListener('change',async function(){
+  const file=this.files&&this.files[0];if(!file)return;
+  if(!file.type.startsWith('image/')){status('Please choose an image or screenshot.','warning');return;}
+  if(file.size>15*1024*1024){status('Choose an image smaller than 15 MB.','warning');return;}
+  status('Preparing image reader…');
+  try{
+   const text=await recognize(file);
+   if(!text.trim())throw new Error('No readable text was found. Try a sharper, closer photo with the full report visible.');
+   const parsed=parseOcr(text);
+   if(!parsed.departments.length)throw new Error('The report layout was not recognized. Try a clearer image with the department rows fully visible.');
+   renderReview(parsed);
+  }catch(err){status(err.message||'Could not read this report. Try another image.','warning');}
+ });
+ $i('salesImportConfirm').addEventListener('click',confirmImport);
+ $i('salesImportCancel').addEventListener('click',()=>{pending=null;$i('salesImportReview').hidden=true;$i('salesImportFile').value='';status('Import cancelled.');});
+ $i('salesImportType').addEventListener('change',()=>{if(pending){pending.type=$i('salesImportType').value;renderReview(pending);}});
+ const oldRender=window.renderAll;
+ if(typeof oldRender==='function')window.renderAll=function(){oldRender.apply(this,arguments);renderImportHistory();renderImportedSalesIntel();};
+ renderImportHistory();renderImportedSalesIntel();
 })();
 </script>
 
