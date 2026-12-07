@@ -11,7 +11,79 @@
 <meta name="apple-mobile-web-app-title" content="Store Manager">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Grocery Store Manager</title>
-<script>(function(){try{var p=JSON.parse(localStorage.getItem('gsmPrefs')||'{}'),d=document.documentElement,t=p.theme||'dark';var dark=t==='dark'||(t==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);d.setAttribute('data-theme',dark?'dark':'light');d.setAttribute('data-text',p.text||'normal');}catch(e){}})();</script>
+<script>(function(){try{var p=JSON.parse(localStorage.getItem('gsmPrefs')||'{}'),d=document.documentElement,t=p.theme||'dark';var dark=t==='dark'||(t==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);d.setAttribute('data-theme',dark?'dark':'light');d.setAttribute('data-text',p.text||'normal');}catch(e){}})();
+/* Phase 7: consistent page context, mobile current-page label, and live navigation cues. */
+(function(){
+ const pageInfo={
+  opening:['Opening','Start-of-day readiness, department checks and opening priorities.'],
+  midday:['Midday','Keep the store on track through the middle of the day.'],
+  closing:['Closing','End-of-day checks, recovery and closing responsibilities.'],
+  calendar:['Store Calendar','Keep meetings, deliveries, training and deadlines visible.'],
+  schedule:['Associate Schedule','Review daily coverage, shifts and imported schedules.'],
+  callins:['Call-ins & Attendance','Track absences, no-shows and tardiness for today.'],
+  people:['Employee Directory','Manage associate details and availability.'],
+  tasks:['Task Management','Assign work, track due times and follow up on completion.'],
+  inventory:['Inventory & Conditions','Record stock needs, store conditions and follow-up actions.'],
+  report:['Sales & Performance','Review sales results, labor, shrink and daily reporting.'],
+  coaching:['Coaching & Development','Document conversations, commitments and associate progress.'],
+  utilities:['Manager Tools','Manage checklists, display preferences, privacy and backups.']
+ };
+ const labels={today:'Home',opening:'Opening',midday:'Midday',closing:'Closing',calendar:'Calendar',schedule:'Schedule',callins:'Call-ins',people:'Employees',tasks:'Tasks',inventory:'Inventory',report:'Sales & Reports',coaching:'Coaching',utilities:'Utilities'};
+ Object.keys(pageInfo).forEach(id=>{
+  const panel=document.getElementById(id);if(!panel||panel.querySelector(':scope > .page-context'))return;
+  const [title,desc]=pageInfo[id],head=document.createElement('div');
+  head.className='page-context';
+  head.innerHTML='<div class="page-context-copy"><div class="page-context-kicker">STORE WORKSPACE</div><h2></h2><p></p></div><span class="page-context-status">ACTIVE SECTION</span>';
+  head.querySelector('h2').textContent=title;head.querySelector('p').textContent=desc;
+  panel.insertBefore(head,panel.firstElementChild);
+ });
+ function setActiveContext(id){
+  const current=document.getElementById('mobileCurrentPage');
+  if(current)current.textContent=labels[id]||'Home';
+  document.querySelectorAll('.nav-group').forEach(g=>g.classList.toggle('has-active-page',!!g.querySelector('[data-tab="'+id+'"]')));
+  document.querySelectorAll('.nav-group [data-tab]').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===id?'page':'false'));
+  const home=document.querySelector('.home-nav-button');
+  if(home)home.classList.toggle('active',id==='today');
+ }
+ function countValue(id){
+  const el=document.getElementById(id);if(!el)return 0;
+  const n=parseInt(String(el.textContent||'').replace(/[^0-9-]/g,''),10);
+  return Number.isFinite(n)?Math.max(0,n):0;
+ }
+ function updateNavCounts(){
+  const stock=document.getElementById('stockList');
+  const counts={
+   schedule:countValue('snapshotAssociates'),
+   callins:countValue('callinCount'),
+   tasks:countValue('taskOpenCount'),
+   inventory:stock?stock.children.length:0
+  };
+  Object.entries(counts).forEach(([id,n])=>{
+   const b=document.querySelector('.nav-group [data-tab="'+id+'"]');if(!b)return;
+   let badge=b.querySelector('.nav-count');
+   if(!badge){badge=document.createElement('span');badge.className='nav-count';badge.setAttribute('aria-hidden','true');b.appendChild(badge);}
+   badge.textContent=n>99?'99+':String(n);badge.classList.toggle('has-count',n>0);
+  });
+  const groupCounts={people:counts.callins,execution:counts.tasks+counts.inventory};
+  Object.entries(groupCounts).forEach(([key,n])=>{
+   const g=document.querySelector('.'+key+'-group');if(!g)return;
+   const summary=g.querySelector('summary');let badge=summary.querySelector('.group-count');
+   if(!badge){badge=document.createElement('span');badge.className='group-count';badge.setAttribute('aria-hidden','true');summary.appendChild(badge);}
+   badge.textContent=n>99?'99+':String(n);badge.classList.toggle('has-count',n>0);
+  });
+ }
+ document.querySelectorAll('.nav [data-tab]').forEach(b=>b.addEventListener('click',()=>setActiveContext(b.dataset.tab)));
+ const oldRenderAll=renderAll;
+ renderAll=function(){oldRenderAll();updateNavCounts();};
+ const oldSnapshot=renderStoreSnapshot;
+ renderStoreSnapshot=function(){oldSnapshot();updateNavCounts();};
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateNavCounts();});
+ const active=document.querySelector('.panel.active');
+ setActiveContext(active?active.id:'today');
+ updateNavCounts();
+})();
+
+</script>
 <style>
 :root{--green:#173d2b;--green2:#246443;--bg:#f3f6f3;--card:#fff;--ink:#17231b;--muted:#68756d;--line:#e0e8e1;--amber:#a96308;--red:#b42318;--surface:#fff;--soft:#eef4ef}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -545,6 +617,33 @@ main{padding-bottom:38px}
 }
 @media(prefers-reduced-motion:reduce){.section-nav,.mobile-nav-backdrop{transition:none!important}}
 
+/* Phase 7 usability refinements: active context, consistent page headers, and attention counts */
+.mobile-current-page{display:none}
+.page-context{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:2px 0 14px;padding:2px 1px 12px;border-bottom:1px solid #373746}
+.page-context-copy{min-width:0}
+.page-context-kicker{font-size:10px;letter-spacing:.13em;text-transform:uppercase;font-weight:800;color:#ff76a8;margin-bottom:4px}
+.page-context h2{font-size:21px;line-height:1.2;letter-spacing:-.025em;margin:0 0 4px;color:#f5f5fa}
+.page-context p{font-size:12px;line-height:1.45;color:#aaaabb;margin:0;max-width:680px}
+.page-context-status{flex:none;padding:5px 8px;border:1px solid #3c3c4b;border-radius:99px;color:#c8c8d5;font-size:10px;font-weight:800;white-space:nowrap}
+.nav-group.has-active-page{border-color:#e44886}
+.nav-group.has-active-page>summary{background:linear-gradient(90deg,#302432,#20202d)}
+.nav-count{display:none;align-items:center;justify-content:center;flex:none;min-width:20px;height:20px;padding:0 6px;margin-left:auto;border-radius:99px;background:#49301b;color:#ffd27a;font-size:10px;font-weight:900;font-variant-numeric:tabular-nums}
+.nav-count.has-count{display:inline-flex}
+.nav-group summary .group-count{display:none;align-items:center;justify-content:center;flex:none;min-width:22px;height:22px;padding:0 6px;margin-left:2px;border-radius:99px;background:#49301b;color:#ffd27a;font-size:10px;font-weight:900}
+.nav-group summary .group-count.has-count{display:inline-flex}
+@media(max-width:700px){
+ .mobile-nav-toolbar{display:flex;align-items:center;gap:8px}
+ .mobile-home-button,.mobile-menu-button{flex:0 0 auto;padding:8px 10px;min-width:88px}
+ .mobile-current-page{display:block;flex:1;min-width:0;text-align:center;color:#f4f4f8;font-size:12px;font-weight:800;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .page-context{margin:0 0 12px;padding-bottom:10px}
+ .page-context h2{font-size:19px}
+ .page-context-status{font-size:9px;padding:5px 7px}
+}
+@media(max-width:360px){
+ .mobile-home-button,.mobile-menu-button{min-width:72px;font-size:12px}
+ .mobile-current-page{font-size:11px}
+}
+
 </style>
 </head>
 <body>
@@ -552,6 +651,7 @@ main{padding-bottom:38px}
 <main>
 <div class="mobile-nav-toolbar" aria-label="Mobile navigation">
  <button type="button" class="mobile-home-button" onclick="goTab('today')"><span aria-hidden="true">⌂</span> Home</button>
+ <div class="mobile-current-page" id="mobileCurrentPage" aria-live="polite">Home</div>
  <button type="button" class="mobile-menu-button" id="mobileMenuToggle" aria-expanded="false" aria-controls="storeSectionNav"><span aria-hidden="true">☰</span> Sections</button>
 </div>
 <button type="button" class="mobile-nav-backdrop" id="mobileNavBackdrop" aria-label="Close navigation menu" tabindex="-1"></button>
