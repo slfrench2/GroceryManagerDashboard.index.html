@@ -97,7 +97,7 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;border-top:1p
 a.call-link{display:inline-flex;align-items:center;gap:5px;color:var(--green2);font-weight:800;font-size:13px;text-decoration:none;margin:3px 0}
 .emp-actions{display:flex;gap:6px;flex:none}
 .editing-banner{background:#fff8e9;border-left:4px solid #d89a34;border-radius:9px;padding:8px 10px;font-size:12px;font-weight:700;margin-top:10px;display:none}
-.nav button:last-child:nth-child(3n+2){grid-column:span 2}
+.nav button:last-child:nth-child(3n+2){grid-column:span 2}.nav button:last-child:nth-child(3n+1){grid-column:span 3}
 .pill.warn{background:#fff1d6;color:#8a5200}.pill.bad{background:#fde8e6;color:#b42318}
 .callin-entry{padding:11px 0;border-top:1px solid #edf1ed}.callin-entry:first-child{border-top:0}
 .callin-entry .line{font-size:12px;color:var(--muted);margin-top:3px}
@@ -119,7 +119,7 @@ a.call-link{display:inline-flex;align-items:center;gap:5px;color:var(--green2);f
 <header><div class="eyebrow">Store operations</div><h1>Grocery Store Manager</h1><p id="todayDate"></p></header>
 <main>
 <div class="nav">
-<button class="active" data-tab="today">Today</button><button data-tab="opening">Opening</button><button data-tab="midday">Midday</button><button data-tab="closing">Closing</button><button data-tab="calendar">Calendar</button><button data-tab="schedule">Schedule</button><button data-tab="callins">Call-ins</button><button data-tab="people">Employees</button><button data-tab="tasks">Tasks</button><button data-tab="inventory">Inventory</button><button data-tab="report">Sales &amp; report</button><button data-tab="coaching">Coaching</button>
+<button class="active" data-tab="today">Today</button><button data-tab="opening">Opening</button><button data-tab="midday">Midday</button><button data-tab="closing">Closing</button><button data-tab="calendar">Calendar</button><button data-tab="schedule">Schedule</button><button data-tab="callins">Call-ins</button><button data-tab="people">Employees</button><button data-tab="tasks">Tasks</button><button data-tab="inventory">Inventory</button><button data-tab="report">Sales &amp; report</button><button data-tab="coaching">Coaching</button><button data-tab="utilities">Utilities</button>
 </div>
 <section class="panel active" id="today">
 <div class="card" id="dueCard" style="display:none"><div class="row"><h2>Needs attention</h2><span class="pill warn" id="dueCount">0</span></div><div id="dueList"></div></div>
@@ -150,10 +150,10 @@ a.call-link{display:inline-flex;align-items:center;gap:5px;color:var(--green2);f
     <div><label for="morningStore">Store</label><input id="morningStore" placeholder="Store number"></div>
     <div><label for="morningLeader">Leader name</label><input id="morningLeader" placeholder="Leader name"></div>
   </div>
-  <div class="row"><strong>Daily report-out | Complete every day</strong><button class="secondary" id="resetMorningCall" type="button">Reset call checklist</button></div>
+  <div class="row"><strong>Daily report-out | Complete every day</strong><span style="display:flex;gap:6px"><button class="secondary" data-editlist="callDaily" type="button">✏️ Edit</button><button class="secondary" id="resetMorningCall" type="button">Reset call checklist</button></span></div>
   <div class="progress"><div class="bar" id="morningCallBar"></div></div>
   <div id="morningCallTasks"></div>
-  <div class="row" style="margin-top:12px"><strong>Day-specific check | Complete today’s line</strong><span class="small" id="morningDayLabel"></span></div>
+  <div class="row" style="margin-top:12px"><strong>Day-specific check | Complete today’s line</strong><span style="display:flex;gap:8px;align-items:center"><span class="small" id="morningDayLabel"></span><button class="secondary" data-editlist="callDay" type="button">✏️ Edit</button></span></div>
   <div id="morningDayTasks"></div>
   <div class="huddle-plan" style="margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:8px;text-align:center">
     <strong>Daily Huddle Plan - Markdown Execution and BOH Accuracy</strong>
@@ -185,9 +185,9 @@ a.call-link{display:inline-flex;align-items:center;gap:5px;color:var(--green2);f
 </div>
 <div class="card"><h2>Manager quick notes</h2><textarea id="quicknotes" rows="4" placeholder="Issues, wins, coaching, follow-ups, handoff notes..."></textarea><p class="small">Saved on this device automatically.</p></div>
 </section>
-<section class="panel" id="opening"><div class="card"><div class="row"><h2>Opening checklist</h2><span class="pill" id="openingCount">0/0</span></div><div class="progress"><div class="bar" id="openingBar"></div></div><div id="openingTasks"></div></div></section>
-<section class="panel" id="midday"><div class="card"><div class="row"><h2>Midday checklist</h2><span class="pill" id="middayCount">0/0</span></div><div class="progress"><div class="bar" id="middayBar"></div></div><div id="middayTasks"></div></div></section>
-<section class="panel" id="closing"><div class="card"><div class="row"><h2>Closing checklist</h2><span class="pill" id="closingCount">0/0</span></div><div class="progress"><div class="bar" id="closingBar"></div></div><div id="closingTasks"></div></div></section>
+<section class="panel" id="opening"><div class="card"><div class="row"><h2>Opening checklist</h2><span class="pill" id="openingCount">0/0</span></div><div class="progress"><div class="bar" id="openingBar"></div></div><div style="margin:0 0 6px"><button class="secondary" data-editlist="opening" type="button">✏️ Edit checklist</button></div><div id="openingTasks"></div></div></section>
+<section class="panel" id="midday"><div class="card"><div class="row"><h2>Midday checklist</h2><span class="pill" id="middayCount">0/0</span></div><div class="progress"><div class="bar" id="middayBar"></div></div><div style="margin:0 0 6px"><button class="secondary" data-editlist="midday" type="button">✏️ Edit checklist</button></div><div id="middayTasks"></div></div></section>
+<section class="panel" id="closing"><div class="card"><div class="row"><h2>Closing checklist</h2><span class="pill" id="closingCount">0/0</span></div><div class="progress"><div class="bar" id="closingBar"></div></div><div style="margin:0 0 6px"><button class="secondary" data-editlist="closing" type="button">✏️ Edit checklist</button></div><div id="closingTasks"></div></div></section>
 <section class="panel" id="callins">
 <div class="card">
 <div class="row"><h2>Call-ins · absent &amp; tardy</h2><span class="pill" id="callinCount">0 today</span></div>
@@ -321,11 +321,16 @@ a.call-link{display:inline-flex;align-items:center;gap:5px;color:var(--green2);f
 <div class="card"><h2>Daily report notes</h2><textarea id="reportnotes" rows="5" placeholder="Sales drivers, labor variances, shrink, customer feedback, staffing and follow-up..."></textarea></div>
 <div class="card"><div class="row"><h2>Sales & report history</h2><span class="pill" id="histCount">0 days</span></div><p class="muted">Each day's figures are saved here automatically when a new day starts.</p><div class="grid" id="histSummary"></div><div style="overflow-x:auto;margin-top:12px"><table id="histTable" style="width:100%;border-collapse:collapse;font-size:13px"></table></div><button class="secondary" id="histCopy" type="button" style="margin-top:10px">Copy history (for a spreadsheet)</button></div>
 <div class="card"><h2>Weekly report</h2><label for="weeklyRange">Period</label><select id="weeklyRange"><option value="this">This week so far</option><option value="last">Last week</option><option value="last7">Last 7 days</option></select><textarea id="weeklyText" rows="16" style="margin-top:10px;font-size:13px"></textarea><button class="primary" id="weeklyCopy" type="button">Copy weekly report</button><button class="secondary" id="weeklyRefresh" type="button" style="margin-top:8px">Refresh from latest data</button><p class="small" style="margin-top:8px">You can edit the text before copying. Coaching is shown as counts only, with no names.</p></div>
+</section>
+<section class="panel" id="utilities">
+<div class="card"><h2>Edit checklists</h2><p class="muted">Add, rename, reorder or remove items on any checklist. Checkmarks you've already made today stay with the items you keep.</p><div style="display:grid;gap:8px"><button class="secondary" data-editlist="opening" type="button" style="width:100%;text-align:left">Opening checklist</button><button class="secondary" data-editlist="midday" type="button" style="width:100%;text-align:left">Midday checklist</button><button class="secondary" data-editlist="closing" type="button" style="width:100%;text-align:left">Closing checklist</button><button class="secondary" data-editlist="callDaily" type="button" style="width:100%;text-align:left">Morning call · daily report-out</button><button class="secondary" data-editlist="callDay" type="button" style="width:100%;text-align:left">Morning call · day-specific checks</button></div></div>
 <div class="card"><h2>Display</h2><label for="prefTheme">Theme</label><select id="prefTheme"><option value="auto">Match my phone</option><option value="light">Light</option><option value="dark">Dark</option></select><label for="prefText">Text size</label><select id="prefText"><option value="normal">Normal</option><option value="large">Large</option><option value="xl">Extra large</option></select><p class="small" style="margin-top:8px">Saved on this device only.</p></div>
 <div class="card" id="pinCard"><h2>Privacy lock</h2><p class="muted">Lock the Employees and Coaching tabs behind a PIN so someone who picks up your phone can't read phone numbers or coaching notes. It is a privacy screen for casual snooping, not bank-level security.</p><p class="small" id="pinStatus"></p><div id="pinForm" style="display:none"><div id="pinCurWrap"><label>Current PIN</label><input id="pinCur" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div><div id="pinNewWrap"><label>New PIN (4 to 8 digits)</label><input id="pinNew" type="password" inputmode="numeric" maxlength="8" autocomplete="off"><label>Confirm new PIN</label><input id="pinNew2" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="primary" id="pinSave" type="button">Save</button><button class="secondary" id="pinCancel" type="button">Cancel</button></div></div><div id="pinButtons" style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" id="pinSet" type="button">Set PIN</button><button class="secondary" id="pinChange" type="button">Change PIN</button><button class="secondary" id="pinLockNow" type="button">Lock now</button><button class="secondary danger" id="pinRemove" type="button">Remove PIN</button></div><p class="small" id="pinMsg" style="margin-top:8px"></p></div>
 <div class="card"><h2>Backup & transfer</h2><p class="muted">Save everything (employees, schedules, calendar, coaching, tasks) to a file, or load a saved backup on another device or web address. Loading a backup replaces what is currently in this browser.</p><button class="primary" id="exportBackup" type="button">Download backup</button><button class="secondary" id="importBackupBtn" type="button" style="margin-top:8px">Restore from backup</button><input type="file" id="importBackupFile" accept=".json,application/json" style="display:none"><p class="small" id="backupStatus" style="margin-top:8px"></p><p class="small" id="lastBackupInfo"></p><p class="small" id="persistInfo"></p><p class="small">App version <span id="appVersion2"></span></p></div>
 </section>
 </main>
+<div id="clEditor" style="display:none;position:fixed;inset:0;z-index:60;background:var(--bg);flex-direction:column"><div style="display:flex;gap:8px;align-items:center;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top));background:#173d2b;color:#fff"><strong id="clTitle" style="flex:1;min-width:0">Edit checklist</strong><button type="button" class="install" id="clCancel">Cancel</button><button type="button" class="install" id="clSave">Save</button></div><div id="clBody" style="flex:1;overflow:auto;padding:12px;padding-bottom:calc(40px + env(safe-area-inset-bottom))"></div></div>
+
 <div id="schedViewer" style="display:none;position:fixed;inset:0;z-index:50;background:#0b1410f5;flex-direction:column">
 <div style="display:flex;gap:8px;align-items:center;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top));background:#173d2b;color:#fff">
 <strong id="viewerTitle" style="flex:1;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></strong>
@@ -388,6 +393,10 @@ closing:[
 const $=id=>document.getElementById(id), key='groceryManagerAppV1';
 let state={checks:{},priorities:[],employees:[],stock:[],conditions:[],calendarEvents:[],coachingRecords:[],teamsMeeting:{name:'',url:'',date:'',time:''},morningCallDate:'',morningCallChecks:{},morningCallNotes:{},morningStore:'',morningLeader:'',morningHuddleNotes:'',employeeDirectory:[],notes:'',reportnotes:'',calltime:'',calltopic:'Daily corporate / district call',checksDate:'',callIns:[],callInsDate:'',weekStart:0,callReminder:30,morningCollapsed:false,goal:15000,sales:0,labor:'',shrink:'',outs:'',complaints:''};
 try{state={...state,...JSON.parse(localStorage.getItem(key)||'{}')}}catch(e){}
+const DEFAULT_LISTS={opening:JSON.parse(JSON.stringify(groups.opening)),midday:JSON.parse(JSON.stringify(groups.midday)),closing:JSON.parse(JSON.stringify(groups.closing)),callDaily:JSON.parse(JSON.stringify(morningReportGroups[0][1])),callDay:JSON.parse(JSON.stringify(morningReportGroups[1][1]))};
+function getList(k){return k==='callDaily'?morningReportGroups[0][1]:k==='callDay'?morningReportGroups[1][1]:groups[k];}
+function setList(k,arr){if(k==='callDaily')morningReportGroups[0][1]=arr;else if(k==='callDay')morningReportGroups[1][1]=arr;else groups[k]=arr;}
+if(state.customLists&&typeof state.customLists==='object'){Object.keys(state.customLists).forEach(k=>{const v=state.customLists[k];if(DEFAULT_LISTS[k]&&Array.isArray(v)&&v.length)setList(k,v.map(x=>[String((x&&x[0])||''),String((x&&x[1])||'')]));});}
 if(state.morningCallDate!==morningToday){
  state.morningCallDate=morningToday;
  state.morningCallChecks={};
@@ -1387,7 +1396,7 @@ $('importEmployeesBtn').onclick=()=>{if($('employeeImportPanel').style.display==
 })();
 
 /* ---- v2: version, history, backup reminder, PIN lock, offline ---- */
-const APP_VERSION='2.1 · Dec 7, 2026';
+const APP_VERSION='2.2 · Dec 7, 2026';
 ['appVersion','appVersion2'].forEach(id=>{const e=$(id);if(e)e.textContent=APP_VERSION;});
 
 /* history */
@@ -1694,6 +1703,81 @@ applyLocks=function(){_applyLocksV2();renderDue();};
 const _renderAllV2=renderAll;
 renderAll=function(){_renderAllV2();renderDue();renderTrends();refreshWeekly(false);};
 setInterval(()=>{renderDue();const a=document.activeElement;if(!a||!$('tasks').contains(a))renderTasks();},60000);
+
+
+/* ---- v2.2: editable checklists ---- */
+const LIST_META={
+ opening:{title:'Opening checklist',a:'Section',b:'Task',tip:'Sections are labels shown above each task, such as Sales & performance.'},
+ midday:{title:'Midday checklist',a:'Section',b:'Task',tip:'Sections are labels shown above each task, such as Inventory.'},
+ closing:{title:'Closing checklist',a:'Section',b:'Task',tip:'Sections are labels shown above each task, such as Store conditions.'},
+ callDaily:{title:'Morning call \u00b7 daily report-out',a:'Title',b:'Details',tip:''},
+ callDay:{title:'Morning call \u00b7 day-specific checks',a:'Title',b:'Details',tip:'Start each title with the day, like MON | Display Setup, so it is easy to spot.'}
+};
+let clKey='',clWork=[];
+function openEditor(k){
+ if(!LIST_META[k])return;
+ clKey=k;clWork=getList(k).map((x,i)=>({a:x[0],b:x[1],from:i}));
+ $('clTitle').textContent='Edit: '+LIST_META[k].title;$('clEditor').style.display='flex';renderEditor();$('clBody').scrollTop=0;
+}
+function closeEditor(){$('clEditor').style.display='none';clKey='';clWork=[];}
+function renderEditor(){
+ const body=$('clBody'),meta=LIST_META[clKey],st=body.scrollTop;body.innerHTML='';
+ const tip=document.createElement('p');tip.className='muted';tip.textContent='Use the arrows to reorder. Nothing changes until you tap Save. '+meta.tip;body.appendChild(tip);
+ const dl=document.createElement('datalist');dl.id='clSections';
+ [...new Set(clWork.map(x=>x.a.trim()).filter(Boolean))].forEach(v=>{const o=document.createElement('option');o.value=v;dl.appendChild(o);});body.appendChild(dl);
+ const mk=(txt,label,fn,cls)=>{const b=document.createElement('button');b.type='button';b.className='secondary'+(cls?' '+cls:'');b.textContent=txt;b.setAttribute('aria-label',label);b.style.padding='6px 12px';b.onclick=fn;return b;};
+ clWork.forEach((it,i)=>{
+  const card=document.createElement('div');card.className='card';card.style.cssText='padding:10px;margin-bottom:8px';
+  const top=document.createElement('div');top.className='row';
+  const num=document.createElement('span');num.className='small';num.textContent='#'+(i+1);
+  const btns=document.createElement('span');btns.style.cssText='display:flex;gap:6px';
+  btns.append(
+   mk('\u25B2','Move up',()=>{if(i>0){[clWork[i-1],clWork[i]]=[clWork[i],clWork[i-1]];renderEditor();}}),
+   mk('\u25BC','Move down',()=>{if(i<clWork.length-1){[clWork[i+1],clWork[i]]=[clWork[i],clWork[i+1]];renderEditor();}}),
+   mk('\u2715','Delete item',()=>{clWork.splice(i,1);renderEditor();},'danger'));
+  top.append(num,btns);
+  const la=document.createElement('label');la.textContent=meta.a;
+  const ia=document.createElement('input');ia.value=it.a;ia.setAttribute('list','clSections');ia.oninput=()=>{it.a=ia.value;};
+  const lb=document.createElement('label');lb.textContent=meta.b;
+  const tb=document.createElement('textarea');tb.rows=2;tb.value=it.b;tb.oninput=()=>{it.b=tb.value;};
+  card.append(top,la,ia,lb,tb);body.appendChild(card);
+ });
+ const add=document.createElement('button');add.type='button';add.className='primary';add.textContent='+ Add item';
+ add.onclick=()=>{clWork.push({a:clWork.length?clWork[clWork.length-1].a:'',b:'',from:null});renderEditor();body.scrollTop=body.scrollHeight;const t=body.querySelectorAll('textarea');if(t.length)t[t.length-1].focus();};
+ const rs=document.createElement('button');rs.type='button';rs.className='secondary danger';rs.style.cssText='width:100%;margin-top:14px';rs.textContent='Restore original list';
+ rs.onclick=()=>restoreListDefault(clKey);
+ body.append(add,rs);body.scrollTop=st;
+}
+function clearListChecks(k){
+ if(k==='callDaily'||k==='callDay'){const pre=(k==='callDaily'?0:1)+'-';[ 'morningCallChecks','morningCallNotes'].forEach(f=>{const o=state[f]||{};Object.keys(o).forEach(id=>{if(id.startsWith(pre))delete o[id];});});}
+ else{const o=state.checks||{};Object.keys(o).forEach(id=>{if(id.startsWith(k+'-'))delete o[id];});}
+}
+function afterListChange(){save();renderAll();if(typeof renderMorningCall==='function')renderMorningCall();}
+function applyListEdit(k,items){
+ const newArr=items.map(it=>[it.a.trim()||'General',it.b.trim()]);
+ if(k==='callDaily'||k==='callDay'){
+  const pre=(k==='callDaily'?0:1)+'-';
+  const remap=obj=>{const old=obj||{},nw={};Object.keys(old).forEach(id=>{if(!id.startsWith(pre))nw[id]=old[id];});items.forEach((it,i)=>{if(it.from!=null&&old[pre+it.from])nw[pre+i]=old[pre+it.from];});return nw;};
+  state.morningCallChecks=remap(state.morningCallChecks);state.morningCallNotes=remap(state.morningCallNotes);
+ }else{
+  const old=state.checks||{},nw={};Object.keys(old).forEach(id=>{if(!id.startsWith(k+'-'))nw[id]=old[id];});
+  items.forEach((it,i)=>{if(it.from!=null&&old[k+'-'+it.from])nw[k+'-'+i]=true;});state.checks=nw;
+ }
+ setList(k,newArr);state.customLists=state.customLists||{};state.customLists[k]=newArr.map(x=>x.slice());
+ afterListChange();
+}
+function restoreListDefault(k){
+ if(!confirm('Restore the original '+LIST_META[k].title+'? Your changes to this list will be removed, and today\u2019s checkmarks on it will clear.'))return;
+ setList(k,JSON.parse(JSON.stringify(DEFAULT_LISTS[k])));if(state.customLists)delete state.customLists[k];
+ clearListChecks(k);afterListChange();closeEditor();
+}
+$('clCancel').onclick=()=>{const changed=JSON.stringify(clWork.map(x=>[x.a,x.b]))!==JSON.stringify(getList(clKey));if(changed&&!confirm('Discard your changes?'))return;closeEditor();};
+$('clSave').onclick=()=>{
+ const items=clWork.filter(it=>it.a.trim()||it.b.trim());
+ if(!items.length){alert('Keep at least one item on the list. To go back to the original list, use Restore original list.');return;}
+ applyListEdit(clKey,items);closeEditor();
+};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-editlist]');if(b)openEditor(b.dataset.editlist);});
 
 /* offline support */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
