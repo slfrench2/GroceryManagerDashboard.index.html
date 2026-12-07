@@ -597,52 +597,10 @@ main{padding-bottom:38px}
 /* Phase 8 mobile readability and touch-target refinements */
 .page-context{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.page-context h2{line-height:1.2}.page-context p{max-width:62ch}.workspace-alert-row:focus-visible,.workspace-activity:focus-visible,.workspace-result:focus-visible{outline:3px solid var(--focus-ring);outline-offset:2px}@media(max-width:599px){.page-context{padding:13px!important;margin-bottom:12px!important}.page-context h2{font-size:21px!important}.page-context p{font-size:12px!important;line-height:1.4}.page-context-status{font-size:9px;white-space:nowrap}.workspace-alert-row{min-height:50px;align-items:center}.workspace-activity{min-height:50px}}
 
-/* Phase 8 dashboard layout refinements requested in review */
-.home-dashboard-layout{display:grid;grid-template-columns:minmax(0,1fr) 238px;gap:14px;align-items:start}
+/* Home dashboard uses the full available width without the removed sidebar/search. */
+.home-dashboard-layout{display:block;width:100%}
 .home-dashboard-main{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0}
 .home-dashboard-main>.card,.home-dashboard-main>.dashboard-lower-grid{margin:0}
-.home-quick-sidebar{min-width:0;position:sticky;top:14px}
-.home-quick-sidebar .card{margin:0}
-.home-sidebar-actions{display:grid;gap:8px}
-.home-sidebar-actions button{display:flex;align-items:center;gap:10px;width:100%;min-height:45px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);text-align:left}
-.home-sidebar-actions button span{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:8px;background:#273e30;color:#75e69a;font-size:16px}
-.home-sidebar-actions button strong{font-size:12px}
-@media(max-width:900px){.home-dashboard-layout{grid-template-columns:minmax(0,1fr) 205px;gap:10px}}
-@media(max-width:680px){.home-dashboard-layout{grid-template-columns:minmax(0,1fr)}.home-quick-sidebar{position:static;grid-row:1}.home-sidebar-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.home-sidebar-actions button{min-height:48px}.home-dashboard-main{grid-row:2}}
-
-/* Phase 8.1: keep search clear of the snapshot and collapse Home quick actions on phones */
-.workspace-search-area{position:relative;z-index:4;width:100%;min-width:0;margin:0 0 14px}
-.workspace-tools{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:0 13px;border:1px solid var(--line);border-radius:13px;background:var(--card);box-shadow:0 3px 10px #00000012}
-.workspace-search-icon{flex:none;font-size:25px;line-height:1;color:var(--muted)}
-.workspace-tools input#workspaceSearch{width:100%;min-width:0;margin:0;padding:12px 2px;border:0!important;outline:0;background:transparent!important;box-shadow:none!important;color:var(--ink);font-size:14px}
-.workspace-tools:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 20%,transparent)}
-.workspace-results{position:relative;z-index:5;display:none;margin-top:6px;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 8px 22px #00000020}
-.workspace-results.open{display:block}
-.home-quick-details{border:0}
-.home-quick-summary{display:none;list-style:none}
-.home-quick-summary::-webkit-details-marker{display:none}
-.home-quick-content>.card{margin:0}
-@media(max-width:680px){
- .workspace-search-area{margin-bottom:12px}
- .workspace-tools{min-height:50px}
- .home-quick-sidebar{grid-row:1}
- .home-quick-details{overflow:hidden;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:0 3px 10px #00000012}
- .home-quick-summary{display:flex;align-items:center;gap:10px;min-height:54px;padding:10px 13px;font-size:14px;font-weight:800;color:var(--ink);cursor:pointer}
- .home-quick-summary .quick-summary-icon{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#273e30;color:#75e69a}
- .quick-summary-chevron{margin-left:auto;font-size:18px;transition:transform .15s}
- .home-quick-details[open] .quick-summary-chevron{transform:rotate(180deg)}
- .home-quick-content{padding:0 10px 10px}
- .home-quick-content>.card{padding:8px 0 0;border:0;border-radius:0;box-shadow:none}
- .home-quick-content>.card>.section-kicker,.home-quick-content>.card>h2{display:none}
- .home-sidebar-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
- .home-sidebar-actions button{min-height:48px}
-}
-@media(min-width:681px){
- .home-quick-details{display:block}
- .home-quick-details>.home-quick-summary{display:none}
- .home-quick-details>.home-quick-content{display:block}
-}
-
 </style>
 </head>
 <body>
@@ -680,7 +638,6 @@ main{padding-bottom:38px}
 <section class="panel active" id="today">
 
 <div class="home-dashboard-layout"><div class="home-dashboard-main">
-<div class="workspace-search-area"><div class="workspace-tools"><span class="workspace-search-icon" aria-hidden="true">⌕</span><input id="workspaceSearch" type="search" placeholder="Search employees, tasks, inventory…" aria-label="Search store dashboard"></div><div class="workspace-results" id="workspaceSearchResults" role="region" aria-label="Search results"></div></div>
 <div class="card" id="storeSnapshot" data-home-widget="snapshot">
 <div class="reference-section-title"><span class="section-symbol">▥</span><div><div class="section-kicker">STORE SNAPSHOT</div><h2>Today</h2></div><span class="pill" id="snapshotDate"></span></div>
 <div class="snapshot-metrics">
@@ -708,7 +665,7 @@ main{padding-bottom:38px}
 </div>
 <div class="card workspace-alerts" id="workspaceAlertCenter"><div class="row"><h2>Priority alert center</h2><span class="pill warn" id="workspaceAlertTotal">0</span></div><div id="workspaceAlertList"></div></div><div class="card" id="workspaceActivityCard"><div class="row"><h2>Recent activity &amp; records</h2><span class="small">Saved records</span></div><div id="workspaceActivityList"></div></div>
 <div class="card warnbox" id="backupBanner" data-home-widget="backup" style="display:none"><strong id="backupBannerText"></strong><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="primary" id="backupNowBtn" type="button">Back up now</button><button class="secondary" id="backupLaterBtn" type="button">Remind me tomorrow</button></div></div>
-</div><aside class="home-quick-sidebar"><details class="home-quick-details" id="homeQuickDetails" open><summary class="home-quick-summary"><span class="quick-summary-icon" aria-hidden="true">✦</span><span>Quick actions</span><span class="quick-summary-chevron" aria-hidden="true">⌄</span></summary><div class="home-quick-content"><div class="card"><div class="section-kicker">SHORTCUTS</div><h2 style="margin:4px 0 12px">Quick actions</h2><div class="home-sidebar-actions"><button type="button" onclick="goTab('schedule')"><span>◷</span><strong>View schedule</strong></button><button type="button" onclick="goTab('tasks')"><span>☑</span><strong>Assign a task</strong></button><button type="button" onclick="goTab('callins')"><span>☎</span><strong>Log a call-in</strong></button><button type="button" onclick="goTab('calendar')"><span>▦</span><strong>Add an event</strong></button><button type="button" onclick="goTab('inventory')"><span>▤</span><strong>Inventory follow-up</strong></button><button type="button" onclick="goTab('morningcall')"><span>◉</span><strong>Morning conference call</strong></button></div></div></div></details></aside></div>
+</div></div>
 <div hidden aria-hidden="true"><div class="card"><div class="row"><h2>Daily performance</h2><span id="overall">0% complete</span></div><div id="overallbar"></div><span id="goalDisplay"></span><span id="salesDisplay"></span><span id="salesGap"></span></div><div class="card"><input id="priority"><button id="addPriority" type="button">Add priority</button><div id="priorityList"></div></div><textarea id="quicknotes"></textarea></div>
 </section>
 <section class="panel" id="morningcall">
@@ -2561,30 +2518,9 @@ document.querySelectorAll('.nav-group [data-tab]').forEach(tab=>{
 
 /* Phase 8 manager workspace tools: additive UI, no operational data migration. */
 (function(){
- const el=id=>document.getElementById(id),search=el('workspaceSearch'),results=el('workspaceSearchResults'),home=el('today');
- if(!search||!results||!home)return;
- const names={today:'Home',opening:'Opening',midday:'Midday',closing:'Closing',calendar:'Calendar',schedule:'Schedule',callins:'Call-ins & Attendance',people:'Employees',tasks:'Tasks',inventory:'Inventory',report:'Sales & Performance',coaching:'Coaching & Development',utilities:'Manager Tools',morningcall:'Morning Conference Call'};
+ const el=id=>document.getElementById(id),home=el('today');
+ if(!home)return;
  const go=id=>{if(typeof goTab==='function')goTab(id);};
- function find(q){
-  const n=q.toLowerCase(),out=[];
-  Object.keys(names).forEach(id=>{const p=el(id);if(p&&p.innerText.toLowerCase().includes(n))out.push({title:names[id],detail:'Open section',id});});
-  const rows=[];
-  (state.employeeDirectory||[]).forEach(x=>rows.push({title:x.name||'Employee',detail:'Employee record',id:'people',hay:[x.name,x.department,x.phone].join(' ')}));
-  (state.tasks||[]).forEach(x=>rows.push({title:x.name||'Task',detail:x.done?'Completed task':'Open task',id:'tasks',hay:[x.name,x.empName,x.department].join(' ')}));
-  (state.stock||[]).forEach(x=>rows.push({title:x.name||x.item||'Inventory item',detail:'Inventory record',id:'inventory',hay:[x.name,x.item,x.note].join(' ')}));
-  rows.forEach(x=>{if((x.hay||x.title).toLowerCase().includes(n))out.push(x);});
-  const seen=new Set();return out.filter(x=>{const k=x.id+'|'+x.title;if(seen.has(k))return false;seen.add(k);return true;}).slice(0,12);
- }
- function drawSearch(){
-  const q=search.value.trim();results.innerHTML='';if(!q){results.classList.remove('open');return;}
-  const hits=find(q);
-  if(!hits.length){const p=document.createElement('p');p.className='muted';p.textContent='No matching records or sections found.';results.append(p);}
-  hits.forEach(x=>{const b=document.createElement('button');b.type='button';b.className='workspace-result';const a=document.createElement('span');a.textContent=x.title;const d=document.createElement('small');d.textContent=x.detail+' →';b.append(a,d);b.onclick=()=>{results.classList.remove('open');search.value='';go(x.id);};results.append(b);});
-  results.classList.add('open');
- }
- search.addEventListener('input',drawSearch);
- search.addEventListener('keydown',e=>{if(e.key==='Escape'){results.classList.remove('open');search.blur();}if(e.key==='Enter'){const b=results.querySelector('button');if(b)b.click();}});
- document.addEventListener('click',e=>{if(!e.target.closest('.workspace-tools')&&!e.target.closest('.workspace-results'))results.classList.remove('open');});
  function renderAlerts(){
   const root=el('workspaceAlertList');if(!root)return;root.innerHTML='';
   const open=(state.tasks||[]).filter(x=>!x.done),late=open.filter(x=>typeof taskOverdue==='function'&&taskOverdue(x));
@@ -2617,7 +2553,6 @@ document.querySelectorAll('.nav-group [data-tab]').forEach(tab=>{
  const customize=el('workspaceCustomize'),toggle=el('workspaceCustomizeToggle');
  toggle.onclick=()=>{const open=!customize.classList.contains('open');customize.classList.toggle('open',open);toggle.setAttribute('aria-expanded',String(open));if(open)drawWidgets();};
  el('workspaceCustomizeDone').onclick=()=>{customize.classList.remove('open');toggle.setAttribute('aria-expanded','false');};
- // Quick actions are presented in the Home dashboard sidebar.
  applyLayout();renderAlerts();renderActivity();
  const oldRender=renderAll;renderAll=function(){oldRender();renderAlerts();renderActivity();};
  const oldTasks=renderTasks;renderTasks=function(){oldTasks();renderAlerts();renderActivity();};
@@ -2627,16 +2562,5 @@ document.querySelectorAll('.nav-group [data-tab]').forEach(tab=>{
 
 </script>
 
-<script>
-/* Keep Home quick actions expanded on desktop and collapsible by default on mobile. */
-(function(){
- const menu=document.getElementById('homeQuickDetails');
- if(!menu)return;
- const mobile=window.matchMedia('(max-width: 680px)');
- if(mobile.matches)menu.removeAttribute('open');else menu.setAttribute('open','');
- const sync=event=>{if(!event.matches)menu.setAttribute('open','');};
- if(mobile.addEventListener)mobile.addEventListener('change',sync);else if(mobile.addListener)mobile.addListener(sync);
-})();
-</script>
 
 </body></html>
