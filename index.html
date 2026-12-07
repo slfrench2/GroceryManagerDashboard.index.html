@@ -117,6 +117,9 @@ a.call-link{display:inline-flex;align-items:center;gap:5px;color:var(--green2);f
 .snapshot-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
 .snapshot-metrics .metric{padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
 .snapshot-metrics .value{font-size:21px}
+.snapshot-scheduled-link{display:block;width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer;}
+.snapshot-scheduled-link:focus-visible{outline:3px solid var(--accent);outline-offset:2px;}
+.snapshot-scheduled-link:hover{border-color:var(--accent);}
 .snapshot-section{margin-top:14px}
 .snapshot-section>strong{display:block;font-size:14px;margin-bottom:7px}
 .snapshot-list{display:grid;gap:7px}
@@ -135,7 +138,7 @@ a.call-link{display:inline-flex;align-items:center;gap:5px;color:var(--green2);f
 <div class="card" id="storeSnapshot">
 <div class="row"><h2>Store snapshot</h2><span class="pill" id="snapshotDate"></span></div>
 <div class="snapshot-metrics">
-<div class="metric"><div class="muted">Scheduled</div><div class="value" id="snapshotAssociates">0</div></div>
+<button type="button" class="metric snapshot-scheduled-link" onclick="goTab(\'schedule\')" aria-label="View today\'s schedule"><div class="muted">Scheduled · View schedule</div><div class="value" id="snapshotAssociates">0</div></button>
 <div class="metric"><div class="muted">Open tasks</div><div class="value" id="snapshotOpenTasks">0</div></div>
 <div class="metric"><div class="muted">Overdue</div><div class="value" id="snapshotOverdueTasks">0</div></div>
 <div class="metric"><div class="muted">Sales goal</div><div class="value" id="snapshotSalesPct">0%</div></div>
