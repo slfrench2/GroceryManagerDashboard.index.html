@@ -2845,4 +2845,30 @@ html[data-theme="light"] .gsm-dt-time-picks select{background:#fff;color:#17231b
 })();
 </script>
 
+
+<style id="gsm-phase9-mobile-snapshot-icon-fix">
+/* Keep snapshot icon badges clear of metric labels on narrow screens. */
+@media(max-width:600px){
+  #storeSnapshot .snapshot-metrics .metric{
+    padding:12px 11px 12px 72px!important;
+    min-height:104px;
+  }
+  #storeSnapshot .snapshot-metrics .metric:before{
+    left:14px;top:20px;width:42px;height:42px;
+  }
+  #storeSnapshot .snapshot-metrics .metric:after{
+    left:24px;top:21px;
+  }
+  #storeSnapshot .snapshot-metrics .metric .muted{
+    display:block;line-height:1.35;overflow-wrap:anywhere;
+  }
+  #storeSnapshot .snapshot-metrics .value{
+    margin-top:7px;line-height:1.15;
+  }
+  #storeSnapshot .snapshot-metrics .snapshot-sales{
+    padding-bottom:38px!important;
+  }
+}
+</style>
+
 </body></html>
