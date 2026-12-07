@@ -744,11 +744,11 @@ html[data-theme="dark"] select option:checked{background:#2c8753!important;color
 <button type="button" class="metric snapshot-scheduled-link" onclick="goTab('schedule')" aria-label="View today\'s schedule"><div class="muted">Scheduled · View schedule</div><div class="value" id="snapshotAssociates">0</div></button>
 <div class="metric"><div class="muted">Open tasks</div><div class="value" id="snapshotOpenTasks">0</div></div>
 <div class="metric"><div class="muted">Overdue</div><div class="value" id="snapshotOverdueTasks">0</div></div>
-<div class="metric snapshot-sales"><div class="muted">Sales Today</div><div class="value" id="snapshotSalesGoal">$0</div><div class="snapshot-progress"><span id="snapshotSalesBar"></span></div><div class="snapshot-sales-foot"><span id="snapshotSalesPct">0%</span><span>of goal</span></div></div>
+<div class="metric snapshot-checklist"><div class="muted">Checklist completed</div><div class="value" id="snapshotChecklistMetric">0 / 0</div><div class="snapshot-progress"><span id="snapshotChecklistBar"></span></div><div class="snapshot-sales-foot"><span id="snapshotChecklistPct">0%</span><span>complete</span></div></div>
 </div>
 <div class="snapshot-section"><strong>Tasks to follow up</strong><div id="snapshotTasks" class="snapshot-list"><span class="muted">No open tasks.</span></div></div>
 </div>
-<div class="card" id="dueCard" data-home-widget="due" style="display:none"><div class="row"><h2>Needs attention</h2><span class="pill warn" id="dueCount">0</span></div><div id="dueList"></div></div><div class="card operations-card" id="todayOperations" data-home-widget="operations"><div class="reference-section-title"><span class="section-symbol green">▦</span><div><div class="section-kicker">STORE EXECUTION</div><h2>Today's Operations</h2></div></div><div class="operations-stats"><div><strong id="snapshotChecklistDone">0</strong><span>Checklist items completed</span></div><div><strong id="snapshotTaskOpen">0</strong><span>Open tasks</span></div><div><strong id="snapshotTaskOverdue">0</strong><span>Overdue tasks</span></div></div></div>
+<div class="card" id="dueCard" data-home-widget="due" style="display:none"><div class="row"><h2>Needs attention</h2><span class="pill warn" id="dueCount">0</span></div><div id="dueList"></div></div><div hidden aria-hidden="true"><span id="snapshotChecklistDone">0</span><span id="snapshotTaskOpen">0</span><span id="snapshotTaskOverdue">0</span></div>
 <div class="dashboard-lower-grid" data-home-widget="performance">
  <div class="card sales-performance-card" id="salesPerformance">
   <div class="reference-section-title"><span class="section-symbol pink">↗</span><div><div class="section-kicker">DAILY RESULTS</div><h2>Sales Performance</h2></div></div>
@@ -1532,6 +1532,12 @@ function renderStoreSnapshot(){
  $('snapshotAssociates').textContent=String(people.length);
  $('snapshotOpenTasks').textContent=String(open.length);
  $('snapshotOverdueTasks').textContent=String(late.length);
+ const checklistTotal=['opening','midday','closing'].reduce((n,g)=>n+groups[g].length,0);
+ const checklistDone=Object.keys(state.checks||{}).filter(k=>state.checks[k]&&/^(opening|midday|closing)-/.test(k)).length;
+ const checklistPct=checklistTotal?Math.round(checklistDone/checklistTotal*100):0;
+ const checklistMetric=$('snapshotChecklistMetric');if(checklistMetric)checklistMetric.textContent=checklistDone+' / '+checklistTotal;
+ const checklistBar=$('snapshotChecklistBar');if(checklistBar)checklistBar.style.width=checklistPct+'%';
+ const checklistPctEl=$('snapshotChecklistPct');if(checklistPctEl)checklistPctEl.textContent=checklistPct+'%';
  $('snapshotSalesGoal').textContent=money(sales);
  $('snapshotSalesPct').textContent=pct+'%';
  $('snapshotSalesBar').style.width=Math.min(100,Math.max(0,pct))+'%';
@@ -2692,7 +2698,7 @@ document.querySelectorAll('.nav-group [data-tab]').forEach(tab=>{
 (function(){
  const $=id=>document.getElementById(id),home=$('today');if(!home)return;
  const go=id=>goTab(id),day=()=>ymd(new Date()),cash=v=>money(v),main=home.querySelector('.home-dashboard-main'),anchor=$('workspaceAlertCenter');if(!main)return;
- const defs=[['gsm10Staffing','Staffing & coverage','PEOPLE OPERATIONS','▦'],['gsm10Sales','Sales intelligence','DAILY RESULTS','↗'],['gsm10Closeout','Daily manager closeout','SHIFT HANDOFF','✓'],['gsm10Backup','Data protection','BACKUP STATUS','⬡']];
+ const defs=[['gsm10Staffing','Staffing & coverage','PEOPLE OPERATIONS','▦'],['gsm10Closeout','Daily manager closeout','SHIFT HANDOFF','✓'],['gsm10Backup','Data protection','BACKUP STATUS','⬡']];
  defs.forEach(([id,title,kicker,icon])=>{if($(id))return;const n=document.createElement('section');n.id=id;n.dataset.homeWidget=id;n.className='card gsm10-card';n.innerHTML='<div class="reference-section-title"><span class="section-symbol green">'+icon+'</span><div><div class="section-kicker">'+kicker+'</div><h2>'+title+'</h2></div></div><div class="gsm10-content"></div>';main.insertBefore(n,anchor||null);});
  const css='.gsm10-content{display:grid;gap:10px}.gsm10-statgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gsm10-stat{padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}.gsm10-stat strong{display:block;font-size:20px}.gsm10-stat span,.gsm10-notehelp{display:block;color:var(--muted);font-size:12px;margin-top:3px}.gsm10-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}.gsm10-good{color:var(--green);font-weight:700}.gsm10-warn{color:#e5a93c;font-weight:700}.gsm10-bad{color:var(--red);font-weight:700}.gsm10-actions{display:flex;gap:8px;flex-wrap:wrap}.gsm10-actions button{flex:1;min-width:110px}.gsm10-checks{display:grid;gap:8px}.gsm10-checks label{display:flex;align-items:flex-start;gap:9px;margin:0;font-size:13px}.gsm10-checks input{width:18px;height:18px;flex:none;margin:1px 0 0}.gsm10-note{width:100%;min-height:70px}@media(max-width:979px){.gsm10-stat strong{font-size:18px}.gsm10-actions button{min-height:42px}}@media print{body>*{visibility:hidden!important}#gsm10Closeout,#gsm10Closeout *{visibility:visible!important}#gsm10Closeout{position:absolute!important;top:0;left:0;width:100%;background:white!important;color:black!important}#gsm10Closeout button{display:none!important}}';
  const st=document.createElement('style');st.id='gsm10-style';st.textContent=css;document.head.append(st);
@@ -2718,11 +2724,13 @@ document.querySelectorAll('.nav-group [data-tab]').forEach(tab=>{
   const b=document.createElement('button');b.className='secondary';b.textContent='Review schedule';b.onclick=()=>go('schedule');r.append(b);
  }
  function salesIntel(){
-  const r=root('gsm10Sales');r.innerHTML='';const goal=Number(state.goal)||0,sales=Number(state.sales)||0,rows=histRows(),y=new Date();y.setDate(y.getDate()-1);const prev=rows.find(x=>x.date===ymd(y)),last=rows.filter(x=>x.date<day()).slice(0,7),avg=last.length?last.reduce((n,x)=>n+(Number(x.sales)||0),0)/last.length:0,pct=goal?Math.round(sales/goal*100):0;
-  stats(r,[[cash(sales),'Sales entered today'],[goal?pct+'%':'—','Daily goal progress'],[prev?((sales-(Number(prev.sales)||0)>=0?'+':'')+cash(sales-(Number(prev.sales)||0))):'—','Vs. yesterday'],[last.length?cash(avg):'—','Prior 7-day average']]);
-  if(goal)row(r,'Remaining to goal',cash(Math.max(0,goal-sales)),sales>=goal?'gsm10-good':'gsm10-warn');
-  const p=document.createElement('p');p.className='gsm10-notehelp';p.textContent='Uses saved sales entries. No sales pace is estimated without store hours or a live sales feed.';r.append(p);
-  const b=document.createElement('button');b.className='secondary';b.textContent='Open sales & reports';b.onclick=()=>go('report');r.append(b);
+  const card=$('salesPerformance');if(!card)return;
+  let extra=$('gsm10SalesComparison');if(!extra){extra=document.createElement('div');extra.id='gsm10SalesComparison';extra.className='gsm10-statgrid';const history=$('salesHistory');if(history)history.insertAdjacentElement('afterend',extra);else card.append(extra);}
+  extra.innerHTML='';
+  const rows=histRows(),y=new Date();y.setDate(y.getDate()-1);const prev=rows.find(x=>x.date===ymd(y)),last=rows.filter(x=>x.date<day()).slice(-7),avg=last.length?last.reduce((n,x)=>n+(Number(x.sales)||0),0)/last.length:0,sales=Number(state.sales)||0,goal=Number(state.goal)||0,pct=goal?Math.round(sales/goal*100):0;
+  stats(extra,[[prev?((sales-(Number(prev.sales)||0)>=0?'+':'')+cash(sales-(Number(prev.sales)||0))):'—','Vs. yesterday'],[last.length?cash(avg):'—','Prior 7-day average']]);
+  let note=$('gsm10SalesNote');if(!note){note=document.createElement('p');note.id='gsm10SalesNote';note.className='gsm10-notehelp';extra.insertAdjacentElement('afterend',note);}
+  note.textContent='Sales intelligence · '+(goal?'Daily goal progress: '+pct+'% · ':'Goal not entered · ')+(prev?'Compared with yesterday':'No prior-day sales entry')+'. Based on saved sales entries.';
  }
  const ck='gsmDailyCloseoutsV1',getClose=()=>{try{return JSON.parse(localStorage.getItem(ck)||'{}')}catch(e){return {}; }},putClose=x=>localStorage.setItem(ck,JSON.stringify(x));
  function closeout(){
