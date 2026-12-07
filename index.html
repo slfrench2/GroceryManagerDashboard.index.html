@@ -729,6 +729,18 @@ html[data-theme="dark"] select option:checked{background:#2c8753!important;color
 @media(max-width:520px){.gsm-feedback-types{grid-template-columns:1fr}.gsm-feedback-head,.gsm-feedback-body,.gsm-feedback-actions{padding-left:14px;padding-right:14px}}
 
 </style>
+<style id="desktop-snapshot-icon-spacing-fix">
+/* Keep the decorative Snapshot icons in their own left gutter on desktop. */
+@media(min-width:980px){
+ #storeSnapshot .snapshot-metrics .metric{
+  box-sizing:border-box;
+  padding:16px 17px 14px 76px!important;
+ }
+ #storeSnapshot .snapshot-metrics .metric:before,
+ #storeSnapshot .snapshot-metrics .metric:after{z-index:0;pointer-events:none}
+ #storeSnapshot .snapshot-metrics .metric>*{position:relative;z-index:1}
+}
+</style>
 <style id="snapshot-action-tile-style">
 #storeSnapshot .snapshot-action{appearance:none;-webkit-appearance:none;display:block;width:100%;min-width:0;text-align:left;font:inherit;color:inherit;cursor:pointer;position:relative;transition:transform .16s ease,border-color .16s ease,background .16s ease}
 #storeSnapshot .snapshot-action:hover{transform:translateY(-2px);border-color:var(--accent,#7c72ff);background:var(--surface-raised,var(--surface))}
