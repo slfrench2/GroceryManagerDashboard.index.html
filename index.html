@@ -3126,9 +3126,9 @@ footer{position:static!important;left:auto!important;right:auto!important;bottom
  document.getElementById('gsmQuickHelp').addEventListener('click',()=>open('help'));
  document.getElementById('gsmGuideClose').addEventListener('click',close);
  document.getElementById('gsmGuideLater').addEventListener('click',close);
- body.addEventListener('change',e=>{const id=e.target&&e.target.getAttribute('data-guide-check');if(!id)return;const step=steps.find(s=>s.id===id);if(e.target.checked){if(!window.confirm('Confirm that you completed "'+step.title+'" and reviewed the information you entered. Unclear or duplicate records should be corrected first.')){e.target.checked=false;return;}state.completed=[...new Set(state.completed.concat(id));}else{state.completed=state.completed.filter(x=>x!==id);}safeSave();updateProgress();});
+ body.addEventListener('change',e=>{const id=e.target&&e.target.getAttribute('data-guide-check');if(!id)return;const step=steps.find(s=>s.id===id);if(e.target.checked){if(!window.confirm('Confirm that you completed "'+step.title+'" and reviewed the information you entered. Unclear or duplicate records should be corrected first.')){e.target.checked=false;return;}state.completed=[...new Set(state.completed.concat(id))];}else{state.completed=state.completed.filter(x=>x!==id);}safeSave();updateProgress();});
  body.addEventListener('click',e=>{const b=e.target.closest('[data-guide-tab]');if(!b)return;const tab=b.getAttribute('data-guide-tab');close();if(typeof window.goTab==='function')window.goTab(tab);else{const nav=document.querySelector('.nav button[data-tab="'+tab+'"]');if(nav)nav.click();}});
  dialog.addEventListener('click',e=>{if(e.target===dialog)close();});progress();
 })();
-</script>>
+</script>
 </body></html>
