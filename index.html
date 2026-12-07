@@ -208,6 +208,64 @@ footer{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
  .nav button{min-width:0;flex:initial;padding:10px 4px;font-size:12px;white-space:normal}
 }
 
+
+/* Phase 3 responsive retail redesign: presentation-only, preserve app behavior */
+:root{--accent:#2f9b5d;--focus-ring:#72d99a}
+body{min-height:100vh}
+main{max-width:1180px}
+header{padding-left:max(18px,calc((100vw - 1140px)/2));padding-right:max(18px,calc((100vw - 1140px)/2))}
+.nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.nav button{min-width:0;min-height:44px;padding:11px 8px;white-space:normal;line-height:1.2;border-radius:12px;font-size:13px}
+.nav button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--focus-ring);outline-offset:2px}
+.card{box-shadow:0 5px 18px #102b1c0d}
+.metric{min-width:0}
+button.primary,button.secondary,.nav button{touch-action:manipulation}
+table{max-width:100%}
+@media(min-width:900px){
+ main{padding:22px 22px 112px}
+ .nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+ .nav button{font-size:14px;min-height:46px}
+ .snapshot-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:899px){
+ main{max-width:760px}
+}
+@media(max-width:599px){
+ header{position:sticky;padding:14px 14px 12px}
+ header .eyebrow{font-size:10px}
+ header h1{font-size:21px;line-height:1.2}
+ header p{font-size:12px}
+ .header-actions{margin-top:9px}
+ main{padding:11px 11px calc(104px + env(safe-area-inset-bottom))}
+ .nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:12px}
+ .nav button{min-height:46px;padding:9px 4px;font-size:12px;overflow-wrap:anywhere}
+ .card{padding:14px;margin-bottom:11px;border-radius:15px}
+ .card h2{font-size:16px}
+ .grid,.snapshot-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .metric{padding:10px;border-radius:12px}
+ .metric .value,.snapshot-metrics .value{font-size:22px;overflow-wrap:anywhere}
+ .snapshot-section{margin-top:14px}
+ .snapshot-row{padding:10px;gap:8px}
+ button.primary,button.secondary{min-height:42px}
+ input,textarea,select{min-height:44px;font-size:16px}
+ label{font-size:12px}
+ .task,.event-item,.callin-entry{gap:9px}
+ .task{padding:11px 0}
+ .sched-entry,.task-item{padding:11px}
+ .sched-entry .btns,.task-item .btns,.emp-actions{gap:7px}
+ .photo-thumb{width:64px;height:64px}
+ footer{font-size:10px;padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+ #histTable,#trendTable{font-size:12px}
+}
+@media(max-width:360px){
+ header h1{font-size:19px}
+ .nav button{font-size:11px;padding:8px 3px}
+ .metric .value,.snapshot-metrics .value{font-size:20px}
+ .card{padding:12px}
+}
+[data-theme="dark"] .card{box-shadow:0 6px 20px #0003}
+[data-theme="dark"] .nav button{border-color:#304638}
+
 </style>
 </head>
 <body>
