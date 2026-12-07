@@ -785,6 +785,7 @@ html[data-theme="dark"] select option:checked{background:#2c8753!important;color
 <section class="panel active" id="today">
 
 <div class="home-dashboard-layout"><div class="home-dashboard-main">
+<div class="card" id="gsmGettingStartedTile"><div class="row" style="align-items:center;gap:12px"><div style="display:flex;align-items:center;gap:11px;min-width:0"><span class="gsm-guide-icon" aria-hidden="true">?</span><div style="min-width:0"><div class="section-kicker">NEW HERE?</div><h2 style="margin:2px 0 3px">Getting Started</h2><p class="muted" id="gsmGuideTileProgress" style="margin:0">A step-by-step guide to setting up your dashboard.</p></div></div><button type="button" class="gsm-guide-button" id="gsmOpenGuide">Start</button></div></div>
 <div class="card" id="storeSnapshot" data-home-widget="snapshot">
 <div class="reference-section-title"><span class="section-symbol">▥</span><div><div class="section-kicker">STORE SNAPSHOT</div><h2>Today</h2></div><span class="pill" id="snapshotDate"></span></div>
 <div class="snapshot-metrics">
@@ -795,7 +796,7 @@ html[data-theme="dark"] select option:checked{background:#2c8753!important;color
 </div>
 <div hidden aria-hidden="true" id="snapshotTasks"></div>
 </div>
-<div class="card" id="gsmGettingStartedTile"><div class="row" style="align-items:center;gap:12px"><div style="display:flex;align-items:center;gap:11px;min-width:0"><span class="gsm-guide-icon" aria-hidden="true">?</span><div style="min-width:0"><div class="section-kicker">NEW HERE?</div><h2 style="margin:2px 0 3px">Getting Started</h2><p class="muted" id="gsmGuideTileProgress" style="margin:0">A step-by-step guide to setting up your dashboard.</p></div></div><button type="button" class="gsm-guide-button" id="gsmOpenGuide">Start</button></div></div>
+
 <div class="card" id="dueCard" data-home-widget="due" style="display:none"><div class="row"><h2>Needs attention</h2><span class="pill warn" id="dueCount">0</span></div><div id="dueList"></div></div><div hidden aria-hidden="true"><span id="snapshotChecklistDone">0</span><span id="snapshotTaskOpen">0</span><span id="snapshotTaskOverdue">0</span><span id="snapshotSalesGoal">$0</span><span id="snapshotSalesPct">0%</span><span id="snapshotSalesBar"></span></div>
 <div class="dashboard-lower-grid" data-home-widget="performance">
  <div class="card sales-performance-card" id="salesPerformance">
@@ -3113,7 +3114,7 @@ footer{position:static!important;left:auto!important;right:auto!important;bottom
  const title=document.getElementById('gsmGuideTitle'),eyebrow=document.getElementById('gsmGuideEyebrow'),tileProgress=document.getElementById('gsmGuideTileProgress');
  const safeSave=()=>{try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}};
  const count=()=>steps.filter(s=>state.completed.includes(s.id)).length;
- const progress=()=>{tileProgress.textContent=count()+' of '+steps.length+' setup steps marked complete';};
+ const progress=()=>{const complete=count()===steps.length;tileProgress.textContent=count()+' of '+steps.length+' setup steps marked complete';const tile=document.getElementById('gsmGettingStartedTile');if(tile)tile.hidden=complete;};
  function open(which){mode=which;title.textContent=which==='help'?'Quick Help':'Getting Started';eyebrow.textContent=which==='help'?'HELP & SHORTCUTS':'NEW MANAGER GUIDE';render();if(typeof dialog.showModal==='function'){if(!dialog.open)dialog.showModal();}else dialog.setAttribute('open','');}
  function render(){
   if(mode==='help'){body.innerHTML='<p class="muted" style="margin-top:0">Choose a topic to jump straight to the right part of the dashboard.</p><div class="gsm-help-links">'+[['Import a schedule','schedule'],['Add or import employee names','people'],['Create tasks','tasks'],['Opening, Midday or Closing checklists','opening'],['Enter sales results','report'],['Coaching records','coaching'],['Back up or restore information','utilities']].map(x=>'<button type="button" class="gsm-guide-button" data-guide-tab="'+x[1]+'"><span>'+x[0]+'</span><span aria-hidden="true">→</span></button>').join('')+'</div><p class="gsm-guide-note" style="margin-top:14px">For the full setup sequence and a progress checklist, open Getting Started from Home.</p>';return;}
