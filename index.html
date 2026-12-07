@@ -713,10 +713,45 @@ html[data-theme="dark"] select option:checked{background:#2c8753!important;color
 #storeSnapshot .snapshot-checklist .snapshot-progress{position:static;left:auto;right:auto;bottom:auto;width:100%;height:9px;margin:9px 0 0;}
 #storeSnapshot .snapshot-checklist .snapshot-sales-foot{position:static;display:flex;justify-content:flex-end;right:auto;bottom:auto;margin-top:4px;line-height:1.1;}
 #storeSnapshot .snapshot-checklist .snapshot-sales-foot span+span{display:none;}
+
+/* Phase 12 — in-app onboarding and contextual help */
+.manager-header{position:relative;padding-right:72px!important}
+.gsm-help-button{position:absolute;right:16px;top:16px;width:42px;height:42px;border:1px solid #ffffff55;border-radius:50%;background:#ffffff18;color:#fff;font-size:22px;font-weight:800;display:grid;place-items:center;cursor:pointer}
+.gsm-help-button:hover{background:#ffffff2b}
+.gsm-help-button:focus-visible,.gsm-guide-button:focus-visible,.gsm-guide-close:focus-visible{outline:3px solid #72e6a0;outline-offset:3px}
+#gsmGettingStartedTile{border:1px solid var(--line);background:linear-gradient(135deg,var(--card),var(--soft))}
+#gsmGettingStartedTile .gsm-guide-icon{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;flex:none;background:#214b34;color:#a8efbd;font-size:23px}
+#gsmGettingStartedTile .gsm-guide-button{border:0;border-radius:10px;padding:10px 14px;background:#246443;color:#fff;font-weight:800;cursor:pointer}
+#gsmGettingStartedDialog{width:min(680px,calc(100vw - 24px));max-width:680px;max-height:min(86dvh,820px);padding:0;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);box-shadow:0 24px 80px #0008;overflow:hidden}
+#gsmGettingStartedDialog::backdrop{background:#050a07b8;backdrop-filter:blur(3px)}
+.gsm-guide-shell{display:flex;flex-direction:column;max-height:min(86dvh,820px)}
+.gsm-guide-head{padding:17px 18px 13px;background:var(--soft);border-bottom:1px solid var(--line)}
+.gsm-guide-head .row{align-items:center}
+.gsm-guide-head h2{margin:0;font-size:19px}
+.gsm-guide-close{border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:8px 11px;font-weight:700}
+.gsm-guide-body{padding:15px 18px;overflow:auto;overscroll-behavior:contain}
+.gsm-guide-progress{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:9px 0 5px}
+.gsm-guide-progress span{display:block;height:100%;width:0;background:#2c8753;transition:width .18s}
+.gsm-guide-step{padding:13px 0;border-bottom:1px solid var(--line)}
+.gsm-guide-step:last-child{border-bottom:0}
+.gsm-guide-step-top{display:flex;align-items:flex-start;gap:10px}
+.gsm-guide-step input{width:20px;height:20px;flex:none;margin:2px 0 0;accent-color:#2c8753}
+.gsm-guide-step strong{display:block;font-size:14px}
+.gsm-guide-step p{margin:4px 0 9px 30px;color:var(--muted);font-size:13px}
+.gsm-guide-step .gsm-guide-button{margin-left:30px}
+.gsm-guide-button{border:1px solid var(--line);border-radius:10px;padding:8px 11px;background:var(--soft);color:var(--ink);font-weight:750;cursor:pointer}
+.gsm-guide-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 18px;border-top:1px solid var(--line);background:var(--soft)}
+.gsm-guide-note{font-size:12px;color:var(--muted);line-height:1.45}
+.gsm-help-links{display:grid;gap:8px}
+.gsm-help-links button{width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:10px}
+@media(max-width:599px){.manager-header{padding-right:64px!important}.gsm-help-button{right:12px;top:12px;width:38px;height:38px}#gsmGettingStartedTile{padding:13px}.gsm-guide-head{padding:14px}.gsm-guide-body{padding:12px 14px}.gsm-guide-foot{padding:10px 14px}}
+[data-theme="light"] #gsmGettingStartedTile .gsm-guide-icon{background:#e3f2e7;color:#246443}
+[data-theme="light"] .gsm-help-button{background:#fff;color:#17432c;border-color:#d6e4da}
+
 </style>
 </head>
 <body>
-<header class="manager-header"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M5 9h8l6 34h31l7-24H17M23 50a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm25 0a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM21 25h34M23 34h29" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="brand-copy"><h1>Grocery Store Manager</h1><div class="brand-subtitle">Store Operations Dashboard</div><div class="header-meta"><span id="todayDate"></span><span id="currentTime"></span></div></div><span class="store-status" title="Dashboard ready" aria-label="Dashboard ready"></span></header>
+<header class="manager-header"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M5 9h8l6 34h31l7-24H17M23 50a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm25 0a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM21 25h34M23 34h29" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="brand-copy"><h1>Grocery Store Manager</h1><div class="brand-subtitle">Store Operations Dashboard</div><div class="header-meta"><span id="todayDate"></span><span id="currentTime"></span></div></div><button type="button" class="gsm-help-button" id="gsmQuickHelp" aria-label="Help and quick answers" title="Help">?</button><span class="store-status" title="Dashboard ready" aria-label="Dashboard ready"></span></header>
 <main>
 <div class="mobile-nav-toolbar" aria-label="Mobile navigation">
  <button type="button" class="mobile-home-button" onclick="goTab('today')"><span aria-hidden="true">⌂</span> Home</button>
@@ -760,6 +795,7 @@ html[data-theme="dark"] select option:checked{background:#2c8753!important;color
 </div>
 <div hidden aria-hidden="true" id="snapshotTasks"></div>
 </div>
+<div class="card" id="gsmGettingStartedTile"><div class="row" style="align-items:center;gap:12px"><div style="display:flex;align-items:center;gap:11px;min-width:0"><span class="gsm-guide-icon" aria-hidden="true">?</span><div style="min-width:0"><div class="section-kicker">NEW HERE?</div><h2 style="margin:2px 0 3px">Getting Started</h2><p class="muted" id="gsmGuideTileProgress" style="margin:0">A step-by-step guide to setting up your dashboard.</p></div></div><button type="button" class="gsm-guide-button" id="gsmOpenGuide">Start</button></div></div>
 <div class="card" id="dueCard" data-home-widget="due" style="display:none"><div class="row"><h2>Needs attention</h2><span class="pill warn" id="dueCount">0</span></div><div id="dueList"></div></div><div hidden aria-hidden="true"><span id="snapshotChecklistDone">0</span><span id="snapshotTaskOpen">0</span><span id="snapshotTaskOverdue">0</span><span id="snapshotSalesGoal">$0</span><span id="snapshotSalesPct">0%</span><span id="snapshotSalesBar"></span></div>
 <div class="dashboard-lower-grid" data-home-widget="performance">
  <div class="card sales-performance-card" id="salesPerformance">
@@ -971,6 +1007,13 @@ html[data-theme="dark"] select option:checked{background:#2c8753!important;color
 <div class="card"><h2>Backup & transfer</h2><p class="muted">Save everything (employees, schedules, calendar, coaching, tasks) to a file, or load a saved backup on another device or web address. Loading a backup replaces what is currently in this browser.</p><button class="primary" id="exportBackup" type="button">Download backup</button><button class="secondary" id="importBackupBtn" type="button" style="margin-top:8px">Restore from backup</button><input type="file" id="importBackupFile" accept=".json,application/json" style="display:none"><p class="small" id="backupStatus" style="margin-top:8px"></p><p class="small" id="lastBackupInfo"></p><p class="small" id="persistInfo"></p><p class="small">App version <span id="appVersion2"></span></p></div>
 </section>
 </main>
+<dialog id="gsmGettingStartedDialog" aria-labelledby="gsmGuideTitle">
+ <div class="gsm-guide-shell">
+  <div class="gsm-guide-head"><div class="row"><div><div class="section-kicker" id="gsmGuideEyebrow">NEW MANAGER GUIDE</div><h2 id="gsmGuideTitle">Getting Started</h2></div><button type="button" class="gsm-guide-close" id="gsmGuideClose" aria-label="Close guide">Close</button></div></div>
+  <div class="gsm-guide-body" id="gsmGuideBody"></div>
+  <div class="gsm-guide-foot"><span class="gsm-guide-note">You can close this at any time and return later. Your guide progress is saved on this device.</span><button type="button" class="gsm-guide-button" id="gsmGuideLater">Finish later</button></div>
+ </div>
+</dialog>
 <div id="clEditor" style="display:none;position:fixed;inset:0;z-index:60;background:var(--bg);flex-direction:column"><div style="display:flex;gap:8px;align-items:center;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top));background:#173d2b;color:#fff"><strong id="clTitle" style="flex:1;min-width:0">Edit checklist</strong><button type="button" class="install" id="clCancel">Cancel</button><button type="button" class="install" id="clSave">Save</button></div><div id="clBody" style="flex:1;overflow:auto;padding:12px;padding-bottom:calc(40px + env(safe-area-inset-bottom))"></div></div>
 
 <div id="schedViewer" style="display:none;position:fixed;inset:0;z-index:50;background:#0b1410f5;flex-direction:column">
@@ -3051,4 +3094,39 @@ footer{position:static!important;left:auto!important;right:auto!important;bottom
 })();
 </script>
 
+
+<script>
+(function(){
+ const dialog=document.getElementById('gsmGettingStartedDialog');if(!dialog)return;
+ const KEY='gsmGettingStartedV1';
+ const steps=[
+  {id:'employees',title:'Set up the employee directory',tab:'people',action:'Open Employees',detail:'Add names, phone numbers and availability. You can also import names from an already-imported weekly schedule. This is not a general spreadsheet or CSV employee importer.'},
+  {id:'schedules',title:'Import your schedule',tab:'schedule',action:'Open Schedule',detail:'Import a PDF or photo/screenshot of a daily or weekly schedule. Choose the type and date, then review the daily and weekly views. PDF reading needs an internet connection during import. Schedule records are stored in this browser on this device.'},
+  {id:'tasks',title:'Set up tasks and daily checklists',tab:'tasks',action:'Open Tasks',detail:'Create tasks and assign them to an employee. Use Opening, Midday and Closing for daily checklists; edit checklist items from the checklist screens or Utilities.'},
+  {id:'sales',title:'Enter sales and store results',tab:'report',action:'Open Sales & report',detail:'Enter the daily sales goal and actual sales, plus any labor, shrink, out-of-stock and customer-complaint figures you track. Sales figures are entered manually; there is no direct POS connection.'},
+  {id:'coaching',title:'Add coaching and development records',tab:'coaching',action:'Open Coaching',detail:'Record factual observations, the associate discussion, agreed action steps and a follow-up date. Keep records objective and limited to authorized managers. Coaching records are stored locally in this browser.'},
+  {id:'backup',title:'Create your first backup',tab:'utilities',action:'Open Utilities',detail:'In Utilities, use Backup & transfer to download a JSON backup. Store the file somewhere safe. Restoring a backup replaces the data currently in this browser, so confirm the file before restoring. Backups are not automatic cloud sync.'}
+ ];
+ let state={completed:[]};try{state=Object.assign(state,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
+ if(!Array.isArray(state.completed))state.completed=[];
+ let mode='guide';const body=document.getElementById('gsmGuideBody');
+ const title=document.getElementById('gsmGuideTitle'),eyebrow=document.getElementById('gsmGuideEyebrow'),tileProgress=document.getElementById('gsmGuideTileProgress');
+ const safeSave=()=>{try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}};
+ const count=()=>steps.filter(s=>state.completed.includes(s.id)).length;
+ const progress=()=>{tileProgress.textContent=count()+' of '+steps.length+' setup steps marked complete';};
+ function open(which){mode=which;title.textContent=which==='help'?'Quick Help':'Getting Started';eyebrow.textContent=which==='help'?'HELP & SHORTCUTS':'NEW MANAGER GUIDE';render();if(typeof dialog.showModal==='function'){if(!dialog.open)dialog.showModal();}else dialog.setAttribute('open','');}
+ function render(){
+  if(mode==='help'){body.innerHTML='<p class="muted" style="margin-top:0">Choose a topic to jump straight to the right part of the dashboard.</p><div class="gsm-help-links">'+[['Import a schedule','schedule'],['Add or import employee names','people'],['Create tasks','tasks'],['Opening, Midday or Closing checklists','opening'],['Enter sales results','report'],['Coaching records','coaching'],['Back up or restore information','utilities']].map(x=>'<button type="button" class="gsm-guide-button" data-guide-tab="'+x[1]+'"><span>'+x[0]+'</span><span aria-hidden="true">→</span></button>').join('')+'</div><p class="gsm-guide-note" style="margin-top:14px">For the full setup sequence and a progress checklist, open Getting Started from Home.</p>';return;}
+  const n=count();body.innerHTML='<p class="muted" style="margin-top:0">Follow these steps in order or jump to any section. Check a step off when you are comfortable with its setup.</p><div class="row"><strong>Setup progress</strong><strong id="gsmGuideProgressText">'+n+' of '+steps.length+'</strong></div><div class="gsm-guide-progress" role="progressbar" aria-label="Setup progress" aria-valuemin="0" aria-valuemax="'+steps.length+'" aria-valuenow="'+n+'"><span style="width:'+(n/steps.length*100)+'%"></span></div>'+steps.map((s,i)=>'<div class="gsm-guide-step"><div class="gsm-guide-step-top"><input type="checkbox" data-guide-check="'+s.id+'" id="gsmGuideCheck_'+s.id+'" '+(state.completed.includes(s.id)?'checked':'')+'><label for="gsmGuideCheck_'+s.id+'" style="margin:0;flex:1"><strong>'+(i+1)+'. '+s.title+'</strong></label></div><p>'+s.detail+'</p><button type="button" class="gsm-guide-button" data-guide-tab="'+s.tab+'">'+s.action+' →</button></div>').join('')+'<p class="gsm-guide-note" style="margin:12px 0 0">Important: operational records are currently stored in this browser/device. Use Backup & transfer before changing devices or clearing browser data.</p>';
+ }
+ function close(){if(typeof dialog.close==='function'&&dialog.open)dialog.close();else dialog.removeAttribute('open');}
+ document.getElementById('gsmOpenGuide').addEventListener('click',()=>open('guide'));
+ document.getElementById('gsmQuickHelp').addEventListener('click',()=>open('help'));
+ document.getElementById('gsmGuideClose').addEventListener('click',close);
+ document.getElementById('gsmGuideLater').addEventListener('click',close);
+ body.addEventListener('change',e=>{const id=e.target&&e.target.getAttribute('data-guide-check');if(!id)return;state.completed=e.target.checked?[...new Set(state.completed.concat(id))]:state.completed.filter(x=>x!==id);safeSave();progress();const n=count(),p=body.querySelector('.gsm-guide-progress');if(p){p.setAttribute('aria-valuenow',n);p.querySelector('span').style.width=(n/steps.length*100)+'%';}const t=document.getElementById('gsmGuideProgressText');if(t)t.textContent=n+' of '+steps.length;});
+ body.addEventListener('click',e=>{const b=e.target.closest('[data-guide-tab]');if(!b)return;const tab=b.getAttribute('data-guide-tab');close();if(typeof window.goTab==='function')window.goTab(tab);else{const nav=document.querySelector('.nav button[data-tab="'+tab+'"]');if(nav)nav.click();}});
+ dialog.addEventListener('click',e=>{if(e.target===dialog)close();});progress();
+})();
+</script>
 </body></html>
