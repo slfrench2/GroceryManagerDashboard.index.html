@@ -587,6 +587,12 @@ main{padding-bottom:38px}
  .mobile-current-page{font-size:11px}
 }
 
+
+/* Single-destination work areas act as direct links; they become dropdowns automatically when another section is added. */
+.nav-group.single-destination>summary{cursor:pointer}
+.nav-group.single-destination>summary .group-chevron{display:none}
+.nav-group.single-destination>.nav-subtabs{display:none!important}
+.nav-group.single-destination>summary:focus-visible{outline:3px solid #72e6a0;outline-offset:-3px}
 </style>
 </head>
 <body>
@@ -2384,6 +2390,58 @@ function closeMobileNav(){
  window.addEventListener('resize',()=>{if(window.innerWidth>700)closeMobileNav();});
 })();
 
+/* A work area with one destination opens it directly. If another destination is added, it automatically returns to dropdown behavior. */
+(function(){
+ const nav=document.getElementById('storeSectionNav');
+ if(!nav)return;
+ function refreshSingleDestinationGroups(){
+  nav.querySelectorAll('.nav-group').forEach(group=>{
+   const items=group.querySelectorAll(':scope > .nav-subtabs > button[data-tab]');
+   const single=items.length===1;
+   group.classList.toggle('single-destination',single);
+   const summary=group.querySelector(':scope > summary');
+   if(!summary)return;
+   if(single){
+    const name=summary.querySelector('.group-copy strong')?.textContent?.trim()||'section';
+    summary.setAttribute('role','button');
+    summary.setAttribute('tabindex','0');
+    summary.setAttribute('aria-label','Open '+name);
+    summary.setAttribute('aria-expanded','false');
+   }else{
+    summary.removeAttribute('role');
+    summary.removeAttribute('tabindex');
+    summary.removeAttribute('aria-label');
+    summary.removeAttribute('aria-expanded');
+   }
+  });
+ }
+ function openSingleGroup(summary){
+  const group=summary.closest('.nav-group');
+  if(!group||!group.classList.contains('single-destination'))return false;
+  const target=group.querySelector(':scope > .nav-subtabs > button[data-tab]');
+  if(!target)return false;
+  goTab(target.dataset.tab);
+  return true;
+ }
+ nav.addEventListener('click',event=>{
+  const summary=event.target.closest('.nav-group.single-destination>summary');
+  if(!summary)return;
+  event.preventDefault();
+  openSingleGroup(summary);
+ });
+ nav.addEventListener('keydown',event=>{
+  if(event.key!=='Enter'&&event.key!==' ')return;
+  const summary=event.target.closest('.nav-group.single-destination>summary');
+  if(!summary)return;
+  event.preventDefault();
+  openSingleGroup(summary);
+ });
+ refreshSingleDestinationGroups();
+ if(window.MutationObserver){
+  new MutationObserver(refreshSingleDestinationGroups).observe(nav,{childList:true,subtree:true});
+ }
+})();
+ 
 /* Keep the selected work area expanded so the active page remains easy to find. */
 document.querySelectorAll('.nav-group [data-tab]').forEach(tab=>{
  tab.addEventListener('click',()=>{
