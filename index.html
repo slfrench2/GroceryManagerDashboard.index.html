@@ -909,14 +909,11 @@ function rosterFor(dayKey){
 
 function renderStoreSnapshot(){
  const root=$('storeSnapshot');if(!root)return;
- const now=new Date(),dayKey=ymd(now),roster=rosterFor(dayKey);
+ const now=new Date();
  $('snapshotDate').textContent=now.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
- const people=[],shifts=[];
- if(roster){roster.order.forEach(dept=>(roster.groups[dept]||[]).forEach(person=>{
-  people.push(person);
-  (person.shifts||[]).forEach(shift=>shifts.push({person,dept,shift}));
- }));}
- shifts.sort((a,b)=>timeToMin((a.shift.t||'').split('–')[0])-timeToMin((b.shift.t||'').split('–')[0])||a.person.name.localeCompare(b.person.name));
+ const roster=rosterFor(ymd(now));
+ const people=[];
+ if(roster)roster.order.forEach(dept=>(roster.groups[dept]||[]).forEach(person=>people.push(person)));
  const open=state.tasks.filter(t=>!t.done),late=open.filter(taskOverdue);
  const goal=Number(state.goal)||0,sales=Number(state.sales)||0,pct=goal>0?Math.round(sales/goal*100):0;
  $('snapshotAssociates').textContent=String(people.length);
@@ -924,8 +921,8 @@ function renderStoreSnapshot(){
  $('snapshotOverdueTasks').textContent=String(late.length);
  $('snapshotSalesPct').textContent=pct+'%';
  $('snapshotSalesPct').style.color=pct>=100?'var(--green)':'';
- const shiftRoot=$('snapshotShifts');shiftRoot.innerHTML='';
- if(!shifts.length){const empty=document.createElement('div');empty.className='muted';empty.textContent='No schedule loadeing(b.due||'99:99'))).slice(0,3);
+ const taskRoot=$('snapshotTasks');taskRoot.innerHTML='';
+ const follow=[...open].sort((a,b)=>(Number(taskOverdue(b))-Number(taskOverdue(a)))||String(a.due||'99:99').localeCompare(String(b.due||'99:99'))).slice(0,3);
  if(!follow.length){const empty=document.createElement('div');empty.className='muted';empty.textContent='No open tasks.';taskRoot.append(empty);}
  follow.forEach(t=>{
   const row=document.createElement('div');row.className='snapshot-row';
