@@ -478,14 +478,49 @@ main{padding-bottom:38px}
  .sales-history{height:72px}
  #departmentStatusList{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* Phase 7 grouped navigation: keep every existing destination, reveal tabs by work area */
+.section-nav{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;align-items:start;margin:0 0 18px!important;overflow:visible!important}
+.nav-group{min-width:0;border:1px solid #393747;border-radius:15px;background:linear-gradient(145deg,#20202d,#171720);overflow:hidden;box-shadow:0 5px 16px #0004}
+.nav-group summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:70px;padding:11px 12px;cursor:pointer;touch-action:manipulation}
+.nav-group summary::-webkit-details-marker{display:none}
+.group-icon{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:11px;background:#302432;color:#f05a98;font-size:21px;font-weight:800}
+.group-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}
+.group-copy strong{font-size:13px;color:#f5f5fa;line-height:1.2}
+.group-copy small{font-size:10px;color:#aaaabb;line-height:1.3}
+.group-chevron{color:#b8b8c7;font-size:18px;transition:transform .15s}
+.nav-group[open] .group-chevron{transform:rotate(180deg)}
+.nav-group[open]{border-color:#e44886;box-shadow:0 0 0 1px #e4488622,0 6px 18px #0005}
+.nav-subtabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:0 9px 10px}
+.nav-subtabs button{display:flex!important;align-items:center;justify-content:flex-start;gap:7px;min-width:0;min-height:40px!important;padding:7px 8px!important;border:1px solid #373746!important;border-radius:10px!important;background:#121219!important;color:#d6d6e0!important;font-size:11px!important;white-space:normal!important;text-align:left}
+.nav-subtabs .nav-icon{width:20px;height:20px;display:grid;place-items:center;font-size:16px;flex:none}
+.nav-subtabs button.active{background:#302432!important;border:1px solid #e44886!important;color:#ff76a8!important;box-shadow:inset 0 0 0 1px #e4488622!important}
+.nav-group summary:focus-visible,.nav-subtabs button:focus-visible{outline:3px solid #72e6a0;outline-offset:-3px}
+@media(min-width:900px){.section-nav{grid-template-columns:repeat(5,minmax(0,1fr))!important}.nav-group summary{min-height:86px;align-items:flex-start}.group-copy small{font-size:10px}.nav-subtabs{grid-template-columns:1fr}.nav-subtabs button{font-size:12px!important}}
+@media(max-width:420px){.section-nav{gap:7px!important}.nav-group summary{gap:7px;padding:9px;min-height:68px}.group-icon{width:32px;height:32px;font-size:18px}.group-copy strong{font-size:12px}.group-copy small{font-size:9px}.group-chevron{font-size:15px}.nav-subtabs{gap:5px;padding:0 7px 8px}.nav-subtabs button{font-size:10px!important;padding:7px 5px!important;gap:4px}}
+
 </style>
 </head>
 <body>
 <header class="manager-header"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M5 9h8l6 34h31l7-24H17M23 50a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm25 0a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM21 25h34M23 34h29" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="brand-copy"><h1>Grocery Store Manager</h1><div class="brand-subtitle">Store Operations Dashboard</div><div class="header-meta"><span id="todayDate"></span><span id="currentTime"></span></div></div><span class="store-status" title="Dashboard ready" aria-label="Dashboard ready"></span></header>
 <main>
-<div class="nav" aria-label="Store sections">
-<button class="active" data-tab="today"><span class="nav-icon" aria-hidden="true">⌂</span><span>Today</span></button><button data-tab="opening"><span class="nav-icon" aria-hidden="true">☀</span><span>Opening</span></button><button data-tab="midday"><span class="nav-icon" aria-hidden="true">◷</span><span>Midday</span></button><button data-tab="closing"><span class="nav-icon" aria-hidden="true">☾</span><span>Closing</span></button><button data-tab="calendar"><span class="nav-icon" aria-hidden="true">▦</span><span>Calendar</span></button><button data-tab="schedule"><span class="nav-icon" aria-hidden="true">◷</span><span>Schedule</span></button><button data-tab="callins"><span class="nav-icon" aria-hidden="true">☎</span><span>Call-ins</span></button><button data-tab="people"><span class="nav-icon" aria-hidden="true">♙</span><span>Employees</span></button><button data-tab="tasks"><span class="nav-icon" aria-hidden="true">☑</span><span>Tasks</span></button><button data-tab="inventory"><span class="nav-icon" aria-hidden="true">▤</span><span>Inventory</span></button><button data-tab="report"><span class="nav-icon" aria-hidden="true">$</span><span>Sales &amp; report</span></button><button data-tab="coaching"><span class="nav-icon" aria-hidden="true">✦</span><span>Coaching</span></button><button data-tab="utilities"><span class="nav-icon" aria-hidden="true">⚙</span><span>Utilities</span></button>
-</div>
+<nav class="nav section-nav" aria-label="Store sections">
+<details class="nav-group daily-group" open><summary><span class="group-icon">▦</span><span class="group-copy"><strong>Daily Operations</strong><small>Today · Opening · Midday · Closing</small></span><span class="group-chevron">⌄</span></summary><div class="nav-subtabs">
+<button class="active" data-tab="today"><span class="nav-icon" aria-hidden="true">⌂</span><span>Today</span></button><button data-tab="opening"><span class="nav-icon" aria-hidden="true">☀</span><span>Opening</span></button><button data-tab="midday"><span class="nav-icon" aria-hidden="true">◷</span><span>Midday</span></button><button data-tab="closing"><span class="nav-icon" aria-hidden="true">☾</span><span>Closing</span></button>
+</div></details>
+<details class="nav-group people-group"><summary><span class="group-icon">♙</span><span class="group-copy"><strong>People</strong><small>Calendar · Schedule · Call-ins · Employees</small></span><span class="group-chevron">⌄</span></summary><div class="nav-subtabs">
+<button data-tab="calendar"><span class="nav-icon" aria-hidden="true">▦</span><span>Calendar</span></button><button data-tab="schedule"><span class="nav-icon" aria-hidden="true">◷</span><span>Schedule</span></button><button data-tab="callins"><span class="nav-icon" aria-hidden="true">☎</span><span>Call-ins</span></button><button data-tab="people"><span class="nav-icon" aria-hidden="true">♙</span><span>Employees</span></button>
+</div></details>
+<details class="nav-group execution-group"><summary><span class="group-icon">☑</span><span class="group-copy"><strong>Store Execution</strong><small>Tasks · Inventory</small></span><span class="group-chevron">⌄</span></summary><div class="nav-subtabs">
+<button data-tab="tasks"><span class="nav-icon" aria-hidden="true">☑</span><span>Tasks</span></button><button data-tab="inventory"><span class="nav-icon" aria-hidden="true">▤</span><span>Inventory</span></button>
+</div></details>
+<details class="nav-group performance-group"><summary><span class="group-icon">$</span><span class="group-copy"><strong>Performance</strong><small>Sales &amp; Reports</small></span><span class="group-chevron">⌄</span></summary><div class="nav-subtabs">
+<button data-tab="report"><span class="nav-icon" aria-hidden="true">$</span><span>Sales &amp; report</span></button>
+</div></details>
+<details class="nav-group tools-group"><summary><span class="group-icon">✦</span><span class="group-copy"><strong>Development &amp; Tools</strong><small>Coaching · Utilities</small></span><span class="group-chevron">⌄</span></summary><div class="nav-subtabs">
+<button data-tab="coaching"><span class="nav-icon" aria-hidden="true">✦</span><span>Coaching</span></button><button data-tab="utilities"><span class="nav-icon" aria-hidden="true">⚙</span><span>Utilities</span></button>
+</div></details>
+</nav>
 <section class="panel active" id="today">
 <div class="card" id="storeSnapshot">
 <div class="reference-section-title"><span class="section-symbol">▥</span><div><div class="section-kicker">STORE SNAPSHOT</div><h2>Today</h2></div><span class="pill" id="snapshotDate"></span></div>
@@ -2218,5 +2253,14 @@ const _renderTasksWithSnapshot=renderTasks;renderTasks=function(){_renderTasksWi
 renderAll();
 renderTasks();
 renderStoreSnapshot();
+
+/* Keep the selected work area expanded so the active page remains easy to find. */
+document.querySelectorAll('.nav-group [data-tab]').forEach(tab=>{
+ tab.addEventListener('click',()=>{
+  const parent=tab.closest('.nav-group');
+  document.querySelectorAll('.nav-group').forEach(group=>{if(group!==parent)group.open=false;});
+  if(parent)parent.open=true;
+ });
+});
 </script>
 </body></html>
