@@ -609,6 +609,40 @@ main{padding-bottom:38px}
 .home-sidebar-actions button strong{font-size:12px}
 @media(max-width:900px){.home-dashboard-layout{grid-template-columns:minmax(0,1fr) 205px;gap:10px}}
 @media(max-width:680px){.home-dashboard-layout{grid-template-columns:minmax(0,1fr)}.home-quick-sidebar{position:static;grid-row:1}.home-sidebar-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.home-sidebar-actions button{min-height:48px}.home-dashboard-main{grid-row:2}}
+
+/* Phase 8.1: keep search clear of the snapshot and collapse Home quick actions on phones */
+.workspace-search-area{position:relative;z-index:4;width:100%;min-width:0;margin:0 0 14px}
+.workspace-tools{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:0 13px;border:1px solid var(--line);border-radius:13px;background:var(--card);box-shadow:0 3px 10px #00000012}
+.workspace-search-icon{flex:none;font-size:25px;line-height:1;color:var(--muted)}
+.workspace-tools input#workspaceSearch{width:100%;min-width:0;margin:0;padding:12px 2px;border:0!important;outline:0;background:transparent!important;box-shadow:none!important;color:var(--ink);font-size:14px}
+.workspace-tools:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 20%,transparent)}
+.workspace-results{position:relative;z-index:5;display:none;margin-top:6px;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 8px 22px #00000020}
+.workspace-results.open{display:block}
+.home-quick-details{border:0}
+.home-quick-summary{display:none;list-style:none}
+.home-quick-summary::-webkit-details-marker{display:none}
+.home-quick-content>.card{margin:0}
+@media(max-width:680px){
+ .workspace-search-area{margin-bottom:12px}
+ .workspace-tools{min-height:50px}
+ .home-quick-sidebar{grid-row:1}
+ .home-quick-details{overflow:hidden;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:0 3px 10px #00000012}
+ .home-quick-summary{display:flex;align-items:center;gap:10px;min-height:54px;padding:10px 13px;font-size:14px;font-weight:800;color:var(--ink);cursor:pointer}
+ .home-quick-summary .quick-summary-icon{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#273e30;color:#75e69a}
+ .quick-summary-chevron{margin-left:auto;font-size:18px;transition:transform .15s}
+ .home-quick-details[open] .quick-summary-chevron{transform:rotate(180deg)}
+ .home-quick-content{padding:0 10px 10px}
+ .home-quick-content>.card{padding:8px 0 0;border:0;border-radius:0;box-shadow:none}
+ .home-quick-content>.card>.section-kicker,.home-quick-content>.card>h2{display:none}
+ .home-sidebar-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .home-sidebar-actions button{min-height:48px}
+}
+@media(min-width:681px){
+ .home-quick-details{display:block}
+ .home-quick-details>.home-quick-summary{display:none}
+ .home-quick-details>.home-quick-content{display:block}
+}
+
 </style>
 </head>
 <body>
@@ -645,7 +679,8 @@ main{padding-bottom:38px}
 
 <section class="panel active" id="today">
 
-<div class="workspace-tools"><input id="workspaceSearch" type="search" placeholder="Search employees, tasks, inventory…" aria-label="Search store dashboard"></div><div class="workspace-results" id="workspaceSearchResults" role="region" aria-label="Search results"></div><div class="home-dashboard-layout"><div class="home-dashboard-main">
+<div class="home-dashboard-layout"><div class="home-dashboard-main">
+<div class="workspace-search-area"><div class="workspace-tools"><span class="workspace-search-icon" aria-hidden="true">⌕</span><input id="workspaceSearch" type="search" placeholder="Search employees, tasks, inventory…" aria-label="Search store dashboard"></div><div class="workspace-results" id="workspaceSearchResults" role="region" aria-label="Search results"></div></div>
 <div class="card" id="storeSnapshot" data-home-widget="snapshot">
 <div class="reference-section-title"><span class="section-symbol">▥</span><div><div class="section-kicker">STORE SNAPSHOT</div><h2>Today</h2></div><span class="pill" id="snapshotDate"></span></div>
 <div class="snapshot-metrics">
@@ -673,7 +708,7 @@ main{padding-bottom:38px}
 </div>
 <div class="card workspace-alerts" id="workspaceAlertCenter"><div class="row"><h2>Priority alert center</h2><span class="pill warn" id="workspaceAlertTotal">0</span></div><div id="workspaceAlertList"></div></div><div class="card" id="workspaceActivityCard"><div class="row"><h2>Recent activity &amp; records</h2><span class="small">Saved records</span></div><div id="workspaceActivityList"></div></div>
 <div class="card warnbox" id="backupBanner" data-home-widget="backup" style="display:none"><strong id="backupBannerText"></strong><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="primary" id="backupNowBtn" type="button">Back up now</button><button class="secondary" id="backupLaterBtn" type="button">Remind me tomorrow</button></div></div>
-</div><aside class="home-quick-sidebar"><div class="card"><div class="section-kicker">SHORTCUTS</div><h2 style="margin:4px 0 12px">Quick actions</h2><div class="home-sidebar-actions"><button type="button" onclick="goTab('schedule')"><span>◷</span><strong>View schedule</strong></button><button type="button" onclick="goTab('tasks')"><span>☑</span><strong>Assign a task</strong></button><button type="button" onclick="goTab('callins')"><span>☎</span><strong>Log a call-in</strong></button><button type="button" onclick="goTab('calendar')"><span>▦</span><strong>Add an event</strong></button><button type="button" onclick="goTab('inventory')"><span>▤</span><strong>Inventory follow-up</strong></button><button type="button" onclick="goTab('morningcall')"><span>◉</span><strong>Morning conference call</strong></button></div></div></aside></div>
+</div><aside class="home-quick-sidebar"><details class="home-quick-details" id="homeQuickDetails" open><summary class="home-quick-summary"><span class="quick-summary-icon" aria-hidden="true">✦</span><span>Quick actions</span><span class="quick-summary-chevron" aria-hidden="true">⌄</span></summary><div class="home-quick-content"><div class="card"><div class="section-kicker">SHORTCUTS</div><h2 style="margin:4px 0 12px">Quick actions</h2><div class="home-sidebar-actions"><button type="button" onclick="goTab('schedule')"><span>◷</span><strong>View schedule</strong></button><button type="button" onclick="goTab('tasks')"><span>☑</span><strong>Assign a task</strong></button><button type="button" onclick="goTab('callins')"><span>☎</span><strong>Log a call-in</strong></button><button type="button" onclick="goTab('calendar')"><span>▦</span><strong>Add an event</strong></button><button type="button" onclick="goTab('inventory')"><span>▤</span><strong>Inventory follow-up</strong></button><button type="button" onclick="goTab('morningcall')"><span>◉</span><strong>Morning conference call</strong></button></div></div></div></details></aside></div>
 <div hidden aria-hidden="true"><div class="card"><div class="row"><h2>Daily performance</h2><span id="overall">0% complete</span></div><div id="overallbar"></div><span id="goalDisplay"></span><span id="salesDisplay"></span><span id="salesGap"></span></div><div class="card"><input id="priority"><button id="addPriority" type="button">Add priority</button><div id="priorityList"></div></div><textarea id="quicknotes"></textarea></div>
 </section>
 <section class="panel" id="morningcall">
@@ -2591,4 +2626,17 @@ document.querySelectorAll('.nav-group [data-tab]').forEach(tab=>{
 })();
 
 </script>
+
+<script>
+/* Keep Home quick actions expanded on desktop and collapsible by default on mobile. */
+(function(){
+ const menu=document.getElementById('homeQuickDetails');
+ if(!menu)return;
+ const mobile=window.matchMedia('(max-width: 680px)');
+ if(mobile.matches)menu.removeAttribute('open');else menu.setAttribute('open','');
+ const sync=event=>{if(!event.matches)menu.setAttribute('open','');};
+ if(mobile.addEventListener)mobile.addEventListener('change',sync);else if(mobile.addListener)mobile.addListener(sync);
+})();
+</script>
+
 </body></html>
