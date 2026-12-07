@@ -596,6 +596,19 @@ main{padding-bottom:38px}
 
 /* Phase 8 mobile readability and touch-target refinements */
 .page-context{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.page-context h2{line-height:1.2}.page-context p{max-width:62ch}.workspace-alert-row:focus-visible,.workspace-activity:focus-visible,.workspace-result:focus-visible{outline:3px solid var(--focus-ring);outline-offset:2px}@media(max-width:599px){.page-context{padding:13px!important;margin-bottom:12px!important}.page-context h2{font-size:21px!important}.page-context p{font-size:12px!important;line-height:1.4}.page-context-status{font-size:9px;white-space:nowrap}.workspace-alert-row{min-height:50px;align-items:center}.workspace-activity{min-height:50px}}
+
+/* Phase 8 dashboard layout refinements requested in review */
+.home-dashboard-layout{display:grid;grid-template-columns:minmax(0,1fr) 238px;gap:14px;align-items:start}
+.home-dashboard-main{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0}
+.home-dashboard-main>.card,.home-dashboard-main>.dashboard-lower-grid{margin:0}
+.home-quick-sidebar{min-width:0;position:sticky;top:14px}
+.home-quick-sidebar .card{margin:0}
+.home-sidebar-actions{display:grid;gap:8px}
+.home-sidebar-actions button{display:flex;align-items:center;gap:10px;width:100%;min-height:45px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);text-align:left}
+.home-sidebar-actions button span{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:8px;background:#273e30;color:#75e69a;font-size:16px}
+.home-sidebar-actions button strong{font-size:12px}
+@media(max-width:900px){.home-dashboard-layout{grid-template-columns:minmax(0,1fr) 205px;gap:10px}}
+@media(max-width:680px){.home-dashboard-layout{grid-template-columns:minmax(0,1fr)}.home-quick-sidebar{position:static;grid-row:1}.home-sidebar-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.home-sidebar-actions button{min-height:48px}.home-dashboard-main{grid-row:2}}
 </style>
 </head>
 <body>
@@ -632,7 +645,7 @@ main{padding-bottom:38px}
 
 <section class="panel active" id="today">
 
-<div class="workspace-tools"><input id="workspaceSearch" type="search" placeholder="Search employees, tasks, inventory…" aria-label="Search store dashboard"><button class="secondary" id="workspaceCustomizeToggle" type="button">Customize</button></div><div class="workspace-results" id="workspaceSearchResults" role="region" aria-label="Search results"></div><div class="card workspace-customize" id="workspaceCustomize"><div class="row"><h2>Customize Home</h2><button class="secondary" id="workspaceCustomizeDone" type="button">Done</button></div><p class="muted">Show or hide Home cards and change their order. Preferences are saved on this device only.</p><div id="workspaceWidgetList"></div></div><div class="card workspace-alerts" id="workspaceAlertCenter"><div class="row"><h2>Priority alert center</h2><span class="pill warn" id="workspaceAlertTotal">0</span></div><div id="workspaceAlertList"></div></div><div class="card" id="workspaceActivityCard"><div class="row"><h2>Recent activity &amp; records</h2><span class="small">Saved records</span></div><div id="workspaceActivityList"></div></div>
+<div class="workspace-tools"><input id="workspaceSearch" type="search" placeholder="Search employees, tasks, inventory…" aria-label="Search store dashboard"></div><div class="workspace-results" id="workspaceSearchResults" role="region" aria-label="Search results"></div><div class="home-dashboard-layout"><div class="home-dashboard-main">
 <div class="card" id="storeSnapshot" data-home-widget="snapshot">
 <div class="reference-section-title"><span class="section-symbol">▥</span><div><div class="section-kicker">STORE SNAPSHOT</div><h2>Today</h2></div><span class="pill" id="snapshotDate"></span></div>
 <div class="snapshot-metrics">
@@ -643,16 +656,7 @@ main{padding-bottom:38px}
 </div>
 <div class="snapshot-section"><strong>Tasks to follow up</strong><div id="snapshotTasks" class="snapshot-list"><span class="muted">No open tasks.</span></div></div>
 </div>
-<div class="card home-quick-actions" data-home-widget="quickactions">
- <div class="row"><h2>Quick actions</h2><span class="small">Common manager tasks</span></div>
- <div class="home-action-grid">
-  <button type="button" onclick="goTab('schedule')"><span aria-hidden="true">◷</span><strong>View schedule</strong><small>Check today's coverage</small></button>
-  <button type="button" onclick="goTab('tasks')"><span aria-hidden="true">☑</span><strong>Assign a task</strong><small>Give work to an associate</small></button>
-  <button type="button" onclick="goTab('callins')"><span aria-hidden="true">☎</span><strong>Log a call-in</strong><small>Record an absence or tardy</small></button>
-  <button type="button" onclick="goTab('calendar')"><span aria-hidden="true">▦</span><strong>Add an event</strong><small>Schedule a reminder</small></button>
-  <button type="button" onclick="goTab('inventory')"><span aria-hidden="true">▤</span><strong>Inventory follow-up</strong><small>Log a stock issue</small></button>
- </div>
-</div>
+>
 <div class="card" id="dueCard" data-home-widget="due" style="display:none"><div class="row"><h2>Needs attention</h2><span class="pill warn" id="dueCount">0</span></div><div id="dueList"></div></div><div class="card operations-card" id="todayOperations" data-home-widget="operations"><div class="reference-section-title"><span class="section-symbol green">▦</span><div><div class="section-kicker">STORE EXECUTION</div><h2>Today's Operations</h2></div></div><div class="operations-stats"><div><strong id="snapshotChecklistDone">0</strong><span>Checklist items completed</span></div><div><strong id="snapshotTaskOpen">0</strong><span>Open tasks</span></div><div><strong id="snapshotTaskOverdue">0</strong><span>Overdue tasks</span></div></div></div>
 <div class="dashboard-lower-grid" data-home-widget="performance">
  <div class="card sales-performance-card" id="salesPerformance">
@@ -667,6 +671,7 @@ main{padding-bottom:38px}
   <div id="departmentStatusList"><p class="muted">Import today's schedule to see department staffing.</p></div>
  </div>
 </div>
+<div class="card workspace-alerts" id="workspaceAlertCenter"><div class="row"><h2>Priority alert center</h2><span class="pill warn" id="workspaceAlertTotal">0</span></div><div id="workspaceAlertList"></div></div><div class="card" id="workspaceActivityCard"><div class="row"><h2>Recent activity &amp; records</h2><span class="small">Saved records</span></div><div id="workspaceActivityList"></div></div>
 <div class="card warnbox" id="backupBanner" data-home-widget="backup" style="display:none"><strong id="backupBannerText"></strong><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="primary" id="backupNowBtn" type="button">Back up now</button><button class="secondary" id="backupLaterBtn" type="button">Remind me tomorrow</button></div></div>
 <div class="card" data-home-widget="dailyperformance">
 <div class="row"><h2>Daily performance</h2><span class="pill" id="overall">0% complete</span></div>
@@ -682,6 +687,8 @@ main{padding-bottom:38px}
 <button class="primary" id="addPriority">Add priority</button><div id="priorityList"></div>
 </div>
 <div class="card" data-home-widget="notes"><h2>Manager quick notes</h2><textarea id="quicknotes" rows="4" placeholder="Issues, wins, coaching, follow-ups, handoff notes..."></textarea><p class="small">Saved on this device automatically.</p></div>
+</div><aside class="home-quick-sidebar"><div class="card"><div class="section-kicker">SHORTCUTS</div><h2 style="margin:4px 0 12px">Quick actions</h2><div class="home-sidebar-actions"><button type="button" onclick="goTab('schedule')"><span>◷</span><strong>View schedule</strong></button><button type="button" onclick="goTab('tasks')"><span>☑</span><strong>Assign a task</strong></button><button type="button" onclick="goTab('callins')"><span>☎</span><strong>Log a call-in</strong></button><button type="button" onclick="goTab('calendar')"><span>▦</span><strong>Add an event</strong></button><button type="button" onclick="goTab('inventory')"><span>▤</span><strong>Inventory follow-up</strong></button><button type="button" onclick="goTab('morningcall')"><span>◉</span><strong>Morning conference call</strong></button></div></div></aside></div>
+<div hidden aria-hidden="true"><div class="card"><div class="row"><h2>Daily performance</h2><span id="overall">0% complete</span></div><div id="overallbar"></div><span id="goalDisplay"></span><span id="salesDisplay"></span><span id="salesGap"></span></div><div class="card"><input id="priority"><button id="addPriority" type="button">Add priority</button><div id="priorityList"></div></div><textarea id="quicknotes"></textarea></div>
 </section>
 <section class="panel" id="morningcall">
 <div class="card">
@@ -870,6 +877,8 @@ main{padding-bottom:38px}
 <div class="card"><h2>Weekly report</h2><label for="weeklyRange">Period</label><select id="weeklyRange"><option value="this">This week so far</option><option value="last">Last week</option><option value="last7">Last 7 days</option></select><textarea id="weeklyText" rows="16" style="margin-top:10px;font-size:13px"></textarea><button class="primary" id="weeklyCopy" type="button">Copy weekly report</button><button class="secondary" id="weeklyRefresh" type="button" style="margin-top:8px">Refresh from latest data</button><p class="small" style="margin-top:8px">You can edit the text before copying. Coaching is shown as counts only, with no names.</p></div>
 </section>
 <section class="panel" id="utilities">
+<div class="card"><div class="row"><div><h2>Home dashboard</h2><p class="muted">Choose which Home cards appear and arrange their order.</p></div><button class="secondary" id="workspaceCustomizeToggle" type="button" aria-expanded="false">Customize Home</button></div></div>
+<div class="card workspace-customize" id="workspaceCustomize"><div class="row"><h2>Customize Home</h2><button class="secondary" id="workspaceCustomizeDone" type="button">Done</button></div><p class="muted">Show or hide Home cards and change their order. Preferences are saved on this device only.</p><div id="workspaceWidgetList"></div></div>
 <div class="card"><h2>Edit checklists</h2><p class="muted">Add, rename, reorder or remove items on any checklist. Checkmarks you've already made today stay with the items you keep.</p><div style="display:grid;gap:8px"><button class="secondary" data-editlist="opening" type="button" style="width:100%;text-align:left">Opening checklist</button><button class="secondary" data-editlist="midday" type="button" style="width:100%;text-align:left">Midday checklist</button><button class="secondary" data-editlist="closing" type="button" style="width:100%;text-align:left">Closing checklist</button></div></div>
 <div class="card"><h2>Display</h2><label for="prefTheme">Theme</label><select id="prefTheme"><option value="auto">Match my phone</option><option value="light">Light</option><option value="dark">Dark</option></select><label for="prefText">Text size</label><select id="prefText"><option value="normal">Normal</option><option value="large">Large</option><option value="xl">Extra large</option></select><p class="small" style="margin-top:8px">Saved on this device only.</p></div>
 <div class="card" id="pinCard"><h2>Privacy lock</h2><p class="muted">Lock the Employees and Coaching tabs behind a PIN so someone who picks up your phone can't read phone numbers or coaching notes. It is a privacy screen for casual snooping, not bank-level security.</p><p class="small" id="pinStatus"></p><div id="pinForm" style="display:none"><div id="pinCurWrap"><label>Current PIN</label><input id="pinCur" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div><div id="pinNewWrap"><label>New PIN (4 to 8 digits)</label><input id="pinNew" type="password" inputmode="numeric" maxlength="8" autocomplete="off"><label>Confirm new PIN</label><input id="pinNew2" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="primary" id="pinSave" type="button">Save</button><button class="secondary" id="pinCancel" type="button">Cancel</button></div></div><div id="pinButtons" style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" id="pinSet" type="button">Set PIN</button><button class="secondary" id="pinChange" type="button">Change PIN</button><button class="secondary" id="pinLockNow" type="button">Lock now</button><button class="secondary danger" id="pinRemove" type="button">Remove PIN</button></div><p class="small" id="pinMsg" style="margin-top:8px"></p></div>
@@ -2577,7 +2586,7 @@ document.querySelectorAll('.nav-group [data-tab]').forEach(tab=>{
   if(!a.length){const p=document.createElement('p');p.className='muted';p.textContent='Saved task, attendance, calendar, coaching and inventory records will appear here.';root.append(p);}
  }
  const prefKey='gsmHomeLayoutV1';let prefs={hidden:[],order:[]};try{prefs=Object.assign(prefs,JSON.parse(localStorage.getItem(prefKey)||'{}'));}catch(e){}
- const widgets=()=>Array.from(home.querySelectorAll(':scope > [data-home-widget]'));
+ const widgets=()=>Array.from(home.querySelectorAll('.home-dashboard-main > [data-home-widget]'));
  function applyLayout(){const all=widgets();(prefs.order||[]).forEach(id=>{const node=all.find(x=>x.dataset.homeWidget===id);if(node)home.appendChild(node);});widgets().forEach(x=>x.hidden=(prefs.hidden||[]).includes(x.dataset.homeWidget));}
  function saveLayout(){try{localStorage.setItem(prefKey,JSON.stringify(prefs));}catch(e){}applyLayout();drawWidgets();}
  function drawWidgets(){
@@ -2587,12 +2596,7 @@ document.querySelectorAll('.nav-group [data-tab]').forEach(tab=>{
  const customize=el('workspaceCustomize'),toggle=el('workspaceCustomizeToggle');
  toggle.onclick=()=>{const open=!customize.classList.contains('open');customize.classList.toggle('open',open);toggle.setAttribute('aria-expanded',String(open));if(open)drawWidgets();};
  el('workspaceCustomizeDone').onclick=()=>{customize.classList.remove('open');toggle.setAttribute('aria-expanded','false');};
- // Global quick actions; this is a floating action menu, not another navigation bar.
- const menu=document.createElement('div');menu.className='workspace-fab-menu';menu.setAttribute('aria-label','Quick actions');
- const fab=document.createElement('button');fab.type='button';fab.className='workspace-fab';fab.textContent='+';fab.setAttribute('aria-label','Open quick actions');fab.setAttribute('aria-expanded','false');
- [['Assign a task','tasks'],['Log a call-in','callins'],['View schedule','schedule'],['Add a calendar event','calendar'],['Inventory follow-up','inventory'],['Morning conference call','morningcall']].forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x[0];b.onclick=()=>{menu.classList.remove('open');fab.setAttribute('aria-expanded','false');go(x[1]);};menu.append(b);});
- fab.onclick=()=>{const open=!menu.classList.contains('open');menu.classList.toggle('open',open);fab.setAttribute('aria-expanded',String(open));};
- document.body.append(menu,fab);document.addEventListener('click',e=>{if(e.target!==fab&&!menu.contains(e.target)){menu.classList.remove('open');fab.setAttribute('aria-expanded','false');}});document.addEventListener('keydown',e=>{if(e.key==='Escape'){menu.classList.remove('open');fab.setAttribute('aria-expanded','false');}});
+ // Quick actions are presented in the Home dashboard sidebar.
  applyLayout();renderAlerts();renderActivity();
  const oldRender=renderAll;renderAll=function(){oldRender();renderAlerts();renderActivity();};
  const oldTasks=renderTasks;renderTasks=function(){oldTasks();renderAlerts();renderActivity();};
