@@ -2523,5 +2523,77 @@ document.querySelectorAll('.nav-group [data-tab]').forEach(tab=>{
  updateNavCounts();
 })();
 
+
+/* Phase 8 manager workspace tools: additive UI, no operational data migration. */
+(function(){
+ const el=id=>document.getElementById(id),search=el('workspaceSearch'),results=el('workspaceSearchResults'),home=el('today');
+ if(!search||!results||!home)return;
+ const names={today:'Home',opening:'Opening',midday:'Midday',closing:'Closing',calendar:'Calendar',schedule:'Schedule',callins:'Call-ins & Attendance',people:'Employees',tasks:'Tasks',inventory:'Inventory',report:'Sales & Performance',coaching:'Coaching & Development',utilities:'Manager Tools',morningcall:'Morning Conference Call'};
+ const go=id=>{if(typeof goTab==='function')goTab(id);};
+ function find(q){
+  const n=q.toLowerCase(),out=[];
+  Object.keys(names).forEach(id=>{const p=el(id);if(p&&p.innerText.toLowerCase().includes(n))out.push({title:names[id],detail:'Open section',id});});
+  const rows=[];
+  (state.employeeDirectory||[]).forEach(x=>rows.push({title:x.name||'Employee',detail:'Employee record',id:'people',hay:[x.name,x.department,x.phone].join(' ')}));
+  (state.tasks||[]).forEach(x=>rows.push({title:x.name||'Task',detail:x.done?'Completed task':'Open task',id:'tasks',hay:[x.name,x.empName,x.department].join(' ')}));
+  (state.stock||[]).forEach(x=>rows.push({title:x.name||x.item||'Inventory item',detail:'Inventory record',id:'inventory',hay:[x.name,x.item,x.note].join(' ')}));
+  rows.forEach(x=>{if((x.hay||x.title).toLowerCase().includes(n))out.push(x);});
+  const seen=new Set();return out.filter(x=>{const k=x.id+'|'+x.title;if(seen.has(k))return false;seen.add(k);return true;}).slice(0,12);
+ }
+ function drawSearch(){
+  const q=search.value.trim();results.innerHTML='';if(!q){results.classList.remove('open');return;}
+  const hits=find(q);
+  if(!hits.length){const p=document.createElement('p');p.className='muted';p.textContent='No matching records or sections found.';results.append(p);}
+  hits.forEach(x=>{const b=document.createElement('button');b.type='button';b.className='workspace-result';const a=document.createElement('span');a.textContent=x.title;const d=document.createElement('small');d.textContent=x.detail+' →';b.append(a,d);b.onclick=()=>{results.classList.remove('open');search.value='';go(x.id);};results.append(b);});
+  results.classList.add('open');
+ }
+ search.addEventListener('input',drawSearch);
+ search.addEventListener('keydown',e=>{if(e.key==='Escape'){results.classList.remove('open');search.blur();}if(e.key==='Enter'){const b=results.querySelector('button');if(b)b.click();}});
+ document.addEventListener('click',e=>{if(!e.target.closest('.workspace-tools')&&!e.target.closest('.workspace-results'))results.classList.remove('open');});
+ function renderAlerts(){
+  const root=el('workspaceAlertList');if(!root)return;root.innerHTML='';
+  const open=(state.tasks||[]).filter(x=>!x.done),late=open.filter(x=>typeof taskOverdue==='function'&&taskOverdue(x));
+  const calls=state.callIns||[],due=typeof coachingDue==='function'?coachingDue():[],stock=state.stock||[];
+  const list=[{label:'Overdue tasks',n:late.length,detail:'Require follow-up',id:'tasks'},{label:'Open tasks',n:open.length,detail:'Assigned work still open',id:'tasks'},{label:'Today’s call-ins',n:calls.length,detail:'Attendance records',id:'callins'},{label:'Coaching follow-ups due',n:due.length,detail:'Associate follow-ups',id:'coaching'},{label:'Inventory follow-ups',n:stock.length,detail:'Saved stock items',id:'inventory'}];
+  const roster=typeof rosterFor==='function'?rosterFor(ymd(new Date())):null;
+  if(roster&&roster.order.reduce((n,d)=>n+(roster.groups[d]||[]).length,0)===0)list.unshift({label:'Schedule coverage',n:0,detail:'No associates found on today’s imported schedule',id:'schedule',note:true});
+  const total=list.reduce((n,x)=>n+(x.note?1:x.n),0);el('workspaceAlertTotal').textContent=total+' item'+(total===1?'':'s');
+  list.forEach(x=>{const row=document.createElement('div');row.className='workspace-alert-row';const left=document.createElement('div'),name=document.createElement('strong'),detail=document.createElement('div'),num=document.createElement('strong');name.textContent=x.label;detail.className='muted';detail.textContent=x.detail;num.textContent=x.note?'!':String(x.n);num.style.color='#f5bd35';left.append(name,detail);row.append(left,num);row.tabIndex=0;row.setAttribute('role','button');row.onclick=()=>go(x.id);row.onkeydown=e=>{if(e.key==='Enter')go(x.id);};root.append(row);});
+  if(!list.some(x=>x.n||x.note)){const p=document.createElement('p');p.className='muted';p.textContent='Nothing is currently flagged for follow-up.';root.append(p);}
+ }
+ function renderActivity(){
+  const root=el('workspaceActivityList');if(!root)return;root.innerHTML='';const a=[];
+  (state.tasks||[]).slice(-4).reverse().forEach(x=>a.push({title:x.name||'Task',detail:x.done?'Completed task':'Open task',id:'tasks',icon:'☑'}));
+  (state.callIns||[]).slice(-3).reverse().forEach(x=>a.push({title:x.name||'Call-in',detail:x.type||'Attendance record',id:'callins',icon:'☎'}));
+  (state.calendarEvents||[]).slice(-3).reverse().forEach(x=>a.push({title:x.title||x.name||'Calendar event',detail:x.date||'Calendar record',id:'calendar',icon:'▦'}));
+  (state.coachingRecords||[]).slice(-3).reverse().forEach(x=>a.push({title:x.associate||'Coaching record',detail:x.status||'Coaching record',id:'coaching',icon:'↗'}));
+  (state.stock||[]).slice(-3).reverse().forEach(x=>a.push({title:x.name||x.item||'Inventory item',detail:'Inventory follow-up',id:'inventory',icon:'▤'}));
+  a.slice(0,7).forEach(x=>{const row=document.createElement('div');row.className='workspace-activity';const icon=document.createElement('span');icon.textContent=x.icon;icon.style.fontSize='19px';const copy=document.createElement('div'),title=document.createElement('strong'),detail=document.createElement('small');title.textContent=x.title;detail.className='muted';detail.textContent=x.detail;copy.append(title,detail);row.append(icon,copy);row.tabIndex=0;row.onclick=()=>go(x.id);row.onkeydown=e=>{if(e.key==='Enter')go(x.id);};root.append(row);});
+  if(!a.length){const p=document.createElement('p');p.className='muted';p.textContent='Saved task, attendance, calendar, coaching and inventory records will appear here.';root.append(p);}
+ }
+ const prefKey='gsmHomeLayoutV1';let prefs={hidden:[],order:[]};try{prefs=Object.assign(prefs,JSON.parse(localStorage.getItem(prefKey)||'{}'));}catch(e){}
+ const widgets=()=>Array.from(home.querySelectorAll(':scope > [data-home-widget]'));
+ function applyLayout(){const all=widgets();(prefs.order||[]).forEach(id=>{const node=all.find(x=>x.dataset.homeWidget===id);if(node)home.appendChild(node);});widgets().forEach(x=>x.hidden=(prefs.hidden||[]).includes(x.dataset.homeWidget));}
+ function saveLayout(){try{localStorage.setItem(prefKey,JSON.stringify(prefs));}catch(e){}applyLayout();drawWidgets();}
+ function drawWidgets(){
+  const root=el('workspaceWidgetList');if(!root)return;root.innerHTML='';
+  widgets().forEach((node,i)=>{const id=node.dataset.homeWidget,row=document.createElement('div');row.className='workspace-widget-row';const label=document.createElement('label');label.style.cssText='display:flex;align-items:center;gap:8px;margin:0;flex:1';const check=document.createElement('input');check.type='checkbox';check.checked=!(prefs.hidden||[]).includes(id);check.style.width='18px';check.onchange=()=>{prefs.hidden=prefs.hidden||[];prefs.hidden=check.checked?prefs.hidden.filter(x=>x!==id):prefs.hidden.concat(id);saveLayout();};const title=document.createElement('span');title.textContent=node.querySelector('h2')?.textContent||id;label.append(check,title);const controls=document.createElement('span');[['↑',-1],['↓',1]].forEach(([txt,delta])=>{const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=txt;b.disabled=i+delta<0||i+delta>=widgets().length;b.onclick=()=>{const arr=widgets(),from=arr.indexOf(node),to=from+delta,target=arr[to];if(!target)return;if(delta<0)home.insertBefore(node,target);else home.insertBefore(target,node);prefs.order=widgets().map(x=>x.dataset.homeWidget);try{localStorage.setItem(prefKey,JSON.stringify(prefs));}catch(e){}drawWidgets();};controls.append(b);});row.append(label,controls);root.append(row);});
+ }
+ const customize=el('workspaceCustomize'),toggle=el('workspaceCustomizeToggle');
+ toggle.onclick=()=>{const open=!customize.classList.contains('open');customize.classList.toggle('open',open);toggle.setAttribute('aria-expanded',String(open));if(open)drawWidgets();};
+ el('workspaceCustomizeDone').onclick=()=>{customize.classList.remove('open');toggle.setAttribute('aria-expanded','false');};
+ // Global quick actions; this is a floating action menu, not another navigation bar.
+ const menu=document.createElement('div');menu.className='workspace-fab-menu';menu.setAttribute('aria-label','Quick actions');
+ const fab=document.createElement('button');fab.type='button';fab.className='workspace-fab';fab.textContent='+';fab.setAttribute('aria-label','Open quick actions');fab.setAttribute('aria-expanded','false');
+ [['Assign a task','tasks'],['Log a call-in','callins'],['View schedule','schedule'],['Add a calendar event','calendar'],['Inventory follow-up','inventory'],['Morning conference call','morningcall']].forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x[0];b.onclick=()=>{menu.classList.remove('open');fab.setAttribute('aria-expanded','false');go(x[1]);};menu.append(b);});
+ fab.onclick=()=>{const open=!menu.classList.contains('open');menu.classList.toggle('open',open);fab.setAttribute('aria-expanded',String(open));};
+ document.body.append(menu,fab);document.addEventListener('click',e=>{if(e.target!==fab&&!menu.contains(e.target)){menu.classList.remove('open');fab.setAttribute('aria-expanded','false');}});document.addEventListener('keydown',e=>{if(e.key==='Escape'){menu.classList.remove('open');fab.setAttribute('aria-expanded','false');}});
+ applyLayout();renderAlerts();renderActivity();
+ const oldRender=renderAll;renderAll=function(){oldRender();renderAlerts();renderActivity();};
+ const oldTasks=renderTasks;renderTasks=function(){oldTasks();renderAlerts();renderActivity();};
+ const oldSnap=renderStoreSnapshot;renderStoreSnapshot=function(){oldSnap();renderAlerts();};
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderAlerts();renderActivity();}});
+})();
+
 </script>
 </body></html>
