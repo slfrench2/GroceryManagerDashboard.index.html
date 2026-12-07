@@ -874,7 +874,7 @@ html[data-theme="dark"] select option:checked{background:#2c8753!important;color
     <div><label for="morningStore">Store</label><input id="morningStore" placeholder="Store number"></div>
     <div><label for="morningLeader">Leader name</label><input id="morningLeader" placeholder="Leader name"></div>
   </div>
-  <div class="row"><strong>Daily report-out | Complete every day</strong><button class="secondary" id="resetMorningCall" type="button">Reset call checklist</button></div>
+  <div class="row" style="gap:8px;flex-wrap:wrap"><strong>Daily report-out | Complete every day</strong><div style="display:flex;gap:7px;flex-wrap:wrap"><button class="secondary" id="editMorningCall" type="button">✏️ Edit checklist</button><button class="secondary" id="resetMorningCall" type="button">Reset call checklist</button></div></div>
   <div class="progress"><div class="bar" id="morningCallBar"></div></div>
   <div id="morningCallTasks"></div>
   <div class="row" style="margin-top:12px"><strong>Day-specific check | Complete today’s line</strong><span class="small" id="morningDayLabel"></span></div>
@@ -1171,6 +1171,14 @@ closing:[
 const $=id=>document.getElementById(id), key='groceryManagerAppV1';
 let state={checks:{},priorities:[],employees:[],stock:[],conditions:[],calendarEvents:[],coachingRecords:[],teamsMeeting:{name:'',url:'',date:'',time:''},morningCallDate:'',morningCallChecks:{},morningCallNotes:{},morningStore:'',morningLeader:'',morningHuddleNotes:'',employeeDirectory:[],notes:'',reportnotes:'',calltime:'',calltopic:'Daily corporate / district call',checksDate:'',callIns:[],callInsDate:'',weekStart:0,callReminder:30,morningCollapsed:false,goal:15000,sales:0,labor:'',shrink:'',outs:'',complaints:''};
 try{state={...state,...JSON.parse(localStorage.getItem(key)||'{}')}}catch(e){}
+// Load manager-customized morning call checklist content without changing the built-in starter template.
+if(state.customMorningReportGroups&&Array.isArray(state.customMorningReportGroups)&&state.customMorningReportGroups.length===2){
+ state.customMorningReportGroups.forEach((group,i)=>{
+  if(Array.isArray(group)&&group.length&&Array.isArray(group[1])){
+   morningReportGroups[i]=[String(group[0]||morningReportGroups[i][0]),group[1].filter(x=>Array.isArray(x)&&x.length>=2).map(x=>[String(x[0]),String(x[1])])];
+  }
+ });
+}
 const DEFAULT_LISTS={opening:JSON.parse(JSON.stringify(groups.opening)),midday:JSON.parse(JSON.stringify(groups.midday)),closing:JSON.parse(JSON.stringify(groups.closing))};
 function getList(k){return groups[k];}
 function setList(k,arr){groups[k]=arr;}
@@ -1253,6 +1261,28 @@ $('resetMorningCall').onclick=()=>{
  if(!confirm("Clear the morning call checklist and notes for today?"))return;
  state.morningCallChecks={};state.morningCallNotes={};state.morningHuddleNotes='';
  $('morningHuddleNotes').value='';save();renderMorningCall();
+};
+
+$('editMorningCall').onclick=()=>{
+ const labels=['Daily report-out (every day)','Day-specific checklist (Sunday–Saturday)'];
+ const edited=[];
+ for(let i=0;i<2;i++){
+  const current=morningReportGroups[i][1].map(item=>item[0]+' | '+item[1]).join('\n');
+  const value=prompt('Edit '+labels[i]+'.\nEnter one item per line as: Title | Description\nDelete a line to remove an item. Leave the description blank if not needed.',current);
+  if(value===null)return;
+  const rows=value.split(/\r?\n/).map(line=>line.trim()).filter(Boolean).map(line=>{
+   const split=line.indexOf('|');
+   return split<0?[line.trim(), '']:[line.slice(0,split).trim(),line.slice(split+1).trim()];
+  }).filter(item=>item[0]);
+  if(!rows.length){alert('Each checklist section must contain at least one item. No changes were saved.');return;}
+  edited.push([morningReportGroups[i][0],rows]);
+ }
+ if(!confirm('Save your customized morning call checklist? This will reset today’s checklist checkmarks and item notes so they do not become attached to changed items.'))return;
+ morningReportGroups.forEach((group,i)=>{group[1]=edited[i][1];});
+ state.customMorningReportGroups=morningReportGroups.map(group=>[group[0],group[1].map(item=>[item[0],item[1]])]);
+ state.morningCallChecks={};state.morningCallNotes={};
+ save();renderMorningCall();
+ alert('Morning conference call checklist saved on this device.');
 };
 
 $('addPriority').onclick=()=>addFrom('priority','priorities','priorityList');
