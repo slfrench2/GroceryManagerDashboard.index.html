@@ -199,6 +199,15 @@ footer{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 [data-theme="dark"] .snapshot-scheduled-link:hover{background:#243b2b}
 [data-theme="dark"] footer{background:#0e1511ee;color:var(--muted)}
 
+
+/* Keep every section tab visible on phones; no hidden horizontal tab row */
+.nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;overflow:visible;flex-wrap:initial}
+.nav button{min-width:0;flex:initial;padding:10px 5px;white-space:normal;line-height:1.2}
+@media(max-width:599px){
+ .nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;padding:0;margin:0 0 16px}
+ .nav button{min-width:0;flex:initial;padding:10px 4px;font-size:12px;white-space:normal}
+}
+
 </style>
 </head>
 <body>
