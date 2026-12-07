@@ -3618,3 +3618,31 @@ footer{position:static!important;left:auto!important;right:auto!important;bottom
 </style>
 
 </body></html>
+
+<style id="desktop-manager-card-grid-fix">
+/* Keep the three dynamically inserted manager tools in a balanced desktop row.
+   Without an explicit span, the 12-column dashboard grid assigns each card one column. */
+@media(min-width:980px){
+  .home-dashboard-main>#gsm10Staffing,
+  .home-dashboard-main>#gsm10Closeout,
+  .home-dashboard-main>#gsm10Backup{
+    grid-column:span 4;
+    min-width:0;
+    width:100%;
+    height:100%;
+    align-self:stretch;
+  }
+  .home-dashboard-main>#gsm10Staffing .gsm10-content,
+  .home-dashboard-main>#gsm10Closeout .gsm10-content,
+  .home-dashboard-main>#gsm10Backup .gsm10-content{
+    min-width:0;
+  }
+}
+@media(min-width:1400px){
+  .home-dashboard-main>#gsm10Staffing,
+  .home-dashboard-main>#gsm10Closeout,
+  .home-dashboard-main>#gsm10Backup{
+    padding:20px;
+  }
+}
+</style>
