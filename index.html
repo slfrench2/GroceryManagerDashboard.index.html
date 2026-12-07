@@ -532,6 +532,17 @@ main{padding-bottom:38px}
  .mobile-nav-backdrop{position:fixed;z-index:1001;inset:0;border:0;background:#0009;opacity:0;visibility:hidden;transition:opacity .2s ease,visibility .2s ease}
  body.mobile-nav-open .mobile-nav-backdrop{display:block;opacity:1;visibility:visible}
 }
+/* On the mobile Home dashboard, show the navigation tiles inline; use the drawer on every other tab. */
+@media(max-width:700px){
+ body.mobile-home-screen .mobile-nav-toolbar{display:none!important}
+ body.mobile-home-screen .mobile-nav-backdrop{display:none!important}
+ body.mobile-home-screen .section-nav{position:relative!important;z-index:auto;top:auto;right:auto;bottom:auto;left:auto;width:auto;max-height:none;overflow:visible!important;overscroll-behavior:auto;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;flex-direction:initial;align-items:stretch;gap:9px!important;padding:0!important;margin:0 0 16px!important;border:0;background:transparent;box-shadow:none;transform:none;visibility:visible;transition:none}
+ body.mobile-home-screen .section-nav>.home-nav-button{display:flex!important;grid-column:1/-1;min-height:58px!important}
+ body.mobile-home-screen .section-nav .mobile-nav-close{display:none!important}
+ body.mobile-home-screen .section-nav .nav-group{width:auto;min-width:0}
+ body.mobile-home-screen .section-nav .nav-group summary{min-height:70px}
+ body.mobile-home-screen .section-nav .nav-subtabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 @media(prefers-reduced-motion:reduce){.section-nav,.mobile-nav-backdrop{transition:none!important}}
 
 </style>
@@ -1087,7 +1098,7 @@ function addFrom(input,arr){let v=$(input).value.trim();if(!v)return;state[arr].
 $('addEmployee').onclick=()=>{let a=$('employee').value.trim(),b=$('employeeTask').value.trim(),c=$('employeeDue').value;if(!a||!b)return;state.employees.push({title:a+' — '+b,sub:c?'Due '+c:''});['employee','employeeTask','employeeDue'].forEach(x=>$(x).value='');save();renderAll()};
 $('addStock').onclick=()=>{let a=$('stockItem').value.trim(),b=$('stockAction').value.trim();if(!a)return;state.stock.push({title:a,sub:b});$('stockItem').value=$('stockAction').value='';save();renderAll()};
 $('addCondition').onclick=()=>{let a=$('condition').value.trim(),b=$('conditionAction').value.trim();if(!a)return;state.conditions.push({title:a,sub:b});$('condition').value=$('conditionAction').value='';save();renderAll()};
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));$(b.dataset.tab).classList.add('active');document.querySelectorAll(`[data-tab="${b.dataset.tab}"]`).forEach(x=>x.classList.add('active'));closeMobileNav();window.scrollTo(0,0)});
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));$(b.dataset.tab).classList.add('active');document.querySelectorAll(`[data-tab="${b.dataset.tab}"]`).forEach(x=>x.classList.add('active'));document.body.classList.toggle('mobile-home-screen',b.dataset.tab==='today');closeMobileNav();window.scrollTo(0,0)});
 $('copyReport').onclick=()=>{let s=`DAILY GROCERY STORE MANAGER REPORT\nDate: ${new Date().toLocaleDateString()}\nSales goal: ${money(state.goal)}\nActual sales: ${money(state.sales)}\nGoal achievement: ${$('achievement').textContent}\nLabor: ${state.labor||'—'}%\nShrink / spoilage: ${money(state.shrink)}\nOut of stocks: ${state.outs||'—'}\nCustomer complaints: ${state.complaints||'—'}\nConference call: ${state.calltime||'Not set'} — ${state.calltopic||''}\nCall-ins: ${callInSummary()}\nNotes: ${state.reportnotes||state.notes||'—'}`;navigator.clipboard?.writeText(s).then(()=>alert('Daily report copied.')).catch(()=>prompt('Copy your report:',s))};
 const d=new Date();$('todayDate').textContent=d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});const timeEl=$('currentTime');if(timeEl)timeEl.textContent=d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
 const coachDateInput=$('coachDate');if(coachDateInput&&!coachDateInput.value)coachDateInput.value=new Date().toISOString().slice(0,10);
@@ -2296,6 +2307,9 @@ const _renderTasksWithSnapshot=renderTasks;renderTasks=function(){_renderTasksWi
 renderAll();
 renderTasks();
 renderStoreSnapshot();
+
+/* Start in inline-tile mode when the Home dashboard is the active panel. */
+if(document.getElementById('today')?.classList.contains('active'))document.body.classList.add('mobile-home-screen');
 
 /* Mobile section drawer controls. */
 function closeMobileNav(){
