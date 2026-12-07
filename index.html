@@ -702,6 +702,18 @@ html[data-theme="dark"] select option:checked{background:#2c8753!important;color
 }
 
 </style>
+<style id="snapshot-action-tile-style">
+#storeSnapshot .snapshot-action{appearance:none;-webkit-appearance:none;display:block;width:100%;min-width:0;text-align:left;font:inherit;color:inherit;cursor:pointer;position:relative;transition:transform .16s ease,border-color .16s ease,background .16s ease}
+#storeSnapshot .snapshot-action:hover{transform:translateY(-2px);border-color:var(--accent,#7c72ff);background:var(--surface-raised,var(--surface))}
+#storeSnapshot .snapshot-action:active{transform:scale(.985)}
+#storeSnapshot .snapshot-action:focus-visible{outline:2px solid var(--accent,#8b83ff);outline-offset:3px}
+#storeSnapshot .snapshot-action-hint{float:right;font-size:10px;font-weight:700;opacity:.68;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){#storeSnapshot .snapshot-action{transition:none}}
+#storeSnapshot .snapshot-checklist{padding-bottom:14px!important;}
+#storeSnapshot .snapshot-checklist .snapshot-progress{position:static;left:auto;right:auto;bottom:auto;width:100%;height:9px;margin:9px 0 0;}
+#storeSnapshot .snapshot-checklist .snapshot-sales-foot{position:static;display:flex;justify-content:flex-end;right:auto;bottom:auto;margin-top:4px;line-height:1.1;}
+#storeSnapshot .snapshot-checklist .snapshot-sales-foot span+span{display:none;}
+</style>
 </head>
 <body>
 <header class="manager-header"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M5 9h8l6 34h31l7-24H17M23 50a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm25 0a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM21 25h34M23 34h29" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="brand-copy"><h1>Grocery Store Manager</h1><div class="brand-subtitle">Store Operations Dashboard</div><div class="header-meta"><span id="todayDate"></span><span id="currentTime"></span></div></div><span class="store-status" title="Dashboard ready" aria-label="Dashboard ready"></span></header>
@@ -741,14 +753,14 @@ html[data-theme="dark"] select option:checked{background:#2c8753!important;color
 <div class="card" id="storeSnapshot" data-home-widget="snapshot">
 <div class="reference-section-title"><span class="section-symbol">▥</span><div><div class="section-kicker">STORE SNAPSHOT</div><h2>Today</h2></div><span class="pill" id="snapshotDate"></span></div>
 <div class="snapshot-metrics">
-<button type="button" class="metric snapshot-scheduled-link" onclick="goTab('schedule')" aria-label="View today\'s schedule"><div class="muted">Scheduled · View schedule</div><div class="value" id="snapshotAssociates">0</div></button>
-<div class="metric"><div class="muted">Open tasks</div><div class="value" id="snapshotOpenTasks">0</div></div>
-<div class="metric"><div class="muted">Overdue</div><div class="value" id="snapshotOverdueTasks">0</div></div>
-<div class="metric snapshot-sales"><div class="muted">Sales Today</div><div class="value" id="snapshotSalesGoal">$0</div><div class="snapshot-progress"><span id="snapshotSalesBar"></span></div><div class="snapshot-sales-foot"><span id="snapshotSalesPct">0%</span><span>of goal</span></div></div>
+<button type="button" class="metric snapshot-action snapshot-scheduled-link" onclick="goTab('schedule')" aria-label="View today's schedule"><div class="muted">Scheduled <span class="snapshot-action-hint">View schedule ↗</span></div><div class="value" id="snapshotAssociates">0</div></button>
+<button type="button" class="metric snapshot-action" onclick="goTab('tasks')" aria-label="View open tasks"><div class="muted">Open tasks <span class="snapshot-action-hint">View tasks ↗</span></div><div class="value" id="snapshotOpenTasks">0</div></button>
+<button type="button" class="metric snapshot-action" onclick="goTab('tasks')" aria-label="Review overdue tasks"><div class="muted">Overdue <span class="snapshot-action-hint">Review tasks ↗</span></div><div class="value" id="snapshotOverdueTasks">0</div></button>
+<button type="button" class="metric snapshot-action snapshot-checklist" onclick="goToNextIncompleteChecklist()" aria-label="Open next incomplete checklist"><div class="muted">Checklist completed <span class="snapshot-action-hint" id="snapshotChecklistHint">Open opening ↗</span></div><div class="value" id="snapshotChecklistMetric">0 / 0</div><div class="snapshot-progress"><span id="snapshotChecklistBar"></span></div><div class="snapshot-sales-foot"><span id="snapshotChecklistPct">0%</span></div></button>
 </div>
-<div class="snapshot-section"><strong>Tasks to follow up</strong><div id="snapshotTasks" class="snapshot-list"><span class="muted">No open tasks.</span></div></div>
+<div hidden aria-hidden="true" id="snapshotTasks"></div>
 </div>
-<div class="card" id="dueCard" data-home-widget="due" style="display:none"><div class="row"><h2>Needs attention</h2><span class="pill warn" id="dueCount">0</span></div><div id="dueList"></div></div><div class="card operations-card" id="todayOperations" data-home-widget="operations"><div class="reference-section-title"><span class="section-symbol green">▦</span><div><div class="section-kicker">STORE EXECUTION</div><h2>Today's Operations</h2></div></div><div class="operations-stats"><div><strong id="snapshotChecklistDone">0</strong><span>Checklist items completed</span></div><div><strong id="snapshotTaskOpen">0</strong><span>Open tasks</span></div><div><strong id="snapshotTaskOverdue">0</strong><span>Overdue tasks</span></div></div></div>
+<div class="card" id="dueCard" data-home-widget="due" style="display:none"><div class="row"><h2>Needs attention</h2><span class="pill warn" id="dueCount">0</span></div><div id="dueList"></div></div><div hidden aria-hidden="true"><span id="snapshotChecklistDone">0</span><span id="snapshotTaskOpen">0</span><span id="snapshotTaskOverdue">0</span><span id="snapshotSalesGoal">$0</span><span id="snapshotSalesPct">0%</span><span id="snapshotSalesBar"></span></div>
 <div class="dashboard-lower-grid" data-home-widget="performance">
  <div class="card sales-performance-card" id="salesPerformance">
   <div class="reference-section-title"><span class="section-symbol pink">↗</span><div><div class="section-kicker">DAILY RESULTS</div><h2>Sales Performance</h2></div></div>
@@ -757,15 +769,12 @@ html[data-theme="dark"] select option:checked{background:#2c8753!important;color
   <div class="sales-history" id="salesHistory"><span class="muted">No recent sales history recorded.</span></div>
   <button type="button" class="secondary sales-link" onclick="goTab('report')">Open Sales &amp; report →</button>
  </div>
- <div class="card department-status-card" id="departmentStatus">
-  <div class="reference-section-title"><span class="section-symbol green">▣</span><div><div class="section-kicker">STAFFING OVERVIEW</div><h2>Department Status</h2></div><button type="button" class="secondary" onclick="goTab('schedule')">View schedule →</button></div>
-  <div id="departmentStatusList"><p class="muted">Import today's schedule to see department staffing.</p></div>
- </div>
+ <div hidden aria-hidden="true" id="departmentStatus"><div id="departmentStatusList"></div></div>
 </div>
 <div class="card workspace-alerts" id="workspaceAlertCenter"><div class="row"><h2>Priority alert center</h2><span class="pill warn" id="workspaceAlertTotal">0</span></div><div id="workspaceAlertList"></div></div><div class="card" id="workspaceActivityCard"><div class="row"><h2>Recent activity &amp; records</h2><span class="small">Saved records</span></div><div id="workspaceActivityList"></div></div>
-<div class="card warnbox" id="backupBanner" data-home-widget="backup" style="display:none"><strong id="backupBannerText"></strong><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="primary" id="backupNowBtn" type="button">Back up now</button><button class="secondary" id="backupLaterBtn" type="button">Remind me tomorrow</button></div></div>
+<div class="card warnbox" id="backupBanner" data-home-widget="backup" style="display:none"><strong id="backupBannerText"></strong><p class="small" style="margin:8px 0 0">Open Data Protection below to download or restore a backup.</p></div>
 </div></div>
-<div hidden aria-hidden="true"><div class="card"><div class="row"><h2>Daily performance</h2><span id="overall">0% complete</span></div><div id="overallbar"></div><span id="goalDisplay"></span><span id="salesDisplay"></span><span id="salesGap"></span></div><div class="card"><input id="priority"><button id="addPriority" type="button">Add priority</button><div id="priorityList"></div></div><textarea id="quicknotes"></textarea></div>
+<div hidden aria-hidden="true"><div class="card"><div class="row"><h2>Daily performance</h2><span id="overall">0% complete</span></div><div id="overallbar"></div><span id="goalDisplay"></span><span id="salesDisplay"></span><span id="salesGap"></span></div><div class="card"><input id="priority"><button id="addPriority" type="button">Add priority</button><div id="priorityList"></div></div><textarea id="quicknotes"></textarea><button id="backupNowBtn" type="button" hidden></button><button id="backupLaterBtn" type="button" hidden></button></div>
 </section>
 <section class="panel" id="morningcall">
 <div class="card">
@@ -1539,6 +1548,12 @@ function renderStoreSnapshot(){
  const checklistTotal=['opening','midday','closing'].reduce((n,g)=>n+groups[g].length,0);
  const checklistDone=Object.keys(state.checks||{}).filter(k=>state.checks[k]&&/^(opening|midday|closing)-/.test(k)).length;
  $('snapshotChecklistDone').textContent=checklistDone+' / '+checklistTotal;
+ const checklistPct=checklistTotal?Math.round(checklistDone/checklistTotal*100):0;
+ const checklistMetric=$('snapshotChecklistMetric');if(checklistMetric)checklistMetric.textContent=checklistDone+' / '+checklistTotal;
+ const checklistBar=$('snapshotChecklistBar');if(checklistBar)checklistBar.style.width=checklistPct+'%';
+ const checklistPctEl=$('snapshotChecklistPct');if(checklistPctEl)checklistPctEl.textContent=checklistPct+'%';
+ const nextChecklist=nextIncompleteChecklist(),checklistHint=$('snapshotChecklistHint');if(checklistHint)checklistHint.textContent='Open '+nextChecklist+' ↗';
+ const checklistButton=document.querySelector('#storeSnapshot .snapshot-checklist');if(checklistButton)checklistButton.setAttribute('aria-label','Open '+nextChecklist+' checklist');
  $('snapshotTaskOpen').textContent=String(open.length);
  $('snapshotTaskOverdue').textContent=String(late.length);
  $('salesPerformanceValue').textContent=money(sales);
@@ -2055,7 +2070,7 @@ $('importEmployeesBtn').onclick=()=>{if($('employeeImportPanel').style.display==
    let sched=[],photos=[];
    try{sched=await dbAll();}catch(e){}
    try{photos=await tPhotoAll();}catch(e){}
-   const payload={app:'grocery-manager',version:1,saved:new Date().toISOString(),state:JSON.parse(localStorage.getItem(key)||'{}'),schedules:await enc(sched),taskPhotos:await enc(photos)};
+   const payload={app:'grocery-manager',version:1,saved:new Date().toISOString(),state:JSON.parse(localStorage.getItem(key)||'{}'),schedules:await enc(sched),taskPhotos:await enc(photos),dailyCloseouts:JSON.parse(localStorage.getItem('gsmDailyCloseoutsV1')||'{}')};
    const blob=new Blob([JSON.stringify(payload)],{type:'application/json'});
    const a=document.createElement('a');a.href=URL.createObjectURL(blob);
    a.download='grocery-manager-backup-'+localDayStamp()+'.json';
@@ -2073,6 +2088,7 @@ $('importEmployeesBtn').onclick=()=>{if($('employeeImportPanel').style.display==
    if(!confirm('Replace everything in this browser with the backup from '+(p.saved?new Date(p.saved).toLocaleString():'this file')+'?'))return;
    status('Restoring…');
    localStorage.setItem(key,JSON.stringify(p.state));
+   localStorage.setItem('gsmDailyCloseoutsV1',JSON.stringify(p.dailyCloseouts||{}));
    const sched=await dec(p.schedules||[]);
    for(const r of sched)await dbPut(r);
    const photos=await dec(p.taskPhotos||[]);
@@ -2230,6 +2246,8 @@ applyLocks();
 /* ---- v2.1: needs-attention, overdue tasks, weekly report, trends, display ---- */
 const clip=(t,n)=>{t=String(t||'');return t.length>n?t.slice(0,n-1)+'\u2026':t;};
 function goTab(id){const b=document.querySelector('.nav button[data-tab="'+id+'"]');if(b)b.click();}
+function nextIncompleteChecklist(){for(const g of ['opening','midday','closing']){if((groups[g]||[]).some((_,i)=>!state.checks[g+'-'+i]))return g;}return 'closing';}
+function goToNextIncompleteChecklist(){goTab(nextIncompleteChecklist());}
 function taskOverdue(t){
  if(!t||t.done||!t.due)return false;
  const created=ymdLocal(new Date(t.created||Date.now()));
@@ -2687,6 +2705,86 @@ document.querySelectorAll('.nav-group [data-tab]').forEach(tab=>{
 
 
 
+<script id="gsm-phase10-manager-tools">
+(function(){
+ const $=id=>document.getElementById(id),home=$('today');if(!home)return;
+ const go=id=>goTab(id),day=()=>ymd(new Date()),cash=v=>money(v),main=home.querySelector('.home-dashboard-main'),anchor=$('workspaceAlertCenter');if(!main)return;
+ const defs=[['gsm10Staffing','Staffing & coverage','PEOPLE OPERATIONS','▦'],['gsm10Closeout','Daily manager closeout','SHIFT HANDOFF','✓'],['gsm10Backup','Data protection','BACKUP STATUS','⬡']];
+ defs.forEach(([id,title,kicker,icon])=>{if($(id))return;const n=document.createElement('section');n.id=id;n.dataset.homeWidget=id;n.className='card gsm10-card';n.innerHTML='<div class="reference-section-title"><span class="section-symbol green">'+icon+'</span><div><div class="section-kicker">'+kicker+'</div><h2>'+title+'</h2></div></div><div class="gsm10-content"></div>';main.insertBefore(n,anchor||null);});
+ const css='.gsm10-content{display:grid;gap:10px}.gsm10-statgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gsm10-stat{padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}.gsm10-stat strong{display:block;font-size:20px}.gsm10-stat span,.gsm10-notehelp{display:block;color:var(--muted);font-size:12px;margin-top:3px}.gsm10-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}.gsm10-good{color:var(--green);font-weight:700}.gsm10-warn{color:#e5a93c;font-weight:700}.gsm10-bad{color:var(--red);font-weight:700}.gsm10-actions{display:flex;gap:8px;flex-wrap:wrap}.gsm10-actions button{flex:1;min-width:110px}.gsm10-checks{display:grid;gap:8px}.gsm10-checks label{display:flex;align-items:flex-start;gap:9px;margin:0;font-size:13px}.gsm10-checks input{width:18px;height:18px;flex:none;margin:1px 0 0}.gsm10-note{width:100%;min-height:70px}@media(max-width:979px){.gsm10-stat strong{font-size:18px}.gsm10-actions button{min-height:42px}}@media print{body>*{visibility:hidden!important}#gsm10Closeout,#gsm10Closeout *{visibility:visible!important}#gsm10Closeout{position:absolute!important;top:0;left:0;width:100%;background:white!important;color:black!important}#gsm10Closeout button{display:none!important}}';
+ const st=document.createElement('style');st.id='gsm10-style';st.textContent=css;document.head.append(st);
+ const root=id=>$(id).querySelector('.gsm10-content');
+ function row(r,a,b,cls,fn){const n=document.createElement(fn?'button':'div');n.className='gsm10-row';if(fn){n.type='button';n.style.cssText='width:100%;text-align:left;background:transparent;color:inherit;border:0';n.onclick=fn;}const x=document.createElement('span'),y=document.createElement('strong');x.textContent=a;y.textContent=b;if(cls)y.className=cls;n.append(x,y);r.append(n);}
+ function stats(r,items){const g=document.createElement('div');g.className='gsm10-statgrid';items.forEach(([v,l])=>{const d=document.createElement('div');d.className='gsm10-stat';const a=document.createElement('strong'),b=document.createElement('span');a.textContent=v;b.textContent=l;d.append(a,b);g.append(d);});r.append(g);}
+ function hours(t){const m=String(t||'').replace(/–/g,'-').match(/(\d{1,2}:\d{2}\s?[AP]M)\s*-\s*(\d{1,2}:\d{2}\s?[AP]M)/i);if(!m)return 0;let a=timeToMin(m[1]),b=timeToMin(m[2]);if(a===99999||b===99999)return 0;if(b<=a)b+=1440;return (b-a)/60;}
+ function staffing(){
+  const deptRoot=$('departmentStatusList');if(deptRoot)deptRoot.remove();
+  const r=root('gsm10Staffing');r.innerHTML='';const roster=rosterFor(day());
+  if(!roster){const p=document.createElement('p');p.className='muted';p.textContent='Import a schedule to see staffing coverage and weekly shift estimates.';r.append(p);row(r,'Open schedule','View','',()=>go('schedule'));if(deptRoot){const h=document.createElement('h3');h.textContent='Department coverage';h.style.margin='10px 0 0';r.append(h,deptRoot);}return;}
+  const people=[];roster.order.forEach(d=>(roster.groups[d]||[]).forEach(p=>people.push(p)));
+  const absent=people.filter(p=>{const c=callinForPerson(p);return c&&c.type!=='tardy';}),tardy=people.filter(p=>{const c=callinForPerson(p);return c&&c.type==='tardy';});
+  const affected=roster.order.filter(d=>(roster.groups[d]||[]).some(p=>{const c=callinForPerson(p);return c&&c.type!=='tardy';}));
+  stats(r,[[people.length,'Scheduled today'],[people.length-absent.length,'Scheduled after call-ins'],[absent.length,'Call-ins affecting coverage'],[tardy.length,'Tardy records']]);
+  row(r,'Departments affected',affected.join(', ')||'None identified',affected.length?'gsm10-warn':'gsm10-good',()=>go('schedule'));
+  const now=new Date(),ws=new Date(now);ws.setDate(now.getDate()-now.getDay());ws.setHours(0,0,0,0);const we=new Date(ws);we.setDate(ws.getDate()+6);
+  const dates=(roster.rec.grid.dates||[]).filter(d=>{const x=new Date(d+'T00:00:00');return x>=ws&&x<=we;}),totals={};
+  (roster.rec.grid.rows||[]).forEach(p=>{let h=0;dates.forEach(d=>(p.shifts[d]||[]).forEach(sh=>h+=hours(sh.t)));if(h)totals[p.name]=h;});
+  const risk=Object.entries(totals).filter(x=>x[1]>=35).sort((a,b)=>b[1]-a[1]);
+  row(r,'Weekly hours estimate',dates.length>=5?(risk.length?risk.length+' associate(s) at 35+ hrs':'No 35+ hr schedules found'):'Full week schedule needed',risk.length?'gsm10-warn':'');
+  risk.slice(0,4).forEach(([n,h])=>row(r,n,h.toFixed(1)+' hrs',h>=40?'gsm10-bad':'gsm10-warn'));
+  const note=document.createElement('p');note.className='gsm10-notehelp';note.textContent='Estimates use imported shifts, not actual timeclock or payroll data.';r.append(note);
+  const b=document.createElement('button');b.className='secondary';b.textContent='Review schedule';b.onclick=()=>go('schedule');r.append(b);
+  if(deptRoot){const h=document.createElement('h3');h.textContent='Department coverage';h.style.margin='10px 0 0';r.append(h,deptRoot);}
+ }
+ function salesIntel(){
+  const card=$('salesPerformance');if(!card)return;
+  let extra=$('gsm10SalesComparison');if(!extra){extra=document.createElement('div');extra.id='gsm10SalesComparison';extra.className='gsm10-statgrid';const history=$('salesHistory');if(history)history.insertAdjacentElement('afterend',extra);else card.append(extra);}
+  extra.innerHTML='';
+  const rows=histRows(),y=new Date();y.setDate(y.getDate()-1);const prev=rows.find(x=>x.date===ymd(y)),last=rows.filter(x=>x.date<day()).slice(-7),avg=last.length?last.reduce((n,x)=>n+(Number(x.sales)||0),0)/last.length:0,sales=Number(state.sales)||0,goal=Number(state.goal)||0,pct=goal?Math.round(sales/goal*100):0;
+  stats(extra,[[prev?((sales-(Number(prev.sales)||0)>=0?'+':'')+cash(sales-(Number(prev.sales)||0))):'—','Vs. yesterday'],[last.length?cash(avg):'—','Prior 7-day average']]);
+  let note=$('gsm10SalesNote');if(!note){note=document.createElement('p');note.id='gsm10SalesNote';note.className='gsm10-notehelp';extra.insertAdjacentElement('afterend',note);}
+  note.textContent='Sales intelligence · '+(goal?'Daily goal progress: '+pct+'% · ':'Goal not entered · ')+(prev?'Compared with yesterday':'No prior-day sales entry')+'. Based on saved sales entries.';
+ }
+ const ck='gsmDailyCloseoutsV1',getClose=()=>{try{return JSON.parse(localStorage.getItem(ck)||'{}')}catch(e){return {}; }},putClose=x=>localStorage.setItem(ck,JSON.stringify(x));
+ function closeout(){
+  const r=root('gsm10Closeout');r.innerHTML='';const open=state.tasks.filter(t=>!t.done),late=open.filter(taskOverdue),roster=rosterFor(day()),data={date:day(),sales:Number(state.sales)||0,goal:Number(state.goal)||0,open:open.length,overdue:late.length,checklistDone:Object.keys(state.checks||{}).filter(k=>state.checks[k]&&/^(opening|midday|closing)-/.test(k)).length,checklistTotal:['opening','midday','closing'].reduce((n,g)=>n+groups[g].length,0),scheduled:roster?roster.order.reduce((n,d)=>n+roster.groups[d].length,0):null,callIns:state.callIns.length,inventory:state.stock.length,conditions:state.conditions.length},saved=getClose()[day()]||{},checks=saved.checks||{};
+  stats(r,[[data.checklistDone+'/'+data.checklistTotal,'Checklist complete'],[data.overdue,'Overdue tasks'],[data.callIns,'Call-ins'],[data.inventory+data.conditions,'Store follow-ups']]);
+  const list=document.createElement('div');list.className='gsm10-checks';[['sales','Review sales and goal progress'],['staff','Review staffing and call-in coverage'],['tasks','Review open and overdue tasks'],['stock','Review inventory and store conditions']].forEach(([id,label])=>{const l=document.createElement('label'),c=document.createElement('input'),t=document.createElement('span');c.type='checkbox';c.checked=!!checks[id];t.textContent=label;c.onchange=()=>{const all=getClose(),v=all[day()]||{checks:{}};v.checks=v.checks||{};v.checks[id]=c.checked;all[day()]=v;putClose(all);};l.append(c,t);list.append(l);});r.append(list);
+  const note=document.createElement('textarea');note.className='gsm10-note';note.placeholder='Manager notes, unresolved issues, handoff details…';note.value=saved.notes||'';note.onchange=()=>{const all=getClose(),v=all[day()]||{checks:{}};v.notes=note.value;all[day()]=v;putClose(all);};r.append(note);
+  const actions=document.createElement('div');actions.className='gsm10-actions';const saveBtn=document.createElement('button');saveBtn.className='primary';saveBtn.textContent='Save closeout';saveBtn.onclick=()=>{const all=getClose();all[day()]={...all[day()],...data,checks:Object.fromEntries(Array.from(list.querySelectorAll('input')).map((c,i)=>[['sales','staff','tasks','stock'][i],c.checked])),notes:note.value,savedAt:new Date().toISOString()};putClose(all);status.textContent='Daily closeout saved on this device.';};
+  const print=document.createElement('button');print.className='secondary';print.textContent='Print closeout';print.onclick=()=>{const all=getClose(),v=all[day()]||{...data};v.notes=note.value;all[day()]=v;putClose(all);window.print();};actions.append(saveBtn,print);r.append(actions);
+  const status=document.createElement('p');status.className='gsm10-notehelp';status.textContent=saved.savedAt?'Last saved '+new Date(saved.savedAt).toLocaleString():'Not saved yet today';r.append(status);
+ }
+ function backup(){
+  const r=root('gsm10Backup');r.innerHTML='';const last=Number(state.lastBackup)||0,age=last?Math.floor((Date.now()-last)/86400000):null;
+  row(r,'Last backup export',last?new Date(last).toLocaleString():'Never',age===null?'gsm10-warn':age>=7?'gsm10-bad':'gsm10-good');row(r,'Backup age',age===null?'No backup recorded':age===0?'Today':age+' days',age===null||age>=7?'gsm10-warn':'gsm10-good');
+  const p=document.createElement('p');p.className='gsm10-notehelp';p.textContent=($('persistInfo')&&$('persistInfo').textContent)||'Checking browser storage protection…';r.append(p);
+  const note=document.createElement('p');note.className='gsm10-notehelp';note.textContent='Data stays in this browser. Keep the downloaded backup file somewhere safe; this is not cloud synchronization.';r.append(note);
+  const actions=document.createElement('div');actions.className='gsm10-actions';const b=document.createElement('button');b.className='primary';b.textContent='Download backup';b.onclick=()=>$('exportBackup').click();const c=document.createElement('button');c.className='secondary';c.textContent='Restore backup';c.onclick=()=>$('importBackupBtn').click();actions.append(b,c);r.append(actions);
+ }
+ function priority(){
+  const r=$('workspaceAlertList');if(!r)return;r.innerHTML='';const open=state.tasks.filter(t=>!t.done),late=open.filter(taskOverdue),due=open.filter(t=>t.due&&!taskOverdue(t)),coaching=coachingDue(),entries=[];
+  late.forEach(t=>entries.push(['Overdue task',t.name||'Task',t.text||'','tasks','gsm10-bad']));
+  coaching.forEach(x=>entries.push(['Coaching follow-up',x.associate||'Associate','Due '+x.followup,'coaching','gsm10-warn']));
+  due.forEach(t=>entries.push(['Due today',t.name||'Task',(t.text||'')+' · '+tFmt(t.due),'tasks','gsm10-warn']));
+  if(state.callIns.length)entries.push(['Staffing call-ins',state.callIns.length+' attendance record(s)','Review coverage and notes','callins','gsm10-warn']);
+  if(state.stock.length)entries.push(['Inventory follow-ups',state.stock.length+' item(s)','Review replenishment and ownership','inventory','gsm10-warn']);
+  if(state.conditions.length)entries.push(['Store conditions',state.conditions.length+' record(s)','Review safety and repair follow-ups','inventory','gsm10-warn']);
+  $('workspaceAlertTotal').textContent=entries.length+' item'+(entries.length===1?'':'s');
+  if(!entries.length){const p=document.createElement('p');p.className='muted';p.textContent='Nothing is currently flagged for follow-up.';r.append(p);return;}
+  entries.slice(0,12).forEach(x=>{const b=document.createElement('button');b.type='button';b.className='workspace-alert-row';b.style.cssText='width:100%;text-align:left;background:transparent;color:inherit;border:0';const left=document.createElement('div'),title=document.createElement('strong'),detail=document.createElement('div'),open=document.createElement('strong');title.textContent=x[1];detail.className='muted';detail.textContent=x[0]+' · '+x[2];open.className=x[4];open.textContent='Open';left.append(title,detail);b.append(left,open);b.onclick=()=>go(x[3]);r.append(b);});
+ }
+ function render10(){staffing();salesIntel();closeout();backup();priority();const a=$('workspaceActivityList');if(a)a.querySelectorAll('.workspace-activity').forEach(n=>{n.setAttribute('role','button');n.tabIndex=0;n.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();n.click();}};});}
+ const old=window.renderAll;if(typeof old==='function')window.renderAll=function(){old.apply(this,arguments);render10();};
+ const oldSnap=window.renderStoreSnapshot;if(typeof oldSnap==='function')window.renderStoreSnapshot=function(){oldSnap.apply(this,arguments);render10();};
+ const oldTasks=window.renderTasks;if(typeof oldTasks==='function')window.renderTasks=function(){oldTasks.apply(this,arguments);render10();};
+ render10();document.addEventListener('visibilitychange',()=>{if(!document.hidden)render10();});
+ const util=$('utilities');if(util&&!$('gsmRememberSection')){const box=document.createElement('div');box.className='card';box.innerHTML='<h2>Navigation preference</h2><label style="display:flex;align-items:center;gap:9px"><input id="gsmRememberSection" type="checkbox" style="width:18px"> Remember the last section I visited</label><p class="small">When enabled, reopen the last section on this browser. Home remains available from the Home shortcut.</p>';util.prepend(box);}
+ const remember=$('gsmRememberSection'),pref='gsmRememberSectionV1';if(remember){remember.checked=localStorage.getItem(pref)==='1';remember.onchange=()=>localStorage.setItem(pref,remember.checked?'1':'0');}
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tab]');if(b&&remember&&remember.checked){const id=b.getAttribute('data-tab');if(id&&id!=='today')localStorage.setItem('gsmLastSectionV1',id);}},true);
+ if(remember&&remember.checked){const last=localStorage.getItem('gsmLastSectionV1');if(last&&last!=='today'&&$(last)&&document.querySelector('.nav button[data-tab="'+last+'"]'))setTimeout(()=>go(last),350);}
+})();
+</script>
 <style id="gsm-custom-select-styles">
 .gsm-select{position:relative;display:block;width:100%;min-width:0}
 .gsm-select-native{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
