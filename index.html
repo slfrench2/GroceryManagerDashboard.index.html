@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Store Manager">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Grocery Store Manager</title>
-<script>(function(){try{var p=JSON.parse(localStorage.getItem('gsmPrefs')||'{}'),d=document.documentElement,t=p.theme||'auto';var dark=t==='dark'||(t==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);d.setAttribute('data-theme',dark?'dark':'light');d.setAttribute('data-text',p.text||'normal');}catch(e){}})();</script>
+<script>(function(){try{var p=JSON.parse(localStorage.getItem('gsmPrefs')||'{}'),d=document.documentElement,t=p.theme||'dark';var dark=t==='dark'||(t==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);d.setAttribute('data-theme',dark?'dark':'light');d.setAttribute('data-text',p.text||'normal');}catch(e){}})();</script>
 <style>
 :root{--green:#173d2b;--green2:#246443;--bg:#f3f6f3;--card:#fff;--ink:#17231b;--muted:#68756d;--line:#e0e8e1;--amber:#a96308;--red:#b42318;--surface:#fff;--soft:#eef4ef}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -265,6 +265,95 @@ table{max-width:100%}
 }
 [data-theme="dark"] .card{box-shadow:0 6px 20px #0003}
 [data-theme="dark"] .nav button{border-color:#304638}
+
+
+/* Phase 4 dark retail visual system */
+:root{
+ --accent:#f04478;--focus-ring:#72e6a0;
+ --bg:#050506;--card:#20202d;--ink:#f5f5fa;--muted:#b2b2c2;
+ --line:#343445;--surface:#20202d;--soft:#29293a;
+ --green:#32df68;--green2:#28bd5a;--amber:#f5bd35;--red:#ff536b;
+ color-scheme:dark;
+}
+html[data-theme="dark"]{color-scheme:dark}
+[data-theme="dark"] body{background:#050506;color:#f5f5fa}
+[data-theme="dark"] header{
+ background:linear-gradient(115deg,#050506 0%,#11111b 58%,#1d1c2b 100%);
+ border-bottom:1px solid #343445;box-shadow:0 7px 24px #0008
+}
+[data-theme="dark"] header .eyebrow{color:#54e889}
+[data-theme="dark"] header p{color:#c2c2d0}
+[data-theme="dark"] .nav button{
+ background:linear-gradient(145deg,#292938,#1d1d29);color:#e9e9f2;
+ border:1px solid #373748;border-radius:14px;box-shadow:0 4px 12px #0005;
+ font-weight:750
+}
+[data-theme="dark"] .nav button.active{
+ background:linear-gradient(145deg,#3b2637,#282334);border-color:#ed4779;
+ color:#ff6b91;box-shadow:inset 0 0 0 1px #ed477944,0 4px 14px #0006
+}
+[data-theme="dark"] .card{
+ background:linear-gradient(145deg,#242433,#1b1b27);
+ border:1px solid #353546;border-radius:19px;
+ box-shadow:0 7px 22px #0006
+}
+[data-theme="dark"] .card h2{color:#f7f7fb}
+[data-theme="dark"] .metric,
+[data-theme="dark"] .snapshot-metrics .metric{
+ background:linear-gradient(145deg,#2d2d40,#222232);
+ border:1px solid #3b3b50;border-radius:16px
+}
+[data-theme="dark"] .metric .value,
+[data-theme="dark"] .snapshot-metrics .value{color:#fff}
+[data-theme="dark"] .snapshot-scheduled-link{border-left:4px solid #39df70!important}
+[data-theme="dark"] .snapshot-scheduled-link:hover{background:#303044}
+[data-theme="dark"] .snapshot-row{
+ background:#171720;border-color:#363646;border-radius:12px;color:#f0f0f6
+}
+[data-theme="dark"] .task-item,[data-theme="dark"] .sched-entry{
+ background:#20202e;border-color:#3b3b4d;border-radius:15px
+}
+[data-theme="dark"] .task{border-top-color:#383848}
+[data-theme="dark"] .task strong{color:#c5c5d2}
+[data-theme="dark"] .pill{background:#17472b;color:#7cf0a0}
+[data-theme="dark"] .pill.warn{background:#4b3914;color:#ffd36b}
+[data-theme="dark"] .pill.bad{background:#4b202a;color:#ff9aaa}
+[data-theme="dark"] .progress{background:#3a3a4c}
+[data-theme="dark"] .bar{background:linear-gradient(90deg,#26c85b,#61ef88)}
+[data-theme="dark"] input,[data-theme="dark"] textarea,[data-theme="dark"] select{
+ background:#15151f;border-color:#414154;color:#f5f5fa;border-radius:12px
+}
+[data-theme="dark"] label{color:#d0d0dc}
+[data-theme="dark"] button.primary{
+ background:linear-gradient(100deg,#20b957,#35d96b);color:#07130b;
+ border-radius:13px;box-shadow:0 4px 15px #1bc45b33
+}
+[data-theme="dark"] button.secondary{
+ background:#292939;color:#ededf5;border-color:#48485b;border-radius:12px
+}
+[data-theme="dark"] button.danger{color:#ff9aaa;border-color:#713744}
+[data-theme="dark"] .callbox,[data-theme="dark"] .warnbox{
+ background:#3a2b16;border-color:#8a6426;color:#ffe1a0
+}
+[data-theme="dark"] .teamsbox{background:#25243c;border-color:#55518b}
+[data-theme="dark"] .editing-banner{background:#3a2b16;border-color:#8a6426}
+[data-theme="dark"] footer{
+ background:#101018ed;color:#b8b8c8;border-top:1px solid #3a3a4b;
+ backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)
+}
+[data-theme="dark"] .day-choice{background:#20202d;color:#ededf5;border-color:#414154}
+[data-theme="dark"] .day-choice:has(input:checked){background:#173c27;border-color:#35b866}
+[data-theme="dark"] .meeting-link{color:#c2c2d0}
+[data-theme="dark"] a.call-link{color:#65e991}
+[data-theme="dark"] .photo-thumb{background:#242433;border-color:#414154}
+[data-theme="dark"] .coaching-record,[data-theme="dark"] .callin-entry,
+[data-theme="dark"] .event-item{border-top-color:#383848}
+[data-theme="dark"] table th,[data-theme="dark"] table td{border-color:#383848}
+[data-theme="dark"] ::selection{background:#ed4779;color:#fff}
+@media(max-width:599px){
+ [data-theme="dark"] .nav button{min-height:48px;border-radius:13px;padding:10px 4px}
+ [data-theme="dark"] .card{border-radius:17px}
+}
 
 </style>
 </head>
@@ -1881,11 +1970,11 @@ $('weeklyCopy').onclick=()=>{const t=$('weeklyText').value;(navigator.clipboard?
 /* display preferences */
 function getPrefs(){try{return JSON.parse(localStorage.getItem('gsmPrefs')||'{}');}catch(e){return {};}}
 function applyPrefs(){
- const p=getPrefs(),t=p.theme||'auto',d=document.documentElement;
+ const p=getPrefs(),t=p.theme||'dark',d=document.documentElement;
  const dark=t==='dark'||(t==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
  d.setAttribute('data-theme',dark?'dark':'light');d.setAttribute('data-text',p.text||'normal');
 }
-$('prefTheme').value=getPrefs().theme||'auto';$('prefText').value=getPrefs().text||'normal';
+$('prefTheme').value=getPrefs().theme||'dark';$('prefText').value=getPrefs().text||'normal';
 $('prefTheme').onchange=$('prefText').onchange=()=>{try{localStorage.setItem('gsmPrefs',JSON.stringify({theme:$('prefTheme').value,text:$('prefText').value}));}catch(e){}applyPrefs();};
 if(window.matchMedia){const mq=matchMedia('(prefers-color-scheme: dark)');if(mq.addEventListener)mq.addEventListener('change',applyPrefs);}
 
