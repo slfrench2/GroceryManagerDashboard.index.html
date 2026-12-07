@@ -140,7 +140,6 @@ a.call-link{display:inline-flex;align-items:center;gap:5px;color:var(--green2);f
 <div class="metric"><div class="muted">Overdue</div><div class="value" id="snapshotOverdueTasks">0</div></div>
 <div class="metric"><div class="muted">Sales goal</div><div class="value" id="snapshotSalesPct">0%</div></div>
 </div>
-<div class="snapshot-section"><strong>Today's shift lineup</strong><div id="snapshotShifts" class="snapshot-list"><span class="muted">No schedule loaded for today.</span></div></div>
 <div class="snapshot-section"><strong>Tasks to follow up</strong><div id="snapshotTasks" class="snapshot-list"><span class="muted">No open tasks.</span></div></div>
 </div>
 <div class="card" id="dueCard" style="display:none"><div class="row"><h2>Needs attention</h2><span class="pill warn" id="dueCount">0</span></div><div id="dueList"></div></div>
@@ -926,20 +925,7 @@ function renderStoreSnapshot(){
  $('snapshotSalesPct').textContent=pct+'%';
  $('snapshotSalesPct').style.color=pct>=100?'var(--green)':'';
  const shiftRoot=$('snapshotShifts');shiftRoot.innerHTML='';
- if(!shifts.length){const empty=document.createElement('div');empty.className='muted';empty.textContent='No schedule loaded for today.';shiftRoot.append(empty);}
- shifts.slice(0,8).forEach(item=>{
-  const row=document.createElement('div');row.className='snapshot-row';
-  const left=document.createElement('div'),name=document.createElement('strong');name.textContent=item.person.name;
-  const detail=document.createElement('div');detail.className='muted';detail.textContent=item.dept+(item.person.job?' · '+item.person.job:'');
-  left.append(name,detail);
-  const right=document.createElement('div');right.style.textAlign='right';right.style.flexShrink='0';
-  const time=document.createElement('strong');time.textContent=item.shift.t||'Time not listed';right.append(time);
-  const ci=callinForPerson(item.person);if(ci){const flag=document.createElement('div');flag.className='warn';flag.textContent=ci.type==='tardy'?'Tardy noted':'Call-in noted';right.append(flag);}
-  row.append(left,right);shiftRoot.append(row);
- });
- if(shifts.length>8){const more=document.createElement('div');more.className='muted';more.textContent='+'+(shifts.length-8)+' more scheduled associates';shiftRoot.append(more);}
- const taskRoot=$('snapshotTasks');taskRoot.innerHTML='';
- const follow=[...open].sort((a,b)=>(Number(taskOverdue(b))-Number(taskOverdue(a)))||String(a.due||'99:99').localeCompare(String(b.due||'99:99'))).slice(0,3);
+ if(!shifts.length){const empty=document.createElement('div');empty.className='muted';empty.textContent='No schedule loadeing(b.due||'99:99'))).slice(0,3);
  if(!follow.length){const empty=document.createElement('div');empty.className='muted';empty.textContent='No open tasks.';taskRoot.append(empty);}
  follow.forEach(t=>{
   const row=document.createElement('div');row.className='snapshot-row';
