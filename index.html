@@ -113,6 +113,16 @@ a.call-link{display:inline-flex;align-items:center;gap:5px;color:var(--green2);f
 .task-text{white-space:pre-wrap;font-size:14px;margin:6px 0 2px}
 .task-item .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 @media(min-width:600px){main{padding-top:20px}.nav button{font-size:14px;padding:12px}}
+
+.snapshot-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+.snapshot-metrics .metric{padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+.snapshot-metrics .value{font-size:21px}
+.snapshot-section{margin-top:14px}
+.snapshot-section>strong{display:block;font-size:14px;margin-bottom:7px}
+.snapshot-list{display:grid;gap:7px}
+.snapshot-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:9px 10px;border:1px solid var(--line);border-radius:9px;font-size:13px}
+.snapshot-row .muted{font-size:12px}
+.snapshot-row .warn{color:var(--red);font-weight:700}
 </style>
 </head>
 <body>
@@ -122,6 +132,17 @@ a.call-link{display:inline-flex;align-items:center;gap:5px;color:var(--green2);f
 <button class="active" data-tab="today">Today</button><button data-tab="opening">Opening</button><button data-tab="midday">Midday</button><button data-tab="closing">Closing</button><button data-tab="calendar">Calendar</button><button data-tab="schedule">Schedule</button><button data-tab="callins">Call-ins</button><button data-tab="people">Employees</button><button data-tab="tasks">Tasks</button><button data-tab="inventory">Inventory</button><button data-tab="report">Sales &amp; report</button><button data-tab="coaching">Coaching</button><button data-tab="utilities">Utilities</button>
 </div>
 <section class="panel active" id="today">
+<div class="card" id="storeSnapshot">
+<div class="row"><h2>Store snapshot</h2><span class="pill" id="snapshotDate"></span></div>
+<div class="snapshot-metrics">
+<div class="metric"><div class="muted">Scheduled</div><div class="value" id="snapshotAssociates">0</div></div>
+<div class="metric"><div class="muted">Open tasks</div><div class="value" id="snapshotOpenTasks">0</div></div>
+<div class="metric"><div class="muted">Overdue</div><div class="value" id="snapshotOverdueTasks">0</div></div>
+<div class="metric"><div class="muted">Sales goal</div><div class="value" id="snapshotSalesPct">0%</div></div>
+</div>
+<div class="snapshot-section"><strong>Today's shift lineup</strong><div id="snapshotShifts" class="snapshot-list"><span class="muted">No schedule loaded for today.</span></div></div>
+<div class="snapshot-section"><strong>Tasks to follow up</strong><div id="snapshotTasks" class="snapshot-list"><span class="muted">No open tasks.</span></div></div>
+</div>
 <div class="card" id="dueCard" style="display:none"><div class="row"><h2>Needs attention</h2><span class="pill warn" id="dueCount">0</span></div><div id="dueList"></div></div>
 <div class="card warnbox" id="backupBanner" style="display:none"><strong id="backupBannerText"></strong><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="primary" id="backupNowBtn" type="button">Back up now</button><button class="secondary" id="backupLaterBtn" type="button">Remind me tomorrow</button></div></div>
 <div class="card">
@@ -885,6 +906,50 @@ function rosterFor(dayKey){
  rec.grid.rows.forEach(r=>{const sh=r.shifts[dayKey];if(!sh||!sh.length)return;if(!groups[r.dept]){groups[r.dept]=[];order.push(r.dept);}groups[r.dept].push({name:r.name,job:r.job,shifts:sh});});
  order.forEach(d=>groups[d].sort((a,b)=>minStart(a)-minStart(b)||a.name.localeCompare(b.name)));
  return {rec,order,groups};
+}
+
+function renderStoreSnapshot(){
+ const root=$('storeSnapshot');if(!root)return;
+ const now=new Date(),dayKey=ymd(now),roster=rosterFor(dayKey);
+ $('snapshotDate').textContent=now.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+ const people=[],shifts=[];
+ if(roster){roster.order.forEach(dept=>(roster.groups[dept]||[]).forEach(person=>{
+  people.push(person);
+  (person.shifts||[]).forEach(shift=>shifts.push({person,dept,shift}));
+ }));}
+ shifts.sort((a,b)=>timeToMin((a.shift.t||'').split('–')[0])-timeToMin((b.shift.t||'').split('–')[0])||a.person.name.localeCompare(b.person.name));
+ const open=state.tasks.filter(t=>!t.done),late=open.filter(taskOverdue);
+ const goal=Number(state.goal)||0,sales=Number(state.sales)||0,pct=goal>0?Math.round(sales/goal*100):0;
+ $('snapshotAssociates').textContent=String(people.length);
+ $('snapshotOpenTasks').textContent=String(open.length);
+ $('snapshotOverdueTasks').textContent=String(late.length);
+ $('snapshotSalesPct').textContent=pct+'%';
+ $('snapshotSalesPct').style.color=pct>=100?'var(--green)':'';
+ const shiftRoot=$('snapshotShifts');shiftRoot.innerHTML='';
+ if(!shifts.length){const empty=document.createElement('div');empty.className='muted';empty.textContent='No schedule loaded for today.';shiftRoot.append(empty);}
+ shifts.slice(0,8).forEach(item=>{
+  const row=document.createElement('div');row.className='snapshot-row';
+  const left=document.createElement('div'),name=document.createElement('strong');name.textContent=item.person.name;
+  const detail=document.createElement('div');detail.className='muted';detail.textContent=item.dept+(item.person.job?' · '+item.person.job:'');
+  left.append(name,detail);
+  const right=document.createElement('div');right.style.textAlign='right';right.style.flexShrink='0';
+  const time=document.createElement('strong');time.textContent=item.shift.t||'Time not listed';right.append(time);
+  const ci=callinForPerson(item.person);if(ci){const flag=document.createElement('div');flag.className='warn';flag.textContent=ci.type==='tardy'?'Tardy noted':'Call-in noted';right.append(flag);}
+  row.append(left,right);shiftRoot.append(row);
+ });
+ if(shifts.length>8){const more=document.createElement('div');more.className='muted';more.textContent='+'+(shifts.length-8)+' more scheduled associates';shiftRoot.append(more);}
+ const taskRoot=$('snapshotTasks');taskRoot.innerHTML='';
+ const follow=[...open].sort((a,b)=>(Number(taskOverdue(b))-Number(taskOverdue(a)))||String(a.due||'99:99').localeCompare(String(b.due||'99:99'))).slice(0,3);
+ if(!follow.length){const empty=document.createElement('div');empty.className='muted';empty.textContent='No open tasks.';taskRoot.append(empty);}
+ follow.forEach(t=>{
+  const row=document.createElement('div');row.className='snapshot-row';
+  const left=document.createElement('div'),name=document.createElement('strong');name.textContent=t.name||'Untitled task';
+  const emp=taskEmp(t.empId),detail=document.createElement('div');detail.className='muted';detail.textContent=emp?'Assigned to '+emp.name:'Unassigned';
+  left.append(name,detail);
+  const right=document.createElement('div');right.style.textAlign='right';right.style.flexShrink='0';
+  const status=document.createElement('span');status.className=taskOverdue(t)?'warn':'muted';status.textContent=taskOverdue(t)?'Overdue':(t.due?'Due '+tFmt(t.due):'Open');right.append(status);
+  row.append(left,right);taskRoot.append(row);
+ });
 }
 function nameKey(n){return String(n).toLowerCase().split(/[\s,]+/).filter(Boolean).sort().join(' ');}
 function callinForPerson(person){
@@ -1771,7 +1836,10 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 
 /* offline support */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
+const _renderAllWithSnapshot=renderAll;renderAll=function(){_renderAllWithSnapshot();renderStoreSnapshot();};
+const _renderTasksWithSnapshot=renderTasks;renderTasks=function(){_renderTasksWithSnapshot();renderStoreSnapshot();};
 renderAll();
 renderTasks();
+renderStoreSnapshot();
 </script>
 </body></html>
