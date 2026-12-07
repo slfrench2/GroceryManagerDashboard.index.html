@@ -512,29 +512,40 @@ main{padding-bottom:38px}
 
 
 
-/* Persistent store overview: compact on phones, expanded on larger screens */
-.global-overview{margin:-5px 0 18px;border:1px solid #393947;border-radius:16px;background:linear-gradient(145deg,#1d1d29,#14141c);overflow:hidden;box-shadow:0 5px 16px #0004}
-.global-overview>summary{display:flex;align-items:center;gap:10px;padding:11px 14px;cursor:pointer;list-style:none;color:#f5f5fa}
-.global-overview>summary::-webkit-details-marker{display:none}
-.overview-summary-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#302432;color:#f36a9f;font-size:21px}
-.overview-summary-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:1px}
-.overview-summary-copy strong{font-size:13px}.overview-summary-copy small{font-size:10px;color:#aaaabb}
-.overview-chevron{font-size:19px;color:#b9b9c7;transition:transform .15s}.global-overview[open] .overview-chevron{transform:rotate(180deg)}
-.global-overview-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:0 11px 11px}
-.overview-tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-width:0;min-height:76px;padding:10px 12px;border:1px solid #393947;border-radius:12px;background:#252532;color:#f5f5fa;text-align:left;cursor:pointer}
-.overview-tile:hover{border-color:#e44886;background:#2b2533}.overview-tile:focus-visible{outline:3px solid #72e6a0;outline-offset:2px}
-.overview-label{font-size:11px;color:#bcbccc}.overview-tile strong{font-size:clamp(20px,2.4vw,27px);line-height:1.1}.overview-tile small{font-size:10px;color:#aaaabb;overflow-wrap:anywhere}
-.overview-tile:nth-child(1) strong{color:#c9a5f1}.overview-tile:nth-child(2) strong{color:#ff76a8}.overview-tile:nth-child(3) strong{color:#ff786f}.overview-tile:nth-child(4) strong{color:#53ef91}
-@media(min-width:701px){.global-overview>summary{display:none}.global-overview:not([open])>.global-overview-grid{display:grid}.global-overview{padding-top:10px}.global-overview-grid{padding-top:0}}
-@media(max-width:700px){.global-overview{margin:-3px 0 15px}.global-overview>summary{min-height:54px}.global-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:0 9px 9px}.overview-tile{min-height:68px;padding:9px 10px}.overview-tile strong{font-size:22px}}
-[data-theme="light"] .global-overview{background:#fff;border-color:#d9d9e2}[data-theme="light"] .global-overview>summary{color:#20202a}[data-theme="light"] .overview-summary-copy small,[data-theme="light"] .overview-chevron{color:#666675}[data-theme="light"] .overview-tile{background:#f1f1f6;border-color:#dddde6;color:#20202a}[data-theme="light"] .overview-label,[data-theme="light"] .overview-tile small{color:#555565}
+
+
+/* Mobile-first navigation drawer: Home stays visible, all sections live in the drawer */
+.mobile-nav-toolbar,.mobile-nav-backdrop,.mobile-nav-close{display:none}
+@media(max-width:700px){
+ .mobile-nav-toolbar{display:flex;align-items:center;gap:9px;margin:0 0 13px}
+ .mobile-home-button,.mobile-menu-button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:9px 15px;border:1px solid #3b3b49;border-radius:13px;background:linear-gradient(145deg,#292936,#191921);color:#f6f6fa;font:700 14px inherit;cursor:pointer}
+ .mobile-home-button{flex:1;border-color:#e44886;background:linear-gradient(145deg,#302432,#211d29);color:#ff76a8}
+ .mobile-home-button span,.mobile-menu-button span{font-size:21px;line-height:1}
+ .mobile-menu-button{flex:1}
+ .section-nav{position:fixed!important;z-index:1002;top:0;bottom:0;left:0;width:min(86vw,340px);max-height:100dvh;overflow-y:auto!important;overscroll-behavior:contain;display:flex!important;flex-direction:column;align-items:stretch;gap:10px!important;padding:16px 13px calc(20px + env(safe-area-inset-bottom))!important;margin:0!important;border-right:1px solid #414151;background:#101018;box-shadow:12px 0 38px #0009;transform:translateX(-110%);visibility:hidden;transition:transform .22s ease,visibility .22s ease}
+ body.mobile-nav-open .section-nav{transform:translateX(0);visibility:visible}
+ .section-nav>.home-nav-button{display:none!important}
+ .section-nav .nav-group{width:100%;flex:none}
+ .section-nav .nav-group summary{min-height:60px}
+ .section-nav .nav-subtabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .mobile-nav-close{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-height:42px;padding:4px 8px;border:0;background:transparent;color:#c7c7d3;font:600 13px inherit;cursor:pointer}
+ .mobile-nav-backdrop{position:fixed;z-index:1001;inset:0;border:0;background:#0009;opacity:0;visibility:hidden;transition:opacity .2s ease,visibility .2s ease}
+ body.mobile-nav-open .mobile-nav-backdrop{display:block;opacity:1;visibility:visible}
+}
+@media(prefers-reduced-motion:reduce){.section-nav,.mobile-nav-backdrop{transition:none!important}}
 
 </style>
 </head>
 <body>
 <header class="manager-header"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M5 9h8l6 34h31l7-24H17M23 50a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm25 0a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM21 25h34M23 34h29" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="brand-copy"><h1>Grocery Store Manager</h1><div class="brand-subtitle">Store Operations Dashboard</div><div class="header-meta"><span id="todayDate"></span><span id="currentTime"></span></div></div><span class="store-status" title="Dashboard ready" aria-label="Dashboard ready"></span></header>
 <main>
-<nav class="nav section-nav" aria-label="Store sections">
+<div class="mobile-nav-toolbar" aria-label="Mobile navigation">
+ <button type="button" class="mobile-home-button" onclick="goTab('today')"><span aria-hidden="true">⌂</span> Home</button>
+ <button type="button" class="mobile-menu-button" id="mobileMenuToggle" aria-expanded="false" aria-controls="storeSectionNav"><span aria-hidden="true">☰</span> Sections</button>
+</div>
+<button type="button" class="mobile-nav-backdrop" id="mobileNavBackdrop" aria-label="Close navigation menu" tabindex="-1"></button>
+<nav class="nav section-nav" id="storeSectionNav" aria-label="Store sections">
+<button type="button" class="mobile-nav-close" id="mobileNavClose">✕ <span>Close menu</span></button>
 <button type="button" class="home-nav-button active" data-tab="today" aria-label="Go to main dashboard"><span class="home-nav-icon" aria-hidden="true">⌂</span><span class="home-nav-copy"><strong>Home</strong><small>Main dashboard</small></span></button>
 <details class="nav-group daily-group"><summary><span class="group-icon">▦</span><span class="group-copy"><strong>Daily Operations</strong><small>Opening · Midday · Closing</small></span><span class="group-chevron">⌄</span></summary><div class="nav-subtabs">
 <button data-tab="opening"><span class="nav-icon" aria-hidden="true">☀</span><span>Opening</span></button><button data-tab="midday"><span class="nav-icon" aria-hidden="true">◷</span><span>Midday</span></button><button data-tab="closing"><span class="nav-icon" aria-hidden="true">☾</span><span>Closing</span></button>
@@ -552,15 +563,7 @@ main{padding-bottom:38px}
 <button data-tab="coaching"><span class="nav-icon" aria-hidden="true">✦</span><span>Coaching</span></button><button data-tab="utilities"><span class="nav-icon" aria-hidden="true">⚙</span><span>Utilities</span></button>
 </div></details>
 </nav>
-<details class="global-overview" id="globalStoreOverview">
- <summary><span class="overview-summary-icon">▥</span><span class="overview-summary-copy"><strong>Store overview</strong><small>Live store metrics · Tap to expand</small></span><span class="overview-chevron">⌄</span></summary>
- <div class="global-overview-grid">
-  <button type="button" class="overview-tile" onclick="goTab('schedule')"><span class="overview-label">Scheduled</span><strong id="overviewScheduled">0</strong><small>View schedule →</small></button>
-  <button type="button" class="overview-tile" onclick="goTab('tasks')"><span class="overview-label">Open tasks</span><strong id="overviewOpenTasks">0</strong><small>View tasks →</small></button>
-  <button type="button" class="overview-tile" onclick="goTab('tasks')"><span class="overview-label">Overdue</span><strong id="overviewOverdue">0</strong><small>View tasks →</small></button>
-  <button type="button" class="overview-tile overview-sales" onclick="goTab('report')"><span class="overview-label">Sales today</span><strong id="overviewSales">$0</strong><small id="overviewSalesPct">0% of goal · View report →</small></button>
- </div>
-</details>
+
 <section class="panel active" id="today">
 <div class="card" id="storeSnapshot">
 <div class="reference-section-title"><span class="section-symbol">▥</span><div><div class="section-kicker">STORE SNAPSHOT</div><h2>Today</h2></div><span class="pill" id="snapshotDate"></span></div>
@@ -1084,7 +1087,7 @@ function addFrom(input,arr){let v=$(input).value.trim();if(!v)return;state[arr].
 $('addEmployee').onclick=()=>{let a=$('employee').value.trim(),b=$('employeeTask').value.trim(),c=$('employeeDue').value;if(!a||!b)return;state.employees.push({title:a+' — '+b,sub:c?'Due '+c:''});['employee','employeeTask','employeeDue'].forEach(x=>$(x).value='');save();renderAll()};
 $('addStock').onclick=()=>{let a=$('stockItem').value.trim(),b=$('stockAction').value.trim();if(!a)return;state.stock.push({title:a,sub:b});$('stockItem').value=$('stockAction').value='';save();renderAll()};
 $('addCondition').onclick=()=>{let a=$('condition').value.trim(),b=$('conditionAction').value.trim();if(!a)return;state.conditions.push({title:a,sub:b});$('condition').value=$('conditionAction').value='';save();renderAll()};
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));$(b.dataset.tab).classList.add('active');document.querySelectorAll(`[data-tab="${b.dataset.tab}"]`).forEach(x=>x.classList.add('active'));window.scrollTo(0,0)});
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));$(b.dataset.tab).classList.add('active');document.querySelectorAll(`[data-tab="${b.dataset.tab}"]`).forEach(x=>x.classList.add('active'));closeMobileNav();window.scrollTo(0,0)});
 $('copyReport').onclick=()=>{let s=`DAILY GROCERY STORE MANAGER REPORT\nDate: ${new Date().toLocaleDateString()}\nSales goal: ${money(state.goal)}\nActual sales: ${money(state.sales)}\nGoal achievement: ${$('achievement').textContent}\nLabor: ${state.labor||'—'}%\nShrink / spoilage: ${money(state.shrink)}\nOut of stocks: ${state.outs||'—'}\nCustomer complaints: ${state.complaints||'—'}\nConference call: ${state.calltime||'Not set'} — ${state.calltopic||''}\nCall-ins: ${callInSummary()}\nNotes: ${state.reportnotes||state.notes||'—'}`;navigator.clipboard?.writeText(s).then(()=>alert('Daily report copied.')).catch(()=>prompt('Copy your report:',s))};
 const d=new Date();$('todayDate').textContent=d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});const timeEl=$('currentTime');if(timeEl)timeEl.textContent=d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
 const coachDateInput=$('coachDate');if(coachDateInput&&!coachDateInput.value)coachDateInput.value=new Date().toISOString().slice(0,10);
@@ -1360,14 +1363,6 @@ function renderStoreSnapshot(){
  const open=state.tasks.filter(t=>!t.done),late=open.filter(taskOverdue);
  const goal=Number(state.goal)||0,sales=Number(state.sales)||0,pct=goal>0?Math.round(sales/goal*100):0;
  $('snapshotAssociates').textContent=String(people.length);
- const overview=$('globalStoreOverview');
- if(overview){
-  $('overviewScheduled').textContent=String(people.length);
-  $('overviewOpenTasks').textContent=String(open.length);
-  $('overviewOverdue').textContent=String(late.length);
-  $('overviewSales').textContent=money(sales);
-  $('overviewSalesPct').textContent=pct+'% of goal · View report →';
- }
  $('snapshotOpenTasks').textContent=String(open.length);
  $('snapshotOverdueTasks').textContent=String(late.length);
  $('snapshotSalesGoal').textContent=money(sales);
@@ -2302,12 +2297,18 @@ renderAll();
 renderTasks();
 renderStoreSnapshot();
 
-/* Keep the global overview expanded on desktop and collapsible on mobile. */
+/* Mobile section drawer controls. */
+function closeMobileNav(){
+ document.body.classList.remove('mobile-nav-open');
+ const toggle=$('mobileMenuToggle');if(toggle)toggle.setAttribute('aria-expanded','false');
+}
 (function(){
- const overview=$('globalStoreOverview');if(!overview||!window.matchMedia)return;
- const mq=window.matchMedia('(max-width: 700px)');
- const sync=()=>{if(mq.matches)overview.removeAttribute('open');else overview.setAttribute('open','');};
- sync();if(mq.addEventListener)mq.addEventListener('change',sync);else if(mq.addListener)mq.addListener(sync);
+ const toggle=$('mobileMenuToggle'),close=$('mobileNavClose'),backdrop=$('mobileNavBackdrop');
+ if(toggle)toggle.addEventListener('click',()=>{document.body.classList.add('mobile-nav-open');toggle.setAttribute('aria-expanded','true');});
+ if(close)close.addEventListener('click',closeMobileNav);
+ if(backdrop)backdrop.addEventListener('click',closeMobileNav);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMobileNav();});
+ window.addEventListener('resize',()=>{if(window.innerWidth>700)closeMobileNav();});
 })();
 
 /* Keep the selected work area expanded so the active page remains easy to find. */
