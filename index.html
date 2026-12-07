@@ -499,14 +499,26 @@ main{padding-bottom:38px}
 @media(min-width:900px){.section-nav{grid-template-columns:repeat(5,minmax(0,1fr))!important}.nav-group summary{min-height:86px;align-items:flex-start}.group-copy small{font-size:10px}.nav-subtabs{grid-template-columns:1fr}.nav-subtabs button{font-size:12px!important}}
 @media(max-width:420px){.section-nav{gap:7px!important}.nav-group summary{gap:7px;padding:9px;min-height:68px}.group-icon{width:32px;height:32px;font-size:18px}.group-copy strong{font-size:12px}.group-copy small{font-size:9px}.group-chevron{font-size:15px}.nav-subtabs{gap:5px;padding:0 7px 8px}.nav-subtabs button{font-size:10px!important;padding:7px 5px!important;gap:4px}}
 
+
+/* Dedicated Home shortcut; Today remains the dashboard destination, not a sub-tab. */
+.section-nav>.home-nav-button{display:flex!important;align-items:center;gap:10px;min-width:0;min-height:70px;padding:11px 12px!important;border:1px solid #e44886!important;border-radius:15px!important;background:linear-gradient(145deg,#302432,#211d29)!important;color:#ff76a8!important;text-align:left;box-shadow:0 0 0 1px #e4488622,0 5px 16px #0004}
+.home-nav-icon{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:11px;background:#49223b;color:#ff76a8;font-size:25px}
+.home-nav-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+.home-nav-copy strong{font-size:14px;line-height:1.2}
+.home-nav-copy small{font-size:10px;color:#c7aaba}
+.section-nav>.home-nav-button:focus-visible{outline:3px solid #72e6a0;outline-offset:2px}
+@media(min-width:900px){.section-nav>.home-nav-button{min-height:86px;align-items:flex-start}}
+@media(max-width:420px){.section-nav>.home-nav-button{gap:7px;padding:9px!important;min-height:68px}.home-nav-icon{width:32px;height:32px;font-size:21px}.home-nav-copy strong{font-size:12px}.home-nav-copy small{font-size:9px}}
+
 </style>
 </head>
 <body>
 <header class="manager-header"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M5 9h8l6 34h31l7-24H17M23 50a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm25 0a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM21 25h34M23 34h29" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="brand-copy"><h1>Grocery Store Manager</h1><div class="brand-subtitle">Store Operations Dashboard</div><div class="header-meta"><span id="todayDate"></span><span id="currentTime"></span></div></div><span class="store-status" title="Dashboard ready" aria-label="Dashboard ready"></span></header>
 <main>
 <nav class="nav section-nav" aria-label="Store sections">
-<details class="nav-group daily-group" open><summary><span class="group-icon">▦</span><span class="group-copy"><strong>Daily Operations</strong><small>Today · Opening · Midday · Closing</small></span><span class="group-chevron">⌄</span></summary><div class="nav-subtabs">
-<button class="active" data-tab="today"><span class="nav-icon" aria-hidden="true">⌂</span><span>Today</span></button><button data-tab="opening"><span class="nav-icon" aria-hidden="true">☀</span><span>Opening</span></button><button data-tab="midday"><span class="nav-icon" aria-hidden="true">◷</span><span>Midday</span></button><button data-tab="closing"><span class="nav-icon" aria-hidden="true">☾</span><span>Closing</span></button>
+<button type="button" class="home-nav-button active" data-tab="today" aria-label="Go to main dashboard"><span class="home-nav-icon" aria-hidden="true">⌂</span><span class="home-nav-copy"><strong>Home</strong><small>Main dashboard</small></span></button>
+<details class="nav-group daily-group"><summary><span class="group-icon">▦</span><span class="group-copy"><strong>Daily Operations</strong><small>Opening · Midday · Closing</small></span><span class="group-chevron">⌄</span></summary><div class="nav-subtabs">
+<button data-tab="opening"><span class="nav-icon" aria-hidden="true">☀</span><span>Opening</span></button><button data-tab="midday"><span class="nav-icon" aria-hidden="true">◷</span><span>Midday</span></button><button data-tab="closing"><span class="nav-icon" aria-hidden="true">☾</span><span>Closing</span></button>
 </div></details>
 <details class="nav-group people-group"><summary><span class="group-icon">♙</span><span class="group-copy"><strong>People</strong><small>Calendar · Schedule · Call-ins · Employees</small></span><span class="group-chevron">⌄</span></summary><div class="nav-subtabs">
 <button data-tab="calendar"><span class="nav-icon" aria-hidden="true">▦</span><span>Calendar</span></button><button data-tab="schedule"><span class="nav-icon" aria-hidden="true">◷</span><span>Schedule</span></button><button data-tab="callins"><span class="nav-icon" aria-hidden="true">☎</span><span>Call-ins</span></button><button data-tab="people"><span class="nav-icon" aria-hidden="true">♙</span><span>Employees</span></button>
