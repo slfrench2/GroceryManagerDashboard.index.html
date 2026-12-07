@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#173d2b">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Store Manager">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Grocery Store Manager</title>
 <style>
 :root{--green:#173d2b;--green2:#246443;--bg:#f3f6f3;--card:#fff;--ink:#17231b;--muted:#68756d;--line:#e0e8e1;--amber:#a96308;--red:#b42318;--surface:#fff;--soft:#eef4ef}
@@ -41,6 +47,11 @@ button.danger{color:var(--red);border-color:#f0c9c5}
 .callbox{border-left:4px solid #d89a34;background:#fff8e9;padding:12px;border-radius:9px}
 .teamsbox{border-left:4px solid #6264a7;background:#f3f3fc;padding:12px;border-radius:10px}
 .meeting-link{overflow-wrap:anywhere;font-size:12px;color:#536158;margin-top:8px}
+.panel.pin-locked>*:not(.pinGate){display:none!important}
+.pinGate{display:none}.panel.pin-locked>.pinGate{display:block}
+#histTable th,#histTable td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+#histTable th:first-child,#histTable td:first-child{text-align:left}
+#histTable th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
 footer{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;border-top:1px solid var(--line);padding:9px 14px calc(9px + env(safe-area-inset-bottom));text-align:center;color:var(--muted);font-size:11px}
 .day-choice{display:flex;align-items:center;gap:6px;margin:0;padding:9px 8px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:13px;font-weight:600;color:var(--ink)}
 .day-choice input{width:18px;height:18px;padding:0;margin:0;flex:none;accent-color:var(--green2)}
@@ -73,6 +84,7 @@ a.call-link{display:inline-flex;align-items:center;gap:5px;color:var(--green2);f
 <button class="active" data-tab="today">Today</button><button data-tab="opening">Opening</button><button data-tab="midday">Midday</button><button data-tab="closing">Closing</button><button data-tab="calendar">Calendar</button><button data-tab="schedule">Schedule</button><button data-tab="callins">Call-ins</button><button data-tab="people">Employees</button><button data-tab="tasks">Tasks</button><button data-tab="inventory">Inventory</button><button data-tab="report">Sales &amp; report</button><button data-tab="coaching">Coaching</button>
 </div>
 <section class="panel active" id="today">
+<div class="card" id="backupBanner" style="display:none;border-color:#f1d9a8;background:#fff8e8"><strong id="backupBannerText"></strong><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="primary" id="backupNowBtn" type="button">Back up now</button><button class="secondary" id="backupLaterBtn" type="button">Remind me tomorrow</button></div></div>
 <div class="card">
 <div class="row"><h2>Daily command center</h2><span class="pill" id="overall">0% complete</span></div>
 <div class="progress"><div class="bar" id="overallbar"></div></div>
@@ -267,7 +279,9 @@ a.call-link{display:inline-flex;align-items:center;gap:5px;color:var(--green2);f
 <div class="card"><h2>Store condition / safety issue</h2><label>Issue</label><input id="condition" placeholder="Spill, equipment, temperature, repair..."><label>Action taken / person notified</label><input id="conditionAction" placeholder="Describe action"><button class="primary" id="addCondition">Log issue</button><div id="conditionList"></div></div></section>
 <section class="panel" id="report"><div class="card"><h2>Daily sales & performance</h2><div class="grid"><div><label>Sales goal ($)</label><input id="goal" type="number" min="0" value="15000"></div><div><label>Actual sales ($)</label><input id="sales" type="number" min="0" value="0"></div><div><label>Labor (%)</label><input id="labor" type="number" min="0" step=".1" placeholder="e.g. 12.5"></div><div><label>Shrink / spoilage ($)</label><input id="shrink" type="number" min="0" step=".01" placeholder="0"></div><div><label>Out-of-stock count</label><input id="outs" type="number" min="0" placeholder="0"></div><div><label>Customer complaints</label><input id="complaints" type="number" min="0" placeholder="0"></div></div><div class="metric" style="margin-top:12px"><div class="muted">Sales goal achievement</div><div class="value" id="achievement">0%</div><div class="muted" id="remaining">$15,000 remaining to goal</div></div><button class="primary" id="copyReport">Copy daily report</button></div>
 <div class="card"><h2>Daily report notes</h2><textarea id="reportnotes" rows="5" placeholder="Sales drivers, labor variances, shrink, customer feedback, staffing and follow-up..."></textarea></div>
-<div class="card"><h2>Backup & transfer</h2><p class="muted">Save everything (employees, schedules, calendar, coaching, tasks) to a file, or load a saved backup on another device or web address. Loading a backup replaces what is currently in this browser.</p><button class="primary" id="exportBackup" type="button">Download backup</button><button class="secondary" id="importBackupBtn" type="button" style="margin-top:8px">Restore from backup</button><input type="file" id="importBackupFile" accept=".json,application/json" style="display:none"><p class="small" id="backupStatus" style="margin-top:8px"></p></div>
+<div class="card"><div class="row"><h2>Sales & report history</h2><span class="pill" id="histCount">0 days</span></div><p class="muted">Each day's figures are saved here automatically when a new day starts.</p><div class="grid" id="histSummary"></div><div style="overflow-x:auto;margin-top:12px"><table id="histTable" style="width:100%;border-collapse:collapse;font-size:13px"></table></div><button class="secondary" id="histCopy" type="button" style="margin-top:10px">Copy history (for a spreadsheet)</button></div>
+<div class="card" id="pinCard"><h2>Privacy lock</h2><p class="muted">Lock the Employees and Coaching tabs behind a PIN so someone who picks up your phone can't read phone numbers or coaching notes. It is a privacy screen for casual snooping, not bank-level security.</p><p class="small" id="pinStatus"></p><div id="pinForm" style="display:none"><div id="pinCurWrap"><label>Current PIN</label><input id="pinCur" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div><div id="pinNewWrap"><label>New PIN (4 to 8 digits)</label><input id="pinNew" type="password" inputmode="numeric" maxlength="8" autocomplete="off"><label>Confirm new PIN</label><input id="pinNew2" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="primary" id="pinSave" type="button">Save</button><button class="secondary" id="pinCancel" type="button">Cancel</button></div></div><div id="pinButtons" style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" id="pinSet" type="button">Set PIN</button><button class="secondary" id="pinChange" type="button">Change PIN</button><button class="secondary" id="pinLockNow" type="button">Lock now</button><button class="secondary danger" id="pinRemove" type="button">Remove PIN</button></div><p class="small" id="pinMsg" style="margin-top:8px"></p></div>
+<div class="card"><h2>Backup & transfer</h2><p class="muted">Save everything (employees, schedules, calendar, coaching, tasks) to a file, or load a saved backup on another device or web address. Loading a backup replaces what is currently in this browser.</p><button class="primary" id="exportBackup" type="button">Download backup</button><button class="secondary" id="importBackupBtn" type="button" style="margin-top:8px">Restore from backup</button><input type="file" id="importBackupFile" accept=".json,application/json" style="display:none"><p class="small" id="backupStatus" style="margin-top:8px"></p><p class="small" id="lastBackupInfo"></p><p class="small" id="persistInfo"></p><p class="small">App version <span id="appVersion2"></span></p></div>
 </section>
 </main>
 <div id="schedViewer" style="display:none;position:fixed;inset:0;z-index:50;background:#0b1410f5;flex-direction:column">
@@ -277,7 +291,7 @@ a.call-link{display:inline-flex;align-items:center;gap:5px;color:var(--green2);f
 </div>
 <div id="viewerBody" style="flex:1;overflow:auto;padding:8px;-webkit-overflow-scrolling:touch"></div>
 </div>
-<footer>Private to this browser · Data is stored locally on this device</footer>
+<footer>Private to this browser · Data is stored locally on this device · <span id="appVersion"></span></footer>
 <script>
 const morningReportGroups = [
 ["DAILY REPORT-OUT | COMPLETE EVERY DAY",[
@@ -344,6 +358,14 @@ if(state.callReminder===undefined||state.callReminder===''||state.callReminder==
 if(state.callInsDate!==morningToday){state.callIns=[];state.callInsDate=morningToday;}
 if(!state.checksDate){state.checksDate=morningToday;}
 else if(state.checksDate!==morningToday){state.checks={};state.checksDate=morningToday;}
+if(!state.history||typeof state.history!=='object'||Array.isArray(state.history))state.history={};
+if(!state.figuresDate){state.figuresDate=morningToday;}
+else if(state.figuresDate!==morningToday){
+ const had=Number(state.sales)>0||state.labor!==''||state.shrink!==''||state.outs!==''||state.complaints!==''||String(state.reportnotes||'').trim()!=='';
+ if(had)state.history[state.figuresDate]={goal:Number(state.goal)||0,sales:Number(state.sales)||0,labor:state.labor,shrink:state.shrink,outs:state.outs,complaints:state.complaints,notes:state.reportnotes||''};
+ state.sales=0;state.labor='';state.shrink='';state.outs='';state.complaints='';state.reportnotes='';state.figuresDate=morningToday;
+ try{localStorage.setItem(key,JSON.stringify(state));}catch(e){}
+}
 
 function save(){localStorage.setItem(key,JSON.stringify(state));}
 function renderGroup(g){const root=$(g+'Tasks');root.innerHTML='';groups[g].forEach((t,i)=>{const id=g+'-'+i,done=!!state.checks[id],el=document.createElement('label');el.className='task'+(done?' done':'');el.innerHTML=`<input type="checkbox" ${done?'checked':''}><div><strong>${esc(t[0])}</strong><span>${esc(t[1])}</span></div>`;el.querySelector('input').addEventListener('change',e=>{state.checks[id]=e.target.checked;save();renderAll()});root.appendChild(el)})}
@@ -1295,7 +1317,7 @@ $('importEmployeesBtn').onclick=()=>{if($('employeeImportPanel').style.display==
    a.download='grocery-manager-backup-'+localDayStamp()+'.json';
    document.body.appendChild(a);a.click();a.remove();
    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-   status('Backup downloaded. Keep the file somewhere safe.');
+   state.lastBackup=Date.now();save();if(window.renderBackupInfo)renderBackupInfo();status('Backup downloaded. Keep the file somewhere safe.');
   }catch(e){status('Backup failed: '+(e&&e.message||e));}
  };
  $('importBackupBtn').onclick=()=>$('importBackupFile').click();
@@ -1316,6 +1338,152 @@ $('importEmployeesBtn').onclick=()=>{if($('employeeImportPanel').style.display==
   }catch(e){status('Restore failed: '+(e&&e.message||e));}
  };
 })();
+
+/* ---- v2: version, history, backup reminder, PIN lock, offline ---- */
+const APP_VERSION='2.0 · Dec 7, 2026';
+['appVersion','appVersion2'].forEach(id=>{const e=$(id);if(e)e.textContent=APP_VERSION;});
+
+/* history */
+function ymdLocal(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function histRows(){
+ const rows=Object.keys(state.history||{}).map(d=>Object.assign({date:d},state.history[d]));
+ const hasToday=Number(state.sales)>0||state.labor!==''||state.shrink!==''||state.outs!==''||state.complaints!=='';
+ if(hasToday)rows.push({date:morningToday,goal:Number(state.goal)||0,sales:Number(state.sales)||0,labor:state.labor,shrink:state.shrink,outs:state.outs,complaints:state.complaints,today:true});
+ rows.sort((a,b)=>b.date.localeCompare(a.date));return rows;
+}
+function fmtHistDate(d){return new Date(d+'T00:00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});}
+function renderHistory(){
+ const rows=histRows();
+ $('histCount').textContent=rows.length+' day'+(rows.length===1?'':'s');
+ const from=new Date();from.setDate(from.getDate()-6);const cut=ymdLocal(from);
+ const wk=rows.filter(r=>r.date>=cut);
+ const total=wk.reduce((a,r)=>a+(Number(r.sales)||0),0);
+ const met=wk.filter(r=>Number(r.goal)>0&&Number(r.sales)>=Number(r.goal)).length;
+ const labs=wk.map(r=>r.labor).filter(v=>v!==''&&v!==null&&v!==undefined&&!isNaN(Number(v))).map(Number);
+ const shr=wk.reduce((a,r)=>a+(Number(r.shrink)||0),0);
+ const sum=$('histSummary');sum.innerHTML='';
+ const mk=(label,val)=>{const d=document.createElement('div');d.className='metric';d.innerHTML='<div class="muted">'+esc(label)+'</div><div class="value">'+esc(val)+'</div>';sum.appendChild(d);};
+ if(!wk.length){const p=document.createElement('p');p.className='muted';p.textContent='No history yet. Enter today\u2019s figures above and they will appear here.';sum.appendChild(p);}
+ else{
+  mk('Last 7 days sales',money(total));
+  mk('Daily average',money(total/wk.length));
+  mk('Days at goal',met+' of '+wk.length);
+  mk('Average labor',labs.length?(labs.reduce((a,b)=>a+b,0)/labs.length).toFixed(1)+'%':'\u2014');
+  mk('Shrink (7 days)',money(shr));
+ }
+ const t=$('histTable');t.innerHTML='';
+ if(!rows.length)return;
+ const hr=document.createElement('tr');['Date','Sales','% goal','Labor','Shrink','OOS','Compl.',''].forEach(h=>{const th=document.createElement('th');th.textContent=h;hr.appendChild(th);});t.appendChild(hr);
+ rows.slice(0,60).forEach(r=>{
+  const tr=document.createElement('tr');
+  const pct=Number(r.goal)>0?Math.round(100*(Number(r.sales)||0)/Number(r.goal))+'%':'\u2014';
+  [r.today?'Today':fmtHistDate(r.date),money(r.sales),pct,(r.labor===''||r.labor==null)?'\u2014':r.labor+'%',(r.shrink===''||r.shrink==null)?'\u2014':money(r.shrink),(r.outs===''||r.outs==null)?'\u2014':r.outs,(r.complaints===''||r.complaints==null)?'\u2014':r.complaints].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});
+  const td=document.createElement('td');
+  if(!r.today){const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent='\u00d7';b.setAttribute('aria-label','Delete this day');b.onclick=()=>{if(!confirm('Delete the saved figures for '+fmtHistDate(r.date)+'?'))return;delete state.history[r.date];save();renderHistory();};td.appendChild(b);}
+  tr.appendChild(td);t.appendChild(tr);
+ });
+}
+$('histCopy').onclick=()=>{
+ const rows=histRows().slice().reverse();
+ let out='Date\tSales goal\tActual sales\tLabor %\tShrink $\tOut of stocks\tComplaints\tNotes\n';
+ rows.forEach(r=>{out+=[r.date,r.goal,r.sales,r.labor,r.shrink,r.outs,r.complaints,String(r.notes||'').replace(/\s+/g,' ')].join('\t')+'\n';});
+ (navigator.clipboard?navigator.clipboard.writeText(out).then(()=>alert('History copied. Paste it into a spreadsheet.')):Promise.reject()).catch(()=>prompt('Copy your history:',out));
+};
+
+/* backup reminder + storage protection */
+function hasBackupData(){return (state.employeeDirectory||[]).length||(state.coachingRecords||[]).length||(state.calendarEvents||[]).length||(state.tasks||[]).length||(typeof schedules!=='undefined'&&schedules.length)||Object.keys(state.history||{}).length;}
+function renderBackupInfo(){
+ const days=state.lastBackup?Math.floor((Date.now()-state.lastBackup)/86400000):null;
+ const b=$('backupBanner');
+ const show=!!hasBackupData()&&(days===null||days>=7)&&state.backupSnooze!==morningToday;
+ b.style.display=show?'block':'none';
+ if(show)$('backupBannerText').textContent=days===null?'You haven\u2019t backed up yet. Your data only lives in this browser, so a backup protects you if it\u2019s ever cleared.':'Your last backup was '+days+' day'+(days===1?'':'s')+' ago. Save a fresh one to keep your data safe.';
+ $('lastBackupInfo').textContent=state.lastBackup?'Last backup: '+new Date(state.lastBackup).toLocaleString():'Last backup: never';
+}
+$('backupNowBtn').onclick=()=>$('exportBackup').click();
+$('backupLaterBtn').onclick=()=>{state.backupSnooze=morningToday;save();renderBackupInfo();};
+if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().then(ok=>{$('persistInfo').textContent=ok?'Storage protection: on. The browser won\u2019t clear your data automatically.':'Storage protection: not granted by this browser, so back up regularly.';}).catch(()=>{});}
+
+/* PIN lock */
+const LOCKED_TABS=[['people','Employees'],['coaching','Coaching']];
+let unlocked=false;try{unlocked=sessionStorage.getItem('gsmUnlocked')==='1';}catch(e){}
+function setUnlocked(v){unlocked=v;try{sessionStorage.setItem('gsmUnlocked',v?'1':'0');}catch(e){}}
+async function hashPin(pin,salt){
+ const data=new TextEncoder().encode(salt+':'+pin);
+ if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',data);return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');}
+ let h=5381;data.forEach(c=>{h=((h<<5)+h+c)>>>0;});return 'x'+h;
+}
+function isLocked(){return !!state.pinHash&&!unlocked;}
+function buildGate(label){
+ const g=document.createElement('div');g.className='card pinGate';
+ g.innerHTML='<h2>\uD83D\uDD12 '+esc(label)+' is locked</h2><p class="muted">Enter your PIN to view this tab.</p><input type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="PIN" class="pinGateInput"><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="primary pinGateGo" type="button">Unlock</button><button class="secondary pinGateForgot" type="button">Forgot PIN</button></div><p class="small pinGateMsg" style="margin-top:8px"></p>';
+ const inp=g.querySelector('.pinGateInput'),msg=g.querySelector('.pinGateMsg');
+ const go=async()=>{
+  const h=await hashPin(inp.value.trim(),state.pinSalt||'');
+  if(h===state.pinHash){inp.value='';msg.textContent='';setUnlocked(true);applyLocks();}
+  else{msg.textContent='Incorrect PIN. Try again.';inp.value='';}
+ };
+ g.querySelector('.pinGateGo').onclick=go;
+ inp.addEventListener('keydown',e=>{if(e.key==='Enter')go();});
+ g.querySelector('.pinGateForgot').onclick=()=>{
+  const t=prompt('Forgot your PIN? This removes the PIN lock but keeps all your data. Type RESET to continue.');
+  if(t&&t.trim().toUpperCase()==='RESET'){delete state.pinHash;delete state.pinSalt;save();setUnlocked(false);applyLocks();}
+ };
+ return g;
+}
+function applyLocks(){
+ LOCKED_TABS.forEach(([id,label])=>{
+  const p=$(id);if(!p)return;
+  if(!p.querySelector(':scope>.pinGate'))p.insertBefore(buildGate(label),p.firstChild);
+  p.classList.toggle('pin-locked',isLocked());
+ });
+ renderPinCard();
+}
+let pinMode='';
+function renderPinCard(){
+ const has=!!state.pinHash;
+ $('pinStatus').textContent=has?(isLocked()?'PIN is set. The Employees and Coaching tabs are locked.':'PIN is set. The tabs are unlocked until you close the app or lock them.'):'No PIN set. The Employees and Coaching tabs are open to anyone using this device.';
+ $('pinSet').style.display=has?'none':'';
+ $('pinChange').style.display=has?'':'none';
+ $('pinRemove').style.display=has?'':'none';
+ $('pinLockNow').style.display=has?'':'none';
+ $('pinForm').style.display=pinMode?'block':'none';
+ $('pinButtons').style.display=pinMode?'none':'flex';
+ $('pinCurWrap').style.display=(pinMode==='change'||pinMode==='remove')?'block':'none';
+ $('pinNewWrap').style.display=(pinMode==='set'||pinMode==='change')?'block':'none';
+}
+function openPinForm(m){pinMode=m;['pinCur','pinNew','pinNew2'].forEach(i=>$(i).value='');$('pinMsg').textContent='';renderPinCard();}
+$('pinSet').onclick=()=>openPinForm('set');
+$('pinChange').onclick=()=>openPinForm('change');
+$('pinRemove').onclick=()=>openPinForm('remove');
+$('pinCancel').onclick=()=>{pinMode='';$('pinMsg').textContent='';renderPinCard();};
+$('pinLockNow').onclick=()=>{setUnlocked(false);applyLocks();$('pinMsg').textContent='Locked.';};
+$('pinSave').onclick=async()=>{
+ const msg=$('pinMsg');
+ if(pinMode==='change'||pinMode==='remove'){
+  const h=await hashPin($('pinCur').value.trim(),state.pinSalt||'');
+  if(h!==state.pinHash){msg.textContent='Current PIN is incorrect.';return;}
+ }
+ if(pinMode==='remove'){delete state.pinHash;delete state.pinSalt;save();setUnlocked(false);pinMode='';msg.textContent='PIN removed.';applyLocks();return;}
+ const a=$('pinNew').value.trim(),b=$('pinNew2').value.trim();
+ if(!/^\d{4,8}$/.test(a)){msg.textContent='Use 4 to 8 digits.';return;}
+ if(a!==b){msg.textContent='The two PINs don\u2019t match.';return;}
+ const salt=Array.from(crypto.getRandomValues?crypto.getRandomValues(new Uint8Array(8)):[1,2,3,4,5,6,7,8]).map(x=>x.toString(16)).join('');
+ state.pinSalt=salt;state.pinHash=await hashPin(a,salt);save();setUnlocked(true);pinMode='';msg.textContent='PIN saved.';applyLocks();
+};
+let hiddenAt=0;
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){hiddenAt=Date.now();}
+ else if(hiddenAt&&Date.now()-hiddenAt>5*60*1000&&state.pinHash){setUnlocked(false);applyLocks();}
+});
+
+/* hook into renderAll */
+const _renderAllV1=renderAll;
+renderAll=function(){_renderAllV1();renderHistory();renderBackupInfo();};
+applyLocks();
+
+/* offline support */
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
 renderAll();
 renderTasks();
 </script>
