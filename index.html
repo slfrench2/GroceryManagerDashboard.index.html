@@ -631,7 +631,9 @@ main{padding-bottom:38px}
 </nav>
 
 <section class="panel active" id="today">
-<div class="card" id="storeSnapshot">
+
+<div class="workspace-tools"><input id="workspaceSearch" type="search" placeholder="Search employees, tasks, inventory…" aria-label="Search store dashboard"><button class="secondary" id="workspaceCustomizeToggle" type="button">Customize</button></div><div class="workspace-results" id="workspaceSearchResults" role="region" aria-label="Search results"></div><div class="card workspace-customize" id="workspaceCustomize"><div class="row"><h2>Customize Home</h2><button class="secondary" id="workspaceCustomizeDone" type="button">Done</button></div><p class="muted">Show or hide Home cards and change their order. Preferences are saved on this device only.</p><div id="workspaceWidgetList"></div></div><div class="card workspace-alerts" id="workspaceAlertCenter"><div class="row"><h2>Priority alert center</h2><span class="pill warn" id="workspaceAlertTotal">0</span></div><div id="workspaceAlertList"></div></div><div class="card" id="workspaceActivityCard"><div class="row"><h2>Recent activity &amp; records</h2><span class="small">Saved records</span></div><div id="workspaceActivityList"></div></div>
+<div class="card" id="storeSnapshot" data-home-widget="snapshot">
 <div class="reference-section-title"><span class="section-symbol">▥</span><div><div class="section-kicker">STORE SNAPSHOT</div><h2>Today</h2></div><span class="pill" id="snapshotDate"></span></div>
 <div class="snapshot-metrics">
 <button type="button" class="metric snapshot-scheduled-link" onclick="goTab('schedule')" aria-label="View today\'s schedule"><div class="muted">Scheduled · View schedule</div><div class="value" id="snapshotAssociates">0</div></button>
@@ -641,7 +643,7 @@ main{padding-bottom:38px}
 </div>
 <div class="snapshot-section"><strong>Tasks to follow up</strong><div id="snapshotTasks" class="snapshot-list"><span class="muted">No open tasks.</span></div></div>
 </div>
-<div class="card home-quick-actions">
+<div class="card home-quick-actions" data-home-widget="quickactions">
  <div class="row"><h2>Quick actions</h2><span class="small">Common manager tasks</span></div>
  <div class="home-action-grid">
   <button type="button" onclick="goTab('schedule')"><span aria-hidden="true">◷</span><strong>View schedule</strong><small>Check today's coverage</small></button>
@@ -651,8 +653,8 @@ main{padding-bottom:38px}
   <button type="button" onclick="goTab('inventory')"><span aria-hidden="true">▤</span><strong>Inventory follow-up</strong><small>Log a stock issue</small></button>
  </div>
 </div>
-<div class="card" id="dueCard" style="display:none"><div class="row"><h2>Needs attention</h2><span class="pill warn" id="dueCount">0</span></div><div id="dueList"></div></div><div class="card operations-card" id="todayOperations"><div class="reference-section-title"><span class="section-symbol green">▦</span><div><div class="section-kicker">STORE EXECUTION</div><h2>Today's Operations</h2></div></div><div class="operations-stats"><div><strong id="snapshotChecklistDone">0</strong><span>Checklist items completed</span></div><div><strong id="snapshotTaskOpen">0</strong><span>Open tasks</span></div><div><strong id="snapshotTaskOverdue">0</strong><span>Overdue tasks</span></div></div></div>
-<div class="dashboard-lower-grid">
+<div class="card" id="dueCard" data-home-widget="due" style="display:none"><div class="row"><h2>Needs attention</h2><span class="pill warn" id="dueCount">0</span></div><div id="dueList"></div></div><div class="card operations-card" id="todayOperations" data-home-widget="operations"><div class="reference-section-title"><span class="section-symbol green">▦</span><div><div class="section-kicker">STORE EXECUTION</div><h2>Today's Operations</h2></div></div><div class="operations-stats"><div><strong id="snapshotChecklistDone">0</strong><span>Checklist items completed</span></div><div><strong id="snapshotTaskOpen">0</strong><span>Open tasks</span></div><div><strong id="snapshotTaskOverdue">0</strong><span>Overdue tasks</span></div></div></div>
+<div class="dashboard-lower-grid" data-home-widget="performance">
  <div class="card sales-performance-card" id="salesPerformance">
   <div class="reference-section-title"><span class="section-symbol pink">↗</span><div><div class="section-kicker">DAILY RESULTS</div><h2>Sales Performance</h2></div></div>
   <div class="sales-performance-main"><div><strong id="salesPerformanceValue">$0</strong><span>Today's sales</span><b id="salesPerformanceGoalText">$0 goal</b></div><div class="sales-performance-ring" id="salesPerformanceRing"><strong id="salesPerformancePct">0%</strong></div></div>
@@ -665,8 +667,8 @@ main{padding-bottom:38px}
   <div id="departmentStatusList"><p class="muted">Import today's schedule to see department staffing.</p></div>
  </div>
 </div>
-<div class="card warnbox" id="backupBanner" style="display:none"><strong id="backupBannerText"></strong><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="primary" id="backupNowBtn" type="button">Back up now</button><button class="secondary" id="backupLaterBtn" type="button">Remind me tomorrow</button></div></div>
-<div class="card">
+<div class="card warnbox" id="backupBanner" data-home-widget="backup" style="display:none"><strong id="backupBannerText"></strong><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="primary" id="backupNowBtn" type="button">Back up now</button><button class="secondary" id="backupLaterBtn" type="button">Remind me tomorrow</button></div></div>
+<div class="card" data-home-widget="dailyperformance">
 <div class="row"><h2>Daily performance</h2><span class="pill" id="overall">0% complete</span></div>
 <div class="progress"><div class="bar" id="overallbar"></div></div>
 <div class="grid">
@@ -675,11 +677,11 @@ main{padding-bottom:38px}
 </div>
 <p class="muted" id="salesGap" style="margin-bottom:0">Enter today's sales in the Sales & report tab.</p>
 </div>
-<div class="card"><h2>Today's priorities</h2>
+<div class="card" data-home-widget="priorities"><h2>Today's priorities</h2>
 <label for="priority">Priority or follow-up</label><input id="priority" placeholder="e.g. Resolve dairy out-of-stocks">
 <button class="primary" id="addPriority">Add priority</button><div id="priorityList"></div>
 </div>
-<div class="card"><h2>Manager quick notes</h2><textarea id="quicknotes" rows="4" placeholder="Issues, wins, coaching, follow-ups, handoff notes..."></textarea><p class="small">Saved on this device automatically.</p></div>
+<div class="card" data-home-widget="notes"><h2>Manager quick notes</h2><textarea id="quicknotes" rows="4" placeholder="Issues, wins, coaching, follow-ups, handoff notes..."></textarea><p class="small">Saved on this device automatically.</p></div>
 </section>
 <section class="panel" id="morningcall">
 <div class="card">
