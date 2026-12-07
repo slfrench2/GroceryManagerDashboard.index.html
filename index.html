@@ -12,76 +12,6 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Grocery Store Manager</title>
 <script>(function(){try{var p=JSON.parse(localStorage.getItem('gsmPrefs')||'{}'),d=document.documentElement,t=p.theme||'dark';var dark=t==='dark'||(t==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);d.setAttribute('data-theme',dark?'dark':'light');d.setAttribute('data-text',p.text||'normal');}catch(e){}})();
-/* Phase 7: consistent page context, mobile current-page label, and live navigation cues. */
-(function(){
- const pageInfo={
-  opening:['Opening','Start-of-day readiness, department checks and opening priorities.'],
-  midday:['Midday','Keep the store on track through the middle of the day.'],
-  closing:['Closing','End-of-day checks, recovery and closing responsibilities.'],
-  calendar:['Store Calendar','Keep meetings, deliveries, training and deadlines visible.'],
-  schedule:['Associate Schedule','Review daily coverage, shifts and imported schedules.'],
-  callins:['Call-ins & Attendance','Track absences, no-shows and tardiness for today.'],
-  people:['Employee Directory','Manage associate details and availability.'],
-  tasks:['Task Management','Assign work, track due times and follow up on completion.'],
-  inventory:['Inventory & Conditions','Record stock needs, store conditions and follow-up actions.'],
-  report:['Sales & Performance','Review sales results, labor, shrink and daily reporting.'],
-  coaching:['Coaching & Development','Document conversations, commitments and associate progress.'],
-  utilities:['Manager Tools','Manage checklists, display preferences, privacy and backups.']
- };
- const labels={today:'Home',opening:'Opening',midday:'Midday',closing:'Closing',calendar:'Calendar',schedule:'Schedule',callins:'Call-ins',people:'Employees',tasks:'Tasks',inventory:'Inventory',report:'Sales & Reports',coaching:'Coaching',utilities:'Utilities'};
- Object.keys(pageInfo).forEach(id=>{
-  const panel=document.getElementById(id);if(!panel||panel.querySelector(':scope > .page-context'))return;
-  const [title,desc]=pageInfo[id],head=document.createElement('div');
-  head.className='page-context';
-  head.innerHTML='<div class="page-context-copy"><div class="page-context-kicker">STORE WORKSPACE</div><h2></h2><p></p></div><span class="page-context-status">ACTIVE SECTION</span>';
-  head.querySelector('h2').textContent=title;head.querySelector('p').textContent=desc;
-  panel.insertBefore(head,panel.firstElementChild);
- });
- function setActiveContext(id){
-  const current=document.getElementById('mobileCurrentPage');
-  if(current)current.textContent=labels[id]||'Home';
-  document.querySelectorAll('.nav-group').forEach(g=>g.classList.toggle('has-active-page',!!g.querySelector('[data-tab="'+id+'"]')));
-  document.querySelectorAll('.nav-group [data-tab]').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===id?'page':'false'));
-  const home=document.querySelector('.home-nav-button');
-  if(home)home.classList.toggle('active',id==='today');
- }
- function countValue(id){
-  const el=document.getElementById(id);if(!el)return 0;
-  const n=parseInt(String(el.textContent||'').replace(/[^0-9-]/g,''),10);
-  return Number.isFinite(n)?Math.max(0,n):0;
- }
- function updateNavCounts(){
-  const stock=document.getElementById('stockList');
-  const counts={
-   schedule:countValue('snapshotAssociates'),
-   callins:countValue('callinCount'),
-   tasks:countValue('taskOpenCount'),
-   inventory:stock?stock.children.length:0
-  };
-  Object.entries(counts).forEach(([id,n])=>{
-   const b=document.querySelector('.nav-group [data-tab="'+id+'"]');if(!b)return;
-   let badge=b.querySelector('.nav-count');
-   if(!badge){badge=document.createElement('span');badge.className='nav-count';badge.setAttribute('aria-hidden','true');b.appendChild(badge);}
-   badge.textContent=n>99?'99+':String(n);badge.classList.toggle('has-count',n>0);
-  });
-  const groupCounts={people:counts.callins,execution:counts.tasks+counts.inventory};
-  Object.entries(groupCounts).forEach(([key,n])=>{
-   const g=document.querySelector('.'+key+'-group');if(!g)return;
-   const summary=g.querySelector('summary');let badge=summary.querySelector('.group-count');
-   if(!badge){badge=document.createElement('span');badge.className='group-count';badge.setAttribute('aria-hidden','true');summary.appendChild(badge);}
-   badge.textContent=n>99?'99+':String(n);badge.classList.toggle('has-count',n>0);
-  });
- }
- document.querySelectorAll('.nav [data-tab]').forEach(b=>b.addEventListener('click',()=>setActiveContext(b.dataset.tab)));
- const oldRenderAll=renderAll;
- renderAll=function(){oldRenderAll();updateNavCounts();};
- const oldSnapshot=renderStoreSnapshot;
- renderStoreSnapshot=function(){oldSnapshot();updateNavCounts();};
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateNavCounts();});
- const active=document.querySelector('.panel.active');
- setActiveContext(active?active.id:'today');
- updateNavCounts();
-})();
 
 </script>
 <style>
@@ -2433,5 +2363,76 @@ document.querySelectorAll('.nav-group [data-tab]').forEach(tab=>{
   if(parent)parent.open=true;
  });
 });
+/* Phase 7: consistent page context, mobile current-page label, and live navigation cues. */
+(function(){
+ const pageInfo={
+  opening:['Opening','Start-of-day readiness, department checks and opening priorities.'],
+  midday:['Midday','Keep the store on track through the middle of the day.'],
+  closing:['Closing','End-of-day checks, recovery and closing responsibilities.'],
+  calendar:['Store Calendar','Keep meetings, deliveries, training and deadlines visible.'],
+  schedule:['Associate Schedule','Review daily coverage, shifts and imported schedules.'],
+  callins:['Call-ins & Attendance','Track absences, no-shows and tardiness for today.'],
+  people:['Employee Directory','Manage associate details and availability.'],
+  tasks:['Task Management','Assign work, track due times and follow up on completion.'],
+  inventory:['Inventory & Conditions','Record stock needs, store conditions and follow-up actions.'],
+  report:['Sales & Performance','Review sales results, labor, shrink and daily reporting.'],
+  coaching:['Coaching & Development','Document conversations, commitments and associate progress.'],
+  utilities:['Manager Tools','Manage checklists, display preferences, privacy and backups.']
+ };
+ const labels={today:'Home',opening:'Opening',midday:'Midday',closing:'Closing',calendar:'Calendar',schedule:'Schedule',callins:'Call-ins',people:'Employees',tasks:'Tasks',inventory:'Inventory',report:'Sales & Reports',coaching:'Coaching',utilities:'Utilities'};
+ Object.keys(pageInfo).forEach(id=>{
+  const panel=document.getElementById(id);if(!panel||panel.querySelector(':scope > .page-context'))return;
+  const [title,desc]=pageInfo[id],head=document.createElement('div');
+  head.className='page-context';
+  head.innerHTML='<div class="page-context-copy"><div class="page-context-kicker">STORE WORKSPACE</div><h2></h2><p></p></div><span class="page-context-status">ACTIVE SECTION</span>';
+  head.querySelector('h2').textContent=title;head.querySelector('p').textContent=desc;
+  panel.insertBefore(head,panel.firstElementChild);
+ });
+ function setActiveContext(id){
+  const current=document.getElementById('mobileCurrentPage');
+  if(current)current.textContent=labels[id]||'Home';
+  document.querySelectorAll('.nav-group').forEach(g=>g.classList.toggle('has-active-page',!!g.querySelector('[data-tab="'+id+'"]')));
+  document.querySelectorAll('.nav-group [data-tab]').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===id?'page':'false'));
+  const home=document.querySelector('.home-nav-button');
+  if(home)home.classList.toggle('active',id==='today');
+ }
+ function countValue(id){
+  const el=document.getElementById(id);if(!el)return 0;
+  const n=parseInt(String(el.textContent||'').replace(/[^0-9-]/g,''),10);
+  return Number.isFinite(n)?Math.max(0,n):0;
+ }
+ function updateNavCounts(){
+  const stock=document.getElementById('stockList');
+  const counts={
+   schedule:countValue('snapshotAssociates'),
+   callins:countValue('callinCount'),
+   tasks:countValue('taskOpenCount'),
+   inventory:stock?stock.children.length:0
+  };
+  Object.entries(counts).forEach(([id,n])=>{
+   const b=document.querySelector('.nav-group [data-tab="'+id+'"]');if(!b)return;
+   let badge=b.querySelector('.nav-count');
+   if(!badge){badge=document.createElement('span');badge.className='nav-count';badge.setAttribute('aria-hidden','true');b.appendChild(badge);}
+   badge.textContent=n>99?'99+':String(n);badge.classList.toggle('has-count',n>0);
+  });
+  const groupCounts={people:counts.callins,execution:counts.tasks+counts.inventory};
+  Object.entries(groupCounts).forEach(([key,n])=>{
+   const g=document.querySelector('.'+key+'-group');if(!g)return;
+   const summary=g.querySelector('summary');let badge=summary.querySelector('.group-count');
+   if(!badge){badge=document.createElement('span');badge.className='group-count';badge.setAttribute('aria-hidden','true');summary.appendChild(badge);}
+   badge.textContent=n>99?'99+':String(n);badge.classList.toggle('has-count',n>0);
+  });
+ }
+ document.querySelectorAll('.nav [data-tab]').forEach(b=>b.addEventListener('click',()=>setActiveContext(b.dataset.tab)));
+ const oldRenderAll=renderAll;
+ renderAll=function(){oldRenderAll();updateNavCounts();};
+ const oldSnapshot=renderStoreSnapshot;
+ renderStoreSnapshot=function(){oldSnapshot();updateNavCounts();};
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateNavCounts();});
+ const active=document.querySelector('.panel.active');
+ setActiveContext(active?active.id:'today');
+ updateNavCounts();
+})();
+
 </script>
 </body></html>
