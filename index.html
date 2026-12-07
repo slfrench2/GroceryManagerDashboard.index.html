@@ -1240,7 +1240,17 @@ function renderMorningCall(){
  dailyGroup[1].forEach((task,ti)=>makeTask(0,ti,task,taskRoot));
  const dayGroup=morningReportGroups[1];
  const dayHeading=document.createElement('div');dayHeading.textContent=dayGroup[0];dayHeading.style.cssText='font-weight:700;background:var(--soft);padding:8px;margin-top:8px;border-radius:6px';dayRoot.appendChild(dayHeading);
- dayGroup[1].forEach((task,ti)=>makeTask(1,ti,task,dayRoot));
+ // Only display the current day's assignment. Keep the original array indices so saved checkmarks and notes remain associated with the correct task.
+ const dayTaskIndexByDay=[0,1,2,3,4,5,5];
+ const todayTaskIndex=dayTaskIndexByDay[new Date().getDay()];
+ const todayTask=dayGroup[1][todayTaskIndex];
+ if(todayTask){
+  const dayLabel=document.createElement('div');dayLabel.className='small';dayLabel.style.cssText='margin:8px 0 4px;font-weight:700;color:var(--muted)';dayLabel.textContent='TODAY · '+day;
+  dayRoot.appendChild(dayLabel);
+  makeTask(1,todayTaskIndex,todayTask,dayRoot);
+ }else{
+  const empty=document.createElement('p');empty.className='small muted';empty.textContent='No day-specific task is configured for today.';dayRoot.appendChild(empty);
+ }
  const pct=Math.round(done/total*100);
  $('morningCallProgress').textContent=pct+'% complete';
  $('morningCallBar').style.width=pct+'%';
