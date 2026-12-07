@@ -593,6 +593,51 @@ main{padding-bottom:38px}
 .nav-group.single-destination>summary .group-chevron{display:none}
 .nav-group.single-destination>.nav-subtabs{display:none!important}
 .nav-group.single-destination>summary:focus-visible{outline:3px solid #72e6a0;outline-offset:-3px}
+
+/* Phase 8 mobile readability and touch-target refinements */
+.page-context{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.page-context h2{line-height:1.2}.page-context p{max-width:62ch}.workspace-alert-row:focus-visible,.workspace-activity:focus-visible,.workspace-result:focus-visible{outline:3px solid var(--focus-ring);outline-offset:2px}@media(max-width:599px){.page-context{padding:13px!important;margin-bottom:12px!important}.page-context h2{font-size:21px!important}.page-context p{font-size:12px!important;line-height:1.4}.page-context-status{font-size:9px;white-space:nowrap}.workspace-alert-row{min-height:50px;align-items:center}.workspace-activity{min-height:50px}}
+
+/* Home dashboard uses the full available width without the removed sidebar/search. */
+.home-dashboard-layout{display:block;width:100%}
+.home-dashboard-main{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0}
+.home-dashboard-main>.card,.home-dashboard-main>.dashboard-lower-grid{margin:0}
+
+/* Phase 8 consistency and accessibility polish */
+:root{--focus-ring:#79d99b;--control-radius:11px}
+button,a,input,select,textarea,summary{ -webkit-tap-highlight-color:transparent }
+button{font:inherit;cursor:pointer;transition:background-color .15s,border-color .15s,box-shadow .15s,transform .15s}
+button:disabled{opacity:.48;cursor:not-allowed}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[role="button"]:focus-visible{outline:3px solid var(--focus-ring);outline-offset:2px}
+button.primary,button.secondary,button.danger{min-height:40px}
+button.primary{font-weight:750}
+button.secondary{font-weight:650}
+button.danger{background:transparent;color:var(--red);border:1px solid color-mix(in srgb,var(--red) 42%,transparent)}
+input,textarea,select{min-height:42px;border-radius:var(--control-radius);accent-color:var(--accent)}
+textarea{resize:vertical;min-height:88px}
+html[data-theme="light"] select,html[data-theme="light"] option,html[data-theme="light"] optgroup{color-scheme:light;background-color:#fff;color:#17231b}
+html[data-theme="dark"] select,html[data-theme="dark"] option,html[data-theme="dark"] optgroup{color-scheme:dark!important;background-color:#15151f!important;color:#f5f5fa!important}
+html[data-theme="dark"] select{background-image:none}
+html[data-theme="dark"] select option:checked{background:#2c8753!important;color:#fff!important}
+[data-theme="dark"] input,[data-theme="dark"] textarea{color-scheme:dark}
+[data-theme="dark"] button.secondary{background:#202d24;color:#c5e7cf;border-color:#3b5543}
+[data-theme="dark"] button.secondary:hover{background:#293b2e;border-color:#548364}
+[data-theme="dark"] button.primary:hover{filter:brightness(1.12)}
+[data-theme="dark"] button.danger{background:#321f20;color:#ffaaa2;border-color:#70403d}
+.nav-group:focus-within{border-color:var(--accent)}
+.nav-group.has-active-page{border-color:#4ca96d;box-shadow:0 0 0 1px #4ca96d35,0 5px 16px #0003}
+.nav-group [aria-current="page"]{background:#244b32!important;border-color:#4ca96d!important;color:#fff!important}
+.page-context{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;padding:5px 2px 15px;margin-bottom:13px;border-bottom:1px solid var(--line)}
+.page-context-copy{min-width:0}
+.page-context-kicker{font-size:10px;letter-spacing:.14em;font-weight:800;color:var(--accent)}
+.page-context h2{margin:3px 0 2px;font-size:clamp(20px,3vw,26px);letter-spacing:-.03em}
+.page-context p{margin:0;color:var(--muted);font-size:13px}
+.page-context-status{flex:none;font-size:9px;letter-spacing:.1em;font-weight:800;color:var(--accent);border:1px solid var(--line);border-radius:99px;padding:5px 8px}
+.empty-state{padding:14px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);background:var(--soft);font-size:13px}
+#gsmSaveStatus{position:fixed;z-index:1000;right:16px;bottom:calc(62px + env(safe-area-inset-bottom));padding:9px 13px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--ink);box-shadow:0 8px 28px #0003;font-size:12px;font-weight:750;opacity:0;transform:translateY(7px);pointer-events:none;transition:opacity .18s,transform .18s}
+#gsmSaveStatus.show{opacity:1;transform:translateY(0)}
+#gsmSaveStatus.error{color:var(--red);border-color:var(--red)}
+@media(max-width:600px){.page-context{align-items:flex-start}.page-context-status{font-size:8px}.page-context p{max-width:42ch}}
+
 </style>
 </head>
 <body>
@@ -628,7 +673,9 @@ main{padding-bottom:38px}
 </nav>
 
 <section class="panel active" id="today">
-<div class="card" id="storeSnapshot">
+
+<div class="home-dashboard-layout"><div class="home-dashboard-main">
+<div class="card" id="storeSnapshot" data-home-widget="snapshot">
 <div class="reference-section-title"><span class="section-symbol">▥</span><div><div class="section-kicker">STORE SNAPSHOT</div><h2>Today</h2></div><span class="pill" id="snapshotDate"></span></div>
 <div class="snapshot-metrics">
 <button type="button" class="metric snapshot-scheduled-link" onclick="goTab('schedule')" aria-label="View today\'s schedule"><div class="muted">Scheduled · View schedule</div><div class="value" id="snapshotAssociates">0</div></button>
@@ -638,18 +685,9 @@ main{padding-bottom:38px}
 </div>
 <div class="snapshot-section"><strong>Tasks to follow up</strong><div id="snapshotTasks" class="snapshot-list"><span class="muted">No open tasks.</span></div></div>
 </div>
-<div class="card home-quick-actions">
- <div class="row"><h2>Quick actions</h2><span class="small">Common manager tasks</span></div>
- <div class="home-action-grid">
-  <button type="button" onclick="goTab('schedule')"><span aria-hidden="true">◷</span><strong>View schedule</strong><small>Check today's coverage</small></button>
-  <button type="button" onclick="goTab('tasks')"><span aria-hidden="true">☑</span><strong>Assign a task</strong><small>Give work to an associate</small></button>
-  <button type="button" onclick="goTab('callins')"><span aria-hidden="true">☎</span><strong>Log a call-in</strong><small>Record an absence or tardy</small></button>
-  <button type="button" onclick="goTab('calendar')"><span aria-hidden="true">▦</span><strong>Add an event</strong><small>Schedule a reminder</small></button>
-  <button type="button" onclick="goTab('inventory')"><span aria-hidden="true">▤</span><strong>Inventory follow-up</strong><small>Log a stock issue</small></button>
- </div>
-</div>
-<div class="card" id="dueCard" style="display:none"><div class="row"><h2>Needs attention</h2><span class="pill warn" id="dueCount">0</span></div><div id="dueList"></div></div><div class="card operations-card" id="todayOperations"><div class="reference-section-title"><span class="section-symbol green">▦</span><div><div class="section-kicker">STORE EXECUTION</div><h2>Today's Operations</h2></div></div><div class="operations-stats"><div><strong id="snapshotChecklistDone">0</strong><span>Checklist items completed</span></div><div><strong id="snapshotTaskOpen">0</strong><span>Open tasks</span></div><div><strong id="snapshotTaskOverdue">0</strong><span>Overdue tasks</span></div></div></div>
-<div class="dashboard-lower-grid">
+>
+<div class="card" id="dueCard" data-home-widget="due" style="display:none"><div class="row"><h2>Needs attention</h2><span class="pill warn" id="dueCount">0</span></div><div id="dueList"></div></div><div class="card operations-card" id="todayOperations" data-home-widget="operations"><div class="reference-section-title"><span class="section-symbol green">▦</span><div><div class="section-kicker">STORE EXECUTION</div><h2>Today's Operations</h2></div></div><div class="operations-stats"><div><strong id="snapshotChecklistDone">0</strong><span>Checklist items completed</span></div><div><strong id="snapshotTaskOpen">0</strong><span>Open tasks</span></div><div><strong id="snapshotTaskOverdue">0</strong><span>Overdue tasks</span></div></div></div>
+<div class="dashboard-lower-grid" data-home-widget="performance">
  <div class="card sales-performance-card" id="salesPerformance">
   <div class="reference-section-title"><span class="section-symbol pink">↗</span><div><div class="section-kicker">DAILY RESULTS</div><h2>Sales Performance</h2></div></div>
   <div class="sales-performance-main"><div><strong id="salesPerformanceValue">$0</strong><span>Today's sales</span><b id="salesPerformanceGoalText">$0 goal</b></div><div class="sales-performance-ring" id="salesPerformanceRing"><strong id="salesPerformancePct">0%</strong></div></div>
@@ -662,21 +700,10 @@ main{padding-bottom:38px}
   <div id="departmentStatusList"><p class="muted">Import today's schedule to see department staffing.</p></div>
  </div>
 </div>
-<div class="card warnbox" id="backupBanner" style="display:none"><strong id="backupBannerText"></strong><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="primary" id="backupNowBtn" type="button">Back up now</button><button class="secondary" id="backupLaterBtn" type="button">Remind me tomorrow</button></div></div>
-<div class="card">
-<div class="row"><h2>Daily performance</h2><span class="pill" id="overall">0% complete</span></div>
-<div class="progress"><div class="bar" id="overallbar"></div></div>
-<div class="grid">
-<div class="metric"><div class="muted">Sales goal</div><div class="value" id="goalDisplay">$15,000</div></div>
-<div class="metric"><div class="muted">Actual sales</div><div class="value" id="salesDisplay">$0</div></div>
-</div>
-<p class="muted" id="salesGap" style="margin-bottom:0">Enter today's sales in the Sales & report tab.</p>
-</div>
-<div class="card"><h2>Today's priorities</h2>
-<label for="priority">Priority or follow-up</label><input id="priority" placeholder="e.g. Resolve dairy out-of-stocks">
-<button class="primary" id="addPriority">Add priority</button><div id="priorityList"></div>
-</div>
-<div class="card"><h2>Manager quick notes</h2><textarea id="quicknotes" rows="4" placeholder="Issues, wins, coaching, follow-ups, handoff notes..."></textarea><p class="small">Saved on this device automatically.</p></div>
+<div class="card workspace-alerts" id="workspaceAlertCenter"><div class="row"><h2>Priority alert center</h2><span class="pill warn" id="workspaceAlertTotal">0</span></div><div id="workspaceAlertList"></div></div><div class="card" id="workspaceActivityCard"><div class="row"><h2>Recent activity &amp; records</h2><span class="small">Saved records</span></div><div id="workspaceActivityList"></div></div>
+<div class="card warnbox" id="backupBanner" data-home-widget="backup" style="display:none"><strong id="backupBannerText"></strong><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="primary" id="backupNowBtn" type="button">Back up now</button><button class="secondary" id="backupLaterBtn" type="button">Remind me tomorrow</button></div></div>
+</div></div>
+<div hidden aria-hidden="true"><div class="card"><div class="row"><h2>Daily performance</h2><span id="overall">0% complete</span></div><div id="overallbar"></div><span id="goalDisplay"></span><span id="salesDisplay"></span><span id="salesGap"></span></div><div class="card"><input id="priority"><button id="addPriority" type="button">Add priority</button><div id="priorityList"></div></div><textarea id="quicknotes"></textarea></div>
 </section>
 <section class="panel" id="morningcall">
 <div class="card">
@@ -865,6 +892,8 @@ main{padding-bottom:38px}
 <div class="card"><h2>Weekly report</h2><label for="weeklyRange">Period</label><select id="weeklyRange"><option value="this">This week so far</option><option value="last">Last week</option><option value="last7">Last 7 days</option></select><textarea id="weeklyText" rows="16" style="margin-top:10px;font-size:13px"></textarea><button class="primary" id="weeklyCopy" type="button">Copy weekly report</button><button class="secondary" id="weeklyRefresh" type="button" style="margin-top:8px">Refresh from latest data</button><p class="small" style="margin-top:8px">You can edit the text before copying. Coaching is shown as counts only, with no names.</p></div>
 </section>
 <section class="panel" id="utilities">
+<div class="card"><div class="row"><div><h2>Home dashboard</h2><p class="muted">Choose which Home cards appear and arrange their order.</p></div><button class="secondary" id="workspaceCustomizeToggle" type="button" aria-expanded="false">Customize Home</button></div></div>
+<div class="card workspace-customize" id="workspaceCustomize"><div class="row"><h2>Customize Home</h2><button class="secondary" id="workspaceCustomizeDone" type="button">Done</button></div><p class="muted">Show or hide Home cards and change their order. Preferences are saved on this device only.</p><div id="workspaceWidgetList"></div></div>
 <div class="card"><h2>Edit checklists</h2><p class="muted">Add, rename, reorder or remove items on any checklist. Checkmarks you've already made today stay with the items you keep.</p><div style="display:grid;gap:8px"><button class="secondary" data-editlist="opening" type="button" style="width:100%;text-align:left">Opening checklist</button><button class="secondary" data-editlist="midday" type="button" style="width:100%;text-align:left">Midday checklist</button><button class="secondary" data-editlist="closing" type="button" style="width:100%;text-align:left">Closing checklist</button></div></div>
 <div class="card"><h2>Display</h2><label for="prefTheme">Theme</label><select id="prefTheme"><option value="auto">Match my phone</option><option value="light">Light</option><option value="dark">Dark</option></select><label for="prefText">Text size</label><select id="prefText"><option value="normal">Normal</option><option value="large">Large</option><option value="xl">Extra large</option></select><p class="small" style="margin-top:8px">Saved on this device only.</p></div>
 <div class="card" id="pinCard"><h2>Privacy lock</h2><p class="muted">Lock the Employees and Coaching tabs behind a PIN so someone who picks up your phone can't read phone numbers or coaching notes. It is a privacy screen for casual snooping, not bank-level security.</p><p class="small" id="pinStatus"></p><div id="pinForm" style="display:none"><div id="pinCurWrap"><label>Current PIN</label><input id="pinCur" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div><div id="pinNewWrap"><label>New PIN (4 to 8 digits)</label><input id="pinNew" type="password" inputmode="numeric" maxlength="8" autocomplete="off"><label>Confirm new PIN</label><input id="pinNew2" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="primary" id="pinSave" type="button">Save</button><button class="secondary" id="pinCancel" type="button">Cancel</button></div></div><div id="pinButtons" style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" id="pinSet" type="button">Set PIN</button><button class="secondary" id="pinChange" type="button">Change PIN</button><button class="secondary" id="pinLockNow" type="button">Lock now</button><button class="secondary danger" id="pinRemove" type="button">Remove PIN</button></div><p class="small" id="pinMsg" style="margin-top:8px"></p></div>
@@ -2523,5 +2552,235 @@ document.querySelectorAll('.nav-group [data-tab]').forEach(tab=>{
  updateNavCounts();
 })();
 
+
+/* Phase 8 manager workspace tools: additive UI, no operational data migration. */
+(function(){
+ const el=id=>document.getElementById(id),home=el('today');
+ if(!home)return;
+ const go=id=>{if(typeof goTab==='function')goTab(id);};
+ function renderAlerts(){
+  const root=el('workspaceAlertList');if(!root)return;root.innerHTML='';
+  const open=(state.tasks||[]).filter(x=>!x.done),late=open.filter(x=>typeof taskOverdue==='function'&&taskOverdue(x));
+  const calls=state.callIns||[],due=typeof coachingDue==='function'?coachingDue():[],stock=state.stock||[];
+  const list=[{label:'Overdue tasks',n:late.length,detail:'Require follow-up',id:'tasks'},{label:'Open tasks',n:open.length,detail:'Assigned work still open',id:'tasks'},{label:'Today’s call-ins',n:calls.length,detail:'Attendance records',id:'callins'},{label:'Coaching follow-ups due',n:due.length,detail:'Associate follow-ups',id:'coaching'},{label:'Inventory follow-ups',n:stock.length,detail:'Saved stock items',id:'inventory'}];
+  const roster=typeof rosterFor==='function'?rosterFor(ymd(new Date())):null;
+  if(roster&&roster.order.reduce((n,d)=>n+(roster.groups[d]||[]).length,0)===0)list.unshift({label:'Schedule coverage',n:0,detail:'No associates found on today’s imported schedule',id:'schedule',note:true});
+  const total=list.reduce((n,x)=>n+(x.note?1:x.n),0);el('workspaceAlertTotal').textContent=total+' item'+(total===1?'':'s');
+  list.forEach(x=>{const row=document.createElement('div');row.className='workspace-alert-row';const left=document.createElement('div'),name=document.createElement('strong'),detail=document.createElement('div'),num=document.createElement('strong');name.textContent=x.label;detail.className='muted';detail.textContent=x.detail;num.textContent=x.note?'!':String(x.n);num.style.color='#f5bd35';left.append(name,detail);row.append(left,num);row.tabIndex=0;row.setAttribute('role','button');row.onclick=()=>go(x.id);row.onkeydown=e=>{if(e.key==='Enter')go(x.id);};root.append(row);});
+  if(!list.some(x=>x.n||x.note)){const p=document.createElement('p');p.className='muted';p.textContent='Nothing is currently flagged for follow-up.';root.append(p);}
+ }
+ function renderActivity(){
+  const root=el('workspaceActivityList');if(!root)return;root.innerHTML='';const a=[];
+  (state.tasks||[]).slice(-4).reverse().forEach(x=>a.push({title:x.name||'Task',detail:x.done?'Completed task':'Open task',id:'tasks',icon:'☑'}));
+  (state.callIns||[]).slice(-3).reverse().forEach(x=>a.push({title:x.name||'Call-in',detail:x.type||'Attendance record',id:'callins',icon:'☎'}));
+  (state.calendarEvents||[]).slice(-3).reverse().forEach(x=>a.push({title:x.title||x.name||'Calendar event',detail:x.date||'Calendar record',id:'calendar',icon:'▦'}));
+  (state.coachingRecords||[]).slice(-3).reverse().forEach(x=>a.push({title:x.associate||'Coaching record',detail:x.status||'Coaching record',id:'coaching',icon:'↗'}));
+  (state.stock||[]).slice(-3).reverse().forEach(x=>a.push({title:x.name||x.item||'Inventory item',detail:'Inventory follow-up',id:'inventory',icon:'▤'}));
+  a.slice(0,7).forEach(x=>{const row=document.createElement('div');row.className='workspace-activity';const icon=document.createElement('span');icon.textContent=x.icon;icon.style.fontSize='19px';const copy=document.createElement('div'),title=document.createElement('strong'),detail=document.createElement('small');title.textContent=x.title;detail.className='muted';detail.textContent=x.detail;copy.append(title,detail);row.append(icon,copy);row.tabIndex=0;row.onclick=()=>go(x.id);row.onkeydown=e=>{if(e.key==='Enter')go(x.id);};root.append(row);});
+  if(!a.length){const p=document.createElement('p');p.className='muted';p.textContent='Saved task, attendance, calendar, coaching and inventory records will appear here.';root.append(p);}
+ }
+ const prefKey='gsmHomeLayoutV1';let prefs={hidden:[],order:[]};try{prefs=Object.assign(prefs,JSON.parse(localStorage.getItem(prefKey)||'{}'));}catch(e){}
+ const widgets=()=>Array.from(home.querySelectorAll('.home-dashboard-main > [data-home-widget]'));
+ function applyLayout(){const all=widgets();(prefs.order||[]).forEach(id=>{const node=all.find(x=>x.dataset.homeWidget===id);if(node)home.querySelector('.home-dashboard-main').appendChild(node);});widgets().forEach(x=>x.hidden=(prefs.hidden||[]).includes(x.dataset.homeWidget));}
+ function saveLayout(){try{localStorage.setItem(prefKey,JSON.stringify(prefs));}catch(e){}applyLayout();drawWidgets();}
+ function drawWidgets(){
+  const root=el('workspaceWidgetList');if(!root)return;root.innerHTML='';
+  widgets().forEach((node,i)=>{const id=node.dataset.homeWidget,row=document.createElement('div');row.className='workspace-widget-row';const label=document.createElement('label');label.style.cssText='display:flex;align-items:center;gap:8px;margin:0;flex:1';const check=document.createElement('input');check.type='checkbox';check.checked=!(prefs.hidden||[]).includes(id);check.style.width='18px';check.onchange=()=>{prefs.hidden=prefs.hidden||[];prefs.hidden=check.checked?prefs.hidden.filter(x=>x!==id):prefs.hidden.concat(id);saveLayout();};const title=document.createElement('span');title.textContent=node.querySelector('h2')?.textContent||id;label.append(check,title);const controls=document.createElement('span');[['↑',-1],['↓',1]].forEach(([txt,delta])=>{const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=txt;b.disabled=i+delta<0||i+delta>=widgets().length;b.onclick=()=>{const arr=widgets(),from=arr.indexOf(node),to=from+delta,target=arr[to];if(!target)return;const container=home.querySelector('.home-dashboard-main');if(delta<0)container.insertBefore(node,target);else container.insertBefore(target,node);prefs.order=widgets().map(x=>x.dataset.homeWidget);try{localStorage.setItem(prefKey,JSON.stringify(prefs));}catch(e){}drawWidgets();};controls.append(b);});row.append(label,controls);root.append(row);});
+ }
+ const customize=el('workspaceCustomize'),toggle=el('workspaceCustomizeToggle');
+ toggle.onclick=()=>{const open=!customize.classList.contains('open');customize.classList.toggle('open',open);toggle.setAttribute('aria-expanded',String(open));if(open)drawWidgets();};
+ el('workspaceCustomizeDone').onclick=()=>{customize.classList.remove('open');toggle.setAttribute('aria-expanded','false');};
+ applyLayout();renderAlerts();renderActivity();
+ const oldRender=renderAll;renderAll=function(){oldRender();renderAlerts();renderActivity();};
+ const oldTasks=renderTasks;renderTasks=function(){oldTasks();renderAlerts();renderActivity();};
+ const oldSnap=renderStoreSnapshot;renderStoreSnapshot=function(){oldSnap();renderAlerts();};
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderAlerts();renderActivity();}});
+})();
+
+
+/* Phase 8: consistent save feedback. Existing records continue using the same save routine. */
+(function(){
+ let toastTimer;
+ function toast(message,isError){
+  let node=document.getElementById('gsmSaveStatus');
+  if(!node){node=document.createElement('div');node.id='gsmSaveStatus';node.setAttribute('role','status');node.setAttribute('aria-live','polite');document.body.appendChild(node);}
+  node.textContent=message;node.classList.toggle('error',!!isError);node.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>node.classList.remove('show'),2200);
+ }
+ if(typeof save==='function'){
+  const originalSave=save;
+  save=function(){try{const result=originalSave.apply(this,arguments);toast('Saved on this device');return result;}catch(error){toast('Could not save. Check device storage.',true);throw error;}};
+ }
+ /* Mark truly empty record lists with a consistent, accessible empty-state treatment. */
+ const emptyObserver=new MutationObserver(records=>records.forEach(record=>{
+  record.addedNodes.forEach(node=>{
+   if(node.nodeType!==1)return;
+   if(node.matches&&node.matches('.muted'))node.classList.add('empty-state');
+  });
+ }));
+ document.querySelectorAll('#workspaceAlertList,#workspaceActivityList,#departmentStatusList,#coachingRecords,#employeeDirectory,#taskList,#stockList').forEach(node=>emptyObserver.observe(node,{childList:true}));
+})();
+
 </script>
+
+
+
+<style id="gsm-custom-select-styles">
+.gsm-select{position:relative;display:block;width:100%;min-width:0}
+.gsm-select-native{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.gsm-select-trigger{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;width:100%!important;min-height:42px!important;padding:10px 12px!important;text-align:left!important;border:1px solid var(--border,#454552)!important;border-radius:9px!important;background:var(--card,#191923)!important;color:var(--text,#f4f4f7)!important;font:inherit!important;cursor:pointer!important}
+.gsm-select-trigger:after{content:"";width:8px;height:8px;flex:0 0 8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);opacity:.8}
+.gsm-select-trigger:focus-visible,.gsm-select-option:focus-visible{outline:2px solid var(--accent,#39a96b)!important;outline-offset:2px}
+.gsm-select-menu{position:absolute;z-index:10000;top:calc(100% + 5px);left:0;right:0;max-height:min(280px,45vh);overflow-y:auto;padding:5px;border:1px solid var(--border,#454552);border-radius:10px;background:#171720;color:#f4f4f7;box-shadow:0 12px 30px #0009;display:none}
+.gsm-select.open .gsm-select-menu{display:block}
+.gsm-select-option{display:block;width:100%;padding:10px 11px;border:0;border-radius:6px;background:transparent;color:#f4f4f7;text-align:left;font:inherit;cursor:pointer}
+.gsm-select-option:hover,.gsm-select-option[aria-selected="true"]{background:#285d43;color:#fff}
+.gsm-select-option:disabled{opacity:.45;cursor:not-allowed}
+html[data-theme="light"] .gsm-select-trigger{background:#fff!important;color:#17231b!important;border-color:#cbd3cc!important}
+html[data-theme="light"] .gsm-select-menu{background:#fff;color:#17231b;border-color:#cbd3cc;box-shadow:0 12px 30px #0002}
+html[data-theme="light"] .gsm-select-option{color:#17231b}
+html[data-theme="light"] .gsm-select-option:hover,html[data-theme="light"] .gsm-select-option[aria-selected="true"]{background:#dcefe3;color:#153b26}
+.gsm-select-trigger:disabled{opacity:.55;cursor:not-allowed}
+</style>
+<script id="gsm-custom-selects">
+(function(){
+ if(window.__gsmCustomSelectsInstalled)return;window.__gsmCustomSelectsInstalled=true;
+ const records=new Map();
+ function closeOthers(except){document.querySelectorAll('.gsm-select.open').forEach(w=>{if(w!==except){w.classList.remove('open');w.querySelector('.gsm-select-trigger')?.setAttribute('aria-expanded','false');}});}
+ function install(select){
+  if(records.has(select)||!select.parentNode)return;
+  const wrap=document.createElement('div');wrap.className='gsm-select';
+  select.parentNode.insertBefore(wrap,select);wrap.appendChild(select);select.classList.add('gsm-select-native');
+  const trigger=document.createElement('button');trigger.type='button';trigger.className='gsm-select-trigger';trigger.setAttribute('aria-haspopup','listbox');trigger.setAttribute('aria-expanded','false');
+  const label=document.createElement('span');label.className='gsm-select-label';trigger.appendChild(label);
+  const menu=document.createElement('div');menu.className='gsm-select-menu';menu.setAttribute('role','listbox');
+  wrap.append(trigger,menu);
+  function sync(){
+   const selected=select.options[select.selectedIndex];label.textContent=selected?selected.textContent:'Choose…';
+   trigger.disabled=select.disabled;trigger.setAttribute('aria-label',select.getAttribute('aria-label')||select.labels?.[0]?.textContent||label.textContent);
+   menu.innerHTML='';
+   Array.from(select.options).forEach((opt,index)=>{
+    const item=document.createElement('button');item.type='button';item.className='gsm-select-option';item.textContent=opt.textContent;item.disabled=opt.disabled;item.setAttribute('role','option');item.setAttribute('aria-selected',String(index===select.selectedIndex));
+    item.addEventListener('click',()=>{if(opt.disabled)return;select.selectedIndex=index;select.dispatchEvent(new Event('change',{bubbles:true}));sync();wrap.classList.remove('open');trigger.setAttribute('aria-expanded','false');trigger.focus();});
+    menu.appendChild(item);
+   });
+  }
+  trigger.addEventListener('click',()=>{const opening=!wrap.classList.contains('open');closeOthers(wrap);wrap.classList.toggle('open',opening);trigger.setAttribute('aria-expanded',String(opening));if(opening){const active=menu.querySelector('[aria-selected="true"]')||menu.querySelector('button:not(:disabled)');active?.focus();}});
+  trigger.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='Enter'||e.key===' '){e.preventDefault();if(!wrap.classList.contains('open'))trigger.click();else menu.querySelector('button:not(:disabled)')?.focus();}});
+  menu.addEventListener('keydown',e=>{const items=Array.from(menu.querySelectorAll('button:not(:disabled)')),i=items.indexOf(document.activeElement);if(e.key==='Escape'){e.preventDefault();wrap.classList.remove('open');trigger.setAttribute('aria-expanded','false');trigger.focus();}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();items[Math.max(0,Math.min(items.length-1,i+(e.key==='ArrowDown'?1:-1)))]?.focus();}else if(e.key==='Tab'){wrap.classList.remove('open');trigger.setAttribute('aria-expanded','false');}});
+  select.addEventListener('change',sync);
+  const observer=new MutationObserver(sync);observer.observe(select,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled','selected','label','value']});
+  records.set(select,{sync,observer});sync();
+ }
+ document.querySelectorAll('select').forEach(install);
+ document.addEventListener('click',e=>{if(!e.target.closest('.gsm-select'))closeOthers(null);});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeOthers(null);});
+})();
+</script>
+
+
+<style id="gsm-native-date-time-theme">
+html[data-theme="dark"] input[type="date"],html[data-theme="dark"] input[type="time"],html[data-theme="dark"] input[type="datetime-local"],html[data-theme="dark"] input[type="month"],html[data-theme="dark"] input[type="week"]{color-scheme:dark!important;background-color:#15151f!important;color:#f5f5fa!important}
+html[data-theme="light"] input[type="date"],html[data-theme="light"] input[type="time"],html[data-theme="light"] input[type="datetime-local"],html[data-theme="light"] input[type="month"],html[data-theme="light"] input[type="week"]{color-scheme:light!important;background-color:#fff!important;color:#17231b!important}
+html[data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator,html[data-theme="dark"] input[type="time"]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.9}
+html[data-theme="light"] input[type="date"]::-webkit-calendar-picker-indicator,html[data-theme="light"] input[type="time"]::-webkit-calendar-picker-indicator{filter:none;opacity:.8}
+</style>
+
+
+<style id="gsm-custom-datetime-style">
+.gsm-datetime-native{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.gsm-datetime-trigger{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:42px;padding:9px 12px;border:1px solid var(--border,#454552);border-radius:9px;background:var(--card,#191923);color:var(--text,#f4f4f7);font:inherit;text-align:left;cursor:pointer}
+.gsm-datetime-trigger:after{content:"▦";opacity:.8}
+.gsm-datetime-trigger:focus-visible,.gsm-dt-btn:focus-visible{outline:2px solid var(--accent,#39a96b);outline-offset:2px}
+.gsm-dt-overlay{position:fixed;inset:0;z-index:20000;display:none;align-items:center;justify-content:center;padding:16px;background:#0009}
+.gsm-dt-overlay.open{display:flex}
+.gsm-dt-dialog{width:min(360px,100%);max-height:min(88vh,620px);overflow:auto;padding:16px;border:1px solid #454552;border-radius:16px;background:#191923;color:#f5f5fa;box-shadow:0 18px 50px #0009}
+.gsm-dt-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.gsm-dt-head strong{font-size:17px}
+.gsm-dt-btn{border:1px solid #454552;border-radius:8px;background:#252532;color:#f5f5fa;padding:8px 10px;font:inherit;cursor:pointer}
+.gsm-dt-btn.primary{background:#286b47;border-color:#39845d;color:white}
+.gsm-dt-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.gsm-dt-day{min-height:38px;padding:5px 0;text-align:center}
+.gsm-dt-day.muted{opacity:.35}
+.gsm-dt-day.selected{background:#286b47;border-color:#39845d}
+.gsm-dt-time-picks{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.gsm-dt-time-picks label{display:grid;gap:7px;font-size:13px;color:#c5c5d0}
+.gsm-dt-time-picks select{width:100%;min-height:44px;padding:8px;border:1px solid #454552;border-radius:8px;background:#252532;color:#fff;color-scheme:dark}
+.gsm-dt-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+html[data-theme="light"] .gsm-datetime-trigger{background:#fff;color:#17231b;border-color:#cbd3cc}
+html[data-theme="light"] .gsm-dt-dialog{background:#fff;color:#17231b;border-color:#cbd3cc}
+html[data-theme="light"] .gsm-dt-btn{background:#f3f5f3;color:#17231b;border-color:#cbd3cc}
+html[data-theme="light"] .gsm-dt-btn.primary{background:#286b47;color:#fff}
+html[data-theme="light"] .gsm-dt-time-picks label{color:#425047}
+html[data-theme="light"] .gsm-dt-time-picks select{background:#fff;color:#17231b;color-scheme:light;border-color:#cbd3cc}
+</style>
+<script id="gsm-custom-datetime">
+(function(){
+ if(window.__gsmCustomDateTime)return;window.__gsmCustomDateTime=true;
+ const pad=n=>String(n).padStart(2,'0');
+ const parseDate=v=>{if(!v)return null;const a=v.split('-').map(Number);return a.length===3?new Date(a[0],a[1]-1,a[2]):null;};
+ let overlay,dialog,currentInput,currentMode,viewYear,viewMonth,chosenDate,chosenHour='09',chosenMinute='00';
+ function ensure(){
+  if(overlay)return;
+  overlay=document.createElement('div');overlay.className='gsm-dt-overlay';overlay.innerHTML='<section class="gsm-dt-dialog" role="dialog" aria-modal="true" aria-labelledby="gsmDtTitle"><div class="gsm-dt-head"><strong id="gsmDtTitle">Choose date</strong><button type="button" class="gsm-dt-btn" data-dt-close aria-label="Close">✕</button></div><div data-dt-content></div><div class="gsm-dt-actions"><button type="button" class="gsm-dt-btn" data-dt-cancel>Cancel</button><button type="button" class="gsm-dt-btn primary" data-dt-apply>Done</button></div></section>';
+  document.body.appendChild(overlay);dialog=overlay.querySelector('.gsm-dt-dialog');
+  overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
+  overlay.querySelectorAll('[data-dt-close],[data-dt-cancel]').forEach(b=>b.addEventListener('click',close));
+  overlay.querySelector('[data-dt-apply]').addEventListener('click',apply);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.classList.contains('open'))close();});
+ }
+ function close(){overlay?.classList.remove('open');currentInput=null;}
+ function show(input,mode){
+  ensure();currentInput=input;currentMode=mode;
+  const now=new Date(),d=mode==='date'?(parseDate(input.value)||now):now;
+  chosenDate=new Date(d.getFullYear(),d.getMonth(),d.getDate());viewYear=d.getFullYear();viewMonth=d.getMonth();
+  if(mode==='time'&&input.value){[chosenHour,chosenMinute]=input.value.split(':');}else{chosenHour=pad(now.getHours());chosenMinute=pad(Math.round(now.getMinutes()/5)*5%60);}
+  overlay.querySelector('#gsmDtTitle').textContent=mode==='date'?'Choose date':'Choose time';
+  render();overlay.classList.add('open');
+  overlay.querySelector('[data-dt-close]').focus();
+ }
+ function render(){
+  const root=overlay.querySelector('[data-dt-content]');root.innerHTML='';
+  if(currentMode==='date'){
+   const head=document.createElement('div');head.className='gsm-dt-head';
+   const prev=document.createElement('button');prev.type='button';prev.className='gsm-dt-btn';prev.textContent='‹';prev.setAttribute('aria-label','Previous month');
+   const label=document.createElement('strong');label.textContent=new Date(viewYear,viewMonth,1).toLocaleDateString(undefined,{month:'long',year:'numeric'});
+   const next=document.createElement('button');next.type='button';next.className='gsm-dt-btn';next.textContent='›';next.setAttribute('aria-label','Next month');
+   prev.onclick=()=>{viewMonth--;if(viewMonth<0){viewMonth=11;viewYear--;}render();};next.onclick=()=>{viewMonth++;if(viewMonth>11){viewMonth=0;viewYear++;}render();};head.append(prev,label,next);root.append(head);
+   const grid=document.createElement('div');grid.className='gsm-dt-grid';
+   ['S','M','T','W','T','F','S'].forEach(x=>{const b=document.createElement('div');b.className='gsm-dt-day';b.textContent=x;b.style.fontWeight='700';grid.append(b);});
+   const first=new Date(viewYear,viewMonth,1).getDay(),days=new Date(viewYear,viewMonth+1,0).getDate();
+   for(let i=0;i<first;i++){const b=document.createElement('div');grid.append(b);}
+   for(let day=1;day<=days;day++){const b=document.createElement('button');b.type='button';b.className='gsm-dt-btn gsm-dt-day';b.textContent=day;if(chosenDate&&chosenDate.getFullYear()===viewYear&&chosenDate.getMonth()===viewMonth&&chosenDate.getDate()===day)b.classList.add('selected');b.onclick=()=>{chosenDate=new Date(viewYear,viewMonth,day);render();};grid.append(b);}
+   root.append(grid);
+  }else{
+   const picks=document.createElement('div');picks.className='gsm-dt-time-picks';
+   const h=document.createElement('label');h.textContent='Hour';const hs=document.createElement('select');for(let i=0;i<24;i++){const o=document.createElement('option');o.value=pad(i);o.textContent=pad(i);hs.append(o);}hs.value=chosenHour;hs.onchange=()=>chosenHour=hs.value;h.append(hs);
+   const m=document.createElement('label');m.textContent='Minute';const ms=document.createElement('select');for(let i=0;i<60;i++){const o=document.createElement('option');o.value=pad(i);o.textContent=pad(i);ms.append(o);}ms.value=chosenMinute;ms.onchange=()=>chosenMinute=ms.value;m.append(ms);
+   picks.append(h,m);root.append(picks);
+  }
+ }
+ function apply(){
+  if(!currentInput)return;
+  if(currentMode==='date'&&chosenDate)currentInput.value=chosenDate.getFullYear()+'-'+pad(chosenDate.getMonth()+1)+'-'+pad(chosenDate.getDate());
+  if(currentMode==='time')currentInput.value=chosenHour+':'+chosenMinute;
+  currentInput.dispatchEvent(new Event('input',{bubbles:true}));currentInput.dispatchEvent(new Event('change',{bubbles:true}));
+  currentInput.dispatchEvent(new Event('blur',{bubbles:true}));close();
+ }
+ function install(input){
+  if(input.dataset.gsmCustomDt)return;input.dataset.gsmCustomDt='1';
+  const wrap=document.createElement('div');wrap.style.position='relative';wrap.style.minWidth='0';wrap.style.flex='1 1 auto';
+  input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);input.classList.add('gsm-datetime-native');
+  const button=document.createElement('button');button.type='button';button.className='gsm-datetime-trigger';
+  const label=input.labels?.[0]?.textContent?.trim()||input.getAttribute('aria-label')||(input.type==='date'?'Select date':'Select time');
+  button.setAttribute('aria-label',label);
+  const value=document.createElement('span');
+  function sync(){value.textContent=input.value||(input.type==='date'?'Select date':'Select time');}
+  button.append(value);wrap.append(button);button.addEventListener('click',()=>show(input,input.type));
+  input.addEventListener('change',sync);sync();
+ }
+ document.querySelectorAll('input[type="date"],input[type="time"]').forEach(install);
+})();
+</script>
+
 </body></html>
