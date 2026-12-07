@@ -2931,7 +2931,23 @@ html[data-theme="light"] .gsm-dt-time-picks select{background:#fff;color:#17231b
   const note=document.createElement('p');note.className='gsm10-empty';note.textContent='Data stays in this browser. Keep the downloaded backup file somewhere safe; this is not cloud synchronization.';root.append(note);
   const actions=document.createElement('div');actions.className='gsm10-actions';const b=document.createElement('button');b.className='primary';b.textContent='Download backup';b.onclick=()=>$('exportBackup').click();const r=document.createElement('button');r.className='secondary';r.textContent='Restore backup';r.onclick=()=>$('importBackupBtn').click();actions.append(b,r);root.append(actions);
  }
- function render10(){renderStaff();renderSalesIntel();renderCloseout();renderBackup();}
+ function renderPriority(){
+  const root=$('workspaceAlertList');if(!root)return;root.innerHTML='';
+  const open=(state.tasks||[]).filter(t=>!t.done),late=open.filter(t=>typeof taskOverdue==='function'&&taskOverdue(t));
+  const upcoming=open.filter(t=>t.due&&!taskOverdue(t));
+  const coaching=typeof coachingDue==='function'?coachingDue():[],calls=state.callIns||[],stock=state.stock||[],conditions=state.conditions||[];
+  const entries=[];
+  late.forEach(t=>entries.push({group:'Urgent · overdue',title:t.name||'Task',detail:t.text||'Task needs attention',tab:'tasks',tone:'gsm10-bad'}));
+  coaching.forEach(x=>entries.push({group:'Follow-up · coaching',title:x.associate||'Coaching follow-up',detail:'Due '+(x.followup||''),tab:'coaching',tone:'gsm10-warn'}));
+  upcoming.forEach(t=>entries.push({group:'Due today',title:t.name||'Task',detail:(t.text||'')+(t.due?' · due '+tFmt(t.due):''),tab:'tasks',tone:'gsm10-warn'}));
+  if(calls.length)entries.push({group:'Staffing · call-ins',title:calls.length+' attendance record(s)',detail:'Review coverage and follow-up notes',tab:'callins',tone:'gsm10-warn'});
+  if(stock.length)entries.push({group:'Store execution · inventory',title:stock.length+' inventory follow-up(s)',detail:'Review replenishment and ownership',tab:'inventory',tone:'gsm10-warn'});
+  if(conditions.length)entries.push({group:'Store execution · conditions',title:conditions.length+' condition record(s)',detail:'Review safety, repair and store-condition follow-ups',tab:'inventory',tone:'gsm10-warn'});
+  const total=entries.length, badge=$('workspaceAlertTotal');if(badge)badge.textContent=total+' item'+(total===1?'':'s');
+  if(!total){const p=document.createElement('p');p.className='muted';p.textContent='Nothing is currently flagged for follow-up.';root.append(p);return;}
+  entries.slice(0,12).forEach(x=>{const b=document.createElement('button');b.type='button';b.className='workspace-alert-row';b.style.cssText='width:100%;text-align:left;color:inherit;background:transparent;border:0;cursor:pointer';const left=document.createElement('div'),title=document.createElement('strong'),detail=document.createElement('div'),tag=document.createElement('span');title.textContent=x.title;detail.className='muted';detail.textContent=x.group+' · '+x.detail;tag.className=x.tone;tag.textContent='Open';left.append(title,detail);b.append(left,tag);b.onclick=()=>go(x.tab);root.append(b);});
+ }
+ function render10(){renderStaff();renderSalesIntel();renderCloseout();renderBackup();renderPriority();const activity=$('workspaceActivityList');if(activity)activity.querySelectorAll('.workspace-activity').forEach(n=>{n.setAttribute('role','button');n.tabIndex=0;n.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();n.click();}};});}
  const oldRender=window.renderAll;if(typeof oldRender==='function')window.renderAll=function(){oldRender.apply(this,arguments);render10();};
  const oldSnapshot=window.renderStoreSnapshot;if(typeof oldSnapshot==='function')window.renderStoreSnapshot=function(){oldSnapshot.apply(this,arguments);render10();};
  const oldTasks=window.renderTasks;if(typeof oldTasks==='function')window.renderTasks=function(){oldTasks.apply(this,arguments);render10();};
