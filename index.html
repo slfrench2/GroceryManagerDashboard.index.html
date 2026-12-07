@@ -1676,8 +1676,21 @@ function renderStoreSnapshot(){
  const yesterday=new Date(now);yesterday.setDate(yesterday.getDate()-1);const yesterdayKey=ymd(yesterday);
  const completedSalesRecord=(state.history&&state.history[yesterdayKey])||null;
  const sales=completedSalesRecord&&completedSalesRecord.sales!==undefined&&completedSalesRecord.sales!==null&&completedSalesRecord.sales!==''?Number(completedSalesRecord.sales):null;
- const goal=completedSalesRecord&&completedSalesRecord.goal!==undefined&&completedSalesRecord.goal!==null&&completedSalesRecord.goal!==''?Number(completedSalesRecord.goal):null;
- const pct=sales!==null&&goal!==null&&goal>0?Math.round(sales/goal*100):null;
+ const addFiscalDays=(date,days)=>{const d=new Date(date.getFullYear(),date.getMonth(),date.getDate());d.setDate(d.getDate()+days);return d;};
+ const fiscalComparableDate=date=>{
+  const fiscalStart=new Date(date.getFullYear()-(date.getMonth()<1?1:0),1,1);
+  const priorFiscalStart=new Date(fiscalStart.getFullYear()-1,1,1);
+  const weekAnchor=start=>{const d=new Date(start);d.setDate(d.getDate()-d.getDay());return d;};
+  const anchor=weekAnchor(fiscalStart),priorAnchor=weekAnchor(priorFiscalStart);
+  const week=Math.floor((Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())-Date.UTC(anchor.getFullYear(),anchor.getMonth(),anchor.getDate()))/604800000);
+  const mapped=addFiscalDays(priorAnchor,week*7+date.getDay());
+  return mapped<priorFiscalStart?priorFiscalStart:mapped;
+ };
+ const lastYearKey=ymd(fiscalComparableDate(yesterday));
+ const lastYearRecord=(state.history&&state.history[lastYearKey])||null;
+ const lastYearSales=lastYearRecord&&lastYearRecord.sales!==undefined&&lastYearRecord.sales!==null&&lastYearRecord.sales!==''?Number(lastYearRecord.sales):null;
+ const pct=sales!==null&&lastYearSales!==null&&lastYearSales>0?Math.round((sales/lastYearSales-1)*100):null;
+ const salesComparisonFill=sales!==null&&lastYearSales!==null&&lastYearSales>0?Math.min(100,Math.max(0,sales/lastYearSales*100)):0;
  $('snapshotAssociates').textContent=String(people.length);
  $('snapshotOpenTasks').textContent=String(open.length);
  $('snapshotOverdueTasks').textContent=String(late.length);
@@ -1697,10 +1710,10 @@ function renderStoreSnapshot(){
  $('snapshotTaskOpen').textContent=String(open.length);
  $('snapshotTaskOverdue').textContent=String(late.length);
  $('salesPerformanceValue').textContent=sales===null?'—':money(sales);
- $('salesPerformanceGoalText').textContent=goal===null?'Yesterday goal unavailable':money(goal)+' yesterday goal';
- $('salesPerformancePct').textContent=pct===null?'—':pct+'%';
- $('salesPerformanceBar').style.width=Math.min(100,Math.max(0,pct||0))+'%';
- $('salesPerformanceRing').style.setProperty('--sales-pct',Math.min(100,Math.max(0,pct||0))+'%');
+ $('salesPerformanceGoalText').textContent=lastYearSales===null?'Last year unavailable':money(lastYearSales)+' LY sales · '+lastYearKey;
+ $('salesPerformancePct').textContent=pct===null?'—':(pct>0?'+':'')+pct+'%';
+ $('salesPerformanceBar').style.width=salesComparisonFill+'%';
+ $('salesPerformanceRing').style.setProperty('--sales-pct',salesComparisonFill+'%');
  const historyRoot=$('salesHistory');historyRoot.innerHTML='';
  const historyRows=typeof histRows==='function'?histRows():[];
  const lastSeven=[];for(let i=6;i>=0;i--){const day=new Date(yesterday);day.setDate(day.getDate()-i);const key=ymd(day);const rec=historyRows.find(x=>x.date===key);lastSeven.push({label:day.toLocaleDateString(undefined,{weekday:'short'}),sales:Number(rec&&rec.sales)||0});}
