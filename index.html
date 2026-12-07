@@ -397,36 +397,73 @@ html[data-theme="dark"]{color-scheme:dark}
  .quick-action b{font-size:10px}
 }
 @media(max-width:360px){.quick-actions-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.quick-action{min-height:64px}}
+
+
+/* Phase 6: closely match the supplied retail operations dashboard reference */
+:root{--bg:#050507;--card:#171720;--ink:#f5f5fa;--muted:#a8a8b8;--line:#343442;--surface:#171720;--soft:#222230;--green:#35e56d;--green2:#28c85c}
+html[data-theme="dark"] body,body{background:#050507;color:#f4f4f8}
+.manager-header{position:relative;display:grid;grid-template-columns:76px minmax(0,1fr) auto;align-items:center;gap:18px;padding:18px 24px 16px;background:#050507;border-bottom:1px solid #343442;box-shadow:none;max-width:1280px;margin:0 auto}
+.brand-mark{width:70px;height:70px;color:#35e56d}.brand-mark svg{width:100%;height:100%}
+.brand-copy h1{font-size:clamp(22px,3vw,34px);font-weight:850;letter-spacing:-.04em;margin:0;color:#fff}.brand-subtitle{font-size:clamp(15px,2vw,22px);color:#c4c4cf;font-weight:550}.header-meta{display:flex;gap:12px;flex-wrap:wrap;margin-top:5px;color:#aeadba;font-size:13px}
+.store-status{width:24px;height:24px;border-radius:50%;background:#35e56d;box-shadow:0 0 18px #35e65544}
+.header-tag{display:none}
+main{max-width:1280px;padding:18px 22px 110px}
+.nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:0 0 20px}
+.nav button,.nav button:last-child:nth-child(3n+2),.nav button:last-child:nth-child(3n+1){grid-column:auto;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:15px;min-height:78px;padding:13px 18px!important;border:1px solid #30303d;border-radius:19px;background:linear-gradient(145deg,#23232e,#17171f);color:#f4f4f8;font-size:clamp(14px,1.8vw,20px)!important;font-weight:750;box-shadow:0 5px 14px #0005}
+.nav button.active{background:linear-gradient(145deg,#302432,#211d29);border:2px solid #e44886;color:#ff6b9d;box-shadow:0 0 0 1px #e4488622}
+.nav-icon{width:42px;height:42px;border-radius:11px;background:transparent;color:#44e36f;font-size:27px}
+.nav button[data-tab="today"] .nav-icon,.nav button[data-tab="coaching"] .nav-icon{color:#ed4b91}
+.nav button[data-tab="midday"] .nav-icon,.nav button[data-tab="closing"] .nav-icon{color:#f2d64c}
+.nav button[data-tab="calendar"] .nav-icon,.nav button[data-tab="utilities"] .nav-icon{color:#55a8ff}
+.nav button[data-tab="tasks"] .nav-icon{color:#b68be8}
+.nav button[data-tab="people"] .nav-icon{color:#4de76f}
+.nav button[data-tab="inventory"] .nav-icon{color:#45e36e}
+.nav button[data-tab="report"] .nav-icon{color:#45e36e}
+.card{background:linear-gradient(145deg,#1b1b25,#121218);border:1px solid #343442;border-radius:21px;padding:18px;margin-bottom:16px;box-shadow:0 8px 24px #0005}
+.card h2{font-size:clamp(19px,2.4vw,27px);color:#f6f6fb}
+#storeSnapshot{padding:18px;margin-bottom:16px}
+.reference-section-title{display:flex;align-items:center;gap:13px;margin-bottom:14px}.reference-section-title h2{margin:0;font-size:25px}.reference-section-title .section-kicker{margin-bottom:2px}.section-symbol{display:grid;place-items:center;width:48px;height:48px;border-radius:13px;background:#49223b;color:#f34d91;font-size:29px;font-weight:900}.section-symbol.green{background:#153b27;color:#47e77a}
+.snapshot-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 13px}
+.snapshot-metrics .metric{position:relative;min-height:112px;padding:16px 17px 14px 76px;border:1px solid #3a3a49;border-radius:19px;background:#242430;overflow:hidden}
+.snapshot-metrics .metric:before{content:"";position:absolute;left:18px;top:23px;width:42px;height:42px;border-radius:50%;background:#3a3151}
+.snapshot-metrics .metric:nth-child(1):before{background:#3b3155}.snapshot-metrics .metric:nth-child(2):before{background:#4b2038}.snapshot-metrics .metric:nth-child(3):before{background:#512b29}.snapshot-metrics .metric:nth-child(4):before{background:#17472e}
+.snapshot-metrics .metric:nth-child(1):after{content:"♟";position:absolute;left:28px;top:24px;color:#c9a5f1;font-size:28px}.snapshot-metrics .metric:nth-child(2):after{content:"✓";position:absolute;left:29px;top:22px;color:#ff6b9d;font-size:30px;font-weight:900}.snapshot-metrics .metric:nth-child(3):after{content:"!";position:absolute;left:33px;top:22px;color:#ff725f;font-size:30px;font-weight:900}.snapshot-metrics .metric:nth-child(4):after{content:"$";position:absolute;left:31px;top:23px;color:#53ef91;font-size:29px;font-weight:900}
+.snapshot-metrics .metric .muted{font-size:15px;color:#c4c4d0}.snapshot-metrics .value{font-size:clamp(27px,4vw,40px);font-weight:850;color:#fff;line-height:1.15}
+.snapshot-sales{padding-bottom:36px!important}.snapshot-progress{position:absolute;left:17px;right:65px;bottom:13px;height:10px;border-radius:99px;background:#444452;overflow:hidden}.snapshot-progress span{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#36df6c,#48e55d)}.snapshot-sales-foot{position:absolute;right:14px;bottom:8px;font-size:13px;font-weight:800;color:#fff}.snapshot-sales-foot span+span{display:none}
+.snapshot-section{border-top:1px solid #353542;padding-top:12px}.snapshot-section>strong{font-size:15px;color:#f2f2f8}
+#dueCard{border-radius:21px;padding:17px 18px;background:linear-gradient(145deg,#1c1b25,#121218)}#dueCard .row h2{font-size:24px}#dueList .task{padding:11px 0;border-top-color:#343442}#dueList .task strong{color:#b8b8c7}#dueList .task span{color:#f0f0f6}
+.operations-card{padding:17px 19px}.operations-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.operations-stats>div{display:flex;flex-direction:column;align-items:center;text-align:center;padding:7px 5px;border-right:1px solid #444452}.operations-stats>div:last-child{border:0}.operations-stats strong{font-size:25px;color:#fff}.operations-stats span{font-size:12px;color:#b6b6c4}
+.mobile-dock{display:none}
+footer{z-index:12;background:#101018ee;color:#a6a6b5;border-top:1px solid #333340}
+[data-theme="light"] body{background:#f5f5f8;color:#1c1c25}[data-theme="light"] .manager-header{background:#08080b}[data-theme="light"] .card{background:#fff;border-color:#d9d9e2}[data-theme="light"] .card h2{color:#20202a}[data-theme="light"] .snapshot-metrics .metric{background:#f1f1f6;border-color:#dddde6}[data-theme="light"] .snapshot-metrics .metric .muted{color:#555565}[data-theme="light"] .snapshot-metrics .value,[data-theme="light"] .operations-stats strong{color:#20202a}[data-theme="light"] #dueCard{background:#fff}[data-theme="light"] #dueList .task span{color:#252530}[data-theme="light"] .operations-stats span{color:#555565}
+@media(max-width:700px){
+ .manager-header{grid-template-columns:54px minmax(0,1fr) 15px;gap:11px;padding:15px 15px 14px}.brand-mark{width:52px;height:52px}.brand-copy h1{font-size:21px}.brand-subtitle{font-size:14px}.header-meta{font-size:11px;gap:8px}.store-status{width:15px;height:15px}
+ main{padding:14px 12px 112px}.nav{gap:8px;margin-bottom:15px}.nav button,.nav button:last-child:nth-child(3n+2),.nav button:last-child:nth-child(3n+1){min-height:73px;padding:8px 6px!important;flex-direction:column;justify-content:center;gap:4px;border-radius:17px;font-size:13px!important;text-align:center}.nav-icon{width:30px;height:30px;font-size:23px}.nav button>span:last-child{line-height:1.15}
+ .card{padding:14px;border-radius:18px}.reference-section-title{gap:10px}.reference-section-title h2{font-size:22px}.section-symbol{width:40px;height:40px;font-size:24px}.snapshot-metrics{gap:8px}.snapshot-metrics .metric{min-height:112px;padding:13px 9px 34px 58px;border-radius:16px}.snapshot-metrics .metric:before{left:10px;top:20px;width:36px;height:36px}.snapshot-metrics .metric:nth-child(1):after{left:17px;top:20px;font-size:24px}.snapshot-metrics .metric:nth-child(2):after{left:18px;top:18px;font-size:27px}.snapshot-metrics .metric:nth-child(3):after{left:24px;top:18px;font-size:27px}.snapshot-metrics .metric:nth-child(4):after{left:21px;top:18px;font-size:26px}.snapshot-metrics .metric .muted{font-size:12px}.snapshot-metrics .value{font-size:27px}.snapshot-progress{left:12px;right:53px;bottom:12px}.snapshot-sales-foot{right:10px;bottom:7px;font-size:11px}.operations-stats strong{font-size:21px}.operations-stats span{font-size:10px}
+ .mobile-dock{position:fixed;z-index:20;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);padding:7px 8px calc(8px + env(safe-area-inset-bottom));background:#111118f5;border-top:1px solid #373744;box-shadow:0 -7px 22px #0008}.mobile-dock button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;border:0;background:transparent;color:#aaaab8;font:inherit}.mobile-dock button span{font-size:23px;line-height:1}.mobile-dock button b{font-size:10px}.mobile-dock button.dock-active{color:#ed4b91}
+ footer{bottom:64px;font-size:9px;padding:5px 8px;background:#101018f2}
+}
+@media(max-width:360px){.brand-copy h1{font-size:18px}.nav button,.nav button:last-child:nth-child(3n+2),.nav button:last-child:nth-child(3n+1){font-size:11px!important;min-height:66px}.snapshot-metrics .metric .muted{font-size:11px}.snapshot-metrics .value{font-size:24px}}
 </style>
 </head>
 <body>
-<header><div class="eyebrow">Store operations</div><h1>Grocery Store Manager</h1><p id="todayDate"></p><div class="header-tag">MANAGER WORKSPACE <span aria-hidden="true">•</span> DAILY OVERVIEW</div></header>
+<header class="manager-header"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M5 9h8l6 34h31l7-24H17M23 50a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm25 0a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM21 25h34M23 34h29" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="brand-copy"><h1>Grocery Store Manager</h1><div class="brand-subtitle">Store Operations Dashboard</div><div class="header-meta"><span id="todayDate"></span><span id="currentTime"></span></div></div><span class="store-status" title="Dashboard ready" aria-label="Dashboard ready"></span></header>
 <main>
-<div class="nav">
+<div class="nav" aria-label="Store sections">
 <button class="active" data-tab="today"><span class="nav-icon" aria-hidden="true">⌂</span><span>Today</span></button><button data-tab="opening"><span class="nav-icon" aria-hidden="true">☀</span><span>Opening</span></button><button data-tab="midday"><span class="nav-icon" aria-hidden="true">◷</span><span>Midday</span></button><button data-tab="closing"><span class="nav-icon" aria-hidden="true">☾</span><span>Closing</span></button><button data-tab="calendar"><span class="nav-icon" aria-hidden="true">▦</span><span>Calendar</span></button><button data-tab="schedule"><span class="nav-icon" aria-hidden="true">◷</span><span>Schedule</span></button><button data-tab="callins"><span class="nav-icon" aria-hidden="true">☎</span><span>Call-ins</span></button><button data-tab="people"><span class="nav-icon" aria-hidden="true">♙</span><span>Employees</span></button><button data-tab="tasks"><span class="nav-icon" aria-hidden="true">☑</span><span>Tasks</span></button><button data-tab="inventory"><span class="nav-icon" aria-hidden="true">▤</span><span>Inventory</span></button><button data-tab="report"><span class="nav-icon" aria-hidden="true">$</span><span>Sales &amp; report</span></button><button data-tab="coaching"><span class="nav-icon" aria-hidden="true">✦</span><span>Coaching</span></button><button data-tab="utilities"><span class="nav-icon" aria-hidden="true">⚙</span><span>Utilities</span></button>
 </div>
 <section class="panel active" id="today">
-<div class="quick-actions card">
-  <div class="quick-actions-heading"><div><div class="section-kicker">MANAGER SHORTCUTS</div><h2>Quick actions</h2></div><span class="quick-actions-note">Jump straight to a task</span></div>
-  <div class="quick-actions-grid">
-    <button type="button" class="quick-action" onclick="goTab('schedule')"><span aria-hidden="true">◷</span><b>Schedule</b></button>
-    <button type="button" class="quick-action" onclick="goTab('callins')"><span aria-hidden="true">☎</span><b>Call-in</b></button>
-    <button type="button" class="quick-action" onclick="goTab('tasks')"><span aria-hidden="true">☑</span><b>Tasks</b></button>
-    <button type="button" class="quick-action" onclick="goTab('people')"><span aria-hidden="true">♙</span><b>Employees</b></button>
-    <button type="button" class="quick-action" onclick="goTab('report')"><span aria-hidden="true">$</span><b>Sales report</b></button>
-  </div>
-</div>
 <div class="card" id="storeSnapshot">
-<div class="row"><h2>Store overview</h2><span class="pill" id="snapshotDate"></span></div>
+<div class="reference-section-title"><span class="section-symbol">▥</span><div><div class="section-kicker">STORE SNAPSHOT</div><h2>Today</h2></div><span class="pill" id="snapshotDate"></span></div>
 <div class="snapshot-metrics">
 <button type="button" class="metric snapshot-scheduled-link" onclick="goTab('schedule')" aria-label="View today\'s schedule"><div class="muted">Scheduled · View schedule</div><div class="value" id="snapshotAssociates">0</div></button>
 <div class="metric"><div class="muted">Open tasks</div><div class="value" id="snapshotOpenTasks">0</div></div>
 <div class="metric"><div class="muted">Overdue</div><div class="value" id="snapshotOverdueTasks">0</div></div>
-<div class="metric"><div class="muted">Sales goal</div><div class="value" id="snapshotSalesPct">0%</div></div>
+<div class="metric snapshot-sales"><div class="muted">Sales Goal</div><div class="value" id="snapshotSalesGoal">$0</div><div class="snapshot-progress"><span id="snapshotSalesBar"></span></div><div class="snapshot-sales-foot"><span id="snapshotSalesPct">0%</span><span>of goal</span></div></div>
 </div>
 <div class="snapshot-section"><strong>Tasks to follow up</strong><div id="snapshotTasks" class="snapshot-list"><span class="muted">No open tasks.</span></div></div>
 </div>
-<div class="card" id="dueCard" style="display:none"><div class="row"><h2>Needs attention</h2><span class="pill warn" id="dueCount">0</span></div><div id="dueList"></div></div>
+<div class="card" id="dueCard" style="display:none"><div class="row"><h2>Needs attention</h2><span class="pill warn" id="dueCount">0</span></div><div id="dueList"></div></div><div class="card operations-card" id="todayOperations"><div class="reference-section-title"><span class="section-symbol green">▦</span><div><div class="section-kicker">STORE EXECUTION</div><h2>Today's Operations</h2></div></div><div class="operations-stats"><div><strong id="snapshotChecklistDone">0</strong><span>Checklist items completed</span></div><div><strong id="snapshotTaskOpen">0</strong><span>Open tasks</span></div><div><strong id="snapshotTaskOverdue">0</strong><span>Overdue tasks</span></div></div></div>
 <div class="card warnbox" id="backupBanner" style="display:none"><strong id="backupBannerText"></strong><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="primary" id="backupNowBtn" type="button">Back up now</button><button class="secondary" id="backupLaterBtn" type="button">Remind me tomorrow</button></div></div>
 <div class="card">
 <div class="row"><h2>Daily performance</h2><span class="pill" id="overall">0% complete</span></div>
@@ -642,7 +679,7 @@ html[data-theme="dark"]{color-scheme:dark}
 </div>
 <div id="viewerBody" style="flex:1;overflow:auto;padding:8px;-webkit-overflow-scrolling:touch"></div>
 </div>
-<footer>Private to this browser · Data is stored locally on this device · <span id="appVersion"></span></footer>
+<nav class="mobile-dock" aria-label="Quick navigation"><button type="button" class="dock-active" onclick="goTab('today')"><span>▦</span><b>Dashboard</b></button><button type="button" onclick="goTab('inventory')"><span>▤</span><b>Inventory</b></button><button type="button" onclick="goTab('report')"><span>▥</span><b>Reports</b></button><button type="button" onclick="goTab('people')"><span>♙</span><b>Employees</b></button><button type="button" onclick="document.querySelector('.nav').scrollIntoView({behavior:'smooth',block:'start'})"><span>☰</span><b>More</b></button></nav><footer>Private to this browser · Data is stored locally on this device · <span id="appVersion"></span></footer>
 <script>
 const morningReportGroups = [
 ["DAILY REPORT-OUT | COMPLETE EVERY DAY",[
@@ -927,7 +964,7 @@ $('addStock').onclick=()=>{let a=$('stockItem').value.trim(),b=$('stockAction').
 $('addCondition').onclick=()=>{let a=$('condition').value.trim(),b=$('conditionAction').value.trim();if(!a)return;state.conditions.push({title:a,sub:b});$('condition').value=$('conditionAction').value='';save();renderAll()};
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));$(b.dataset.tab).classList.add('active');document.querySelectorAll(`[data-tab="${b.dataset.tab}"]`).forEach(x=>x.classList.add('active'));window.scrollTo(0,0)});
 $('copyReport').onclick=()=>{let s=`DAILY GROCERY STORE MANAGER REPORT\nDate: ${new Date().toLocaleDateString()}\nSales goal: ${money(state.goal)}\nActual sales: ${money(state.sales)}\nGoal achievement: ${$('achievement').textContent}\nLabor: ${state.labor||'—'}%\nShrink / spoilage: ${money(state.shrink)}\nOut of stocks: ${state.outs||'—'}\nCustomer complaints: ${state.complaints||'—'}\nConference call: ${state.calltime||'Not set'} — ${state.calltopic||''}\nCall-ins: ${callInSummary()}\nNotes: ${state.reportnotes||state.notes||'—'}`;navigator.clipboard?.writeText(s).then(()=>alert('Daily report copied.')).catch(()=>prompt('Copy your report:',s))};
-const d=new Date();$('todayDate').textContent=d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+const d=new Date();$('todayDate').textContent=d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});const timeEl=$('currentTime');if(timeEl)timeEl.textContent=d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
 const coachDateInput=$('coachDate');if(coachDateInput&&!coachDateInput.value)coachDateInput.value=new Date().toISOString().slice(0,10);
 const eventDateInput=$('eventDate');if(eventDateInput&&!eventDateInput.value){const now=new Date();eventDateInput.value=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-')}
 /* ===== Call-ins ===== */
@@ -1203,8 +1240,15 @@ function renderStoreSnapshot(){
  $('snapshotAssociates').textContent=String(people.length);
  $('snapshotOpenTasks').textContent=String(open.length);
  $('snapshotOverdueTasks').textContent=String(late.length);
+ $('snapshotSalesGoal').textContent=money(goal);
  $('snapshotSalesPct').textContent=pct+'%';
+ $('snapshotSalesBar').style.width=Math.min(100,Math.max(0,pct))+'%';
  $('snapshotSalesPct').style.color=pct>=100?'var(--green)':'';
+ const checklistTotal=['opening','midday','closing'].reduce((n,g)=>n+groups[g].length,0);
+ const checklistDone=Object.keys(state.checks||{}).filter(k=>state.checks[k]&&/^(opening|midday|closing)-/.test(k)).length;
+ $('snapshotChecklistDone').textContent=checklistDone+' / '+checklistTotal;
+ $('snapshotTaskOpen').textContent=String(open.length);
+ $('snapshotTaskOverdue').textContent=String(late.length);
  const taskRoot=$('snapshotTasks');taskRoot.innerHTML='';
  const follow=[...open].sort((a,b)=>(Number(taskOverdue(b))-Number(taskOverdue(a)))||String(a.due||'99:99').localeCompare(String(b.due||'99:99'))).slice(0,3);
  if(!follow.length){const empty=document.createElement('div');empty.className='muted';empty.textContent='No open tasks.';taskRoot.append(empty);}
