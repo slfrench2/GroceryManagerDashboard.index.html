@@ -547,6 +547,19 @@ main{padding-bottom:38px}
 }
 @media(prefers-reduced-motion:reduce){.section-nav,.mobile-nav-backdrop{transition:none!important}}
 
+.home-quick-actions h2{margin:0}
+.home-action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.home-action-grid button{display:grid;grid-template-columns:30px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:8px;min-width:0;min-height:66px;padding:10px;border:1px solid #3b3b4b;border-radius:12px;background:#171720;color:#f4f4f8;text-align:left;cursor:pointer}
+.home-action-grid button>span{grid-row:1/3;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#302432;color:#ff76a8;font-size:18px}
+.home-action-grid button strong{font-size:12px;line-height:1.2}
+.home-action-grid button small{font-size:10px;line-height:1.3;color:#aaaabb}
+.home-action-grid button:focus-visible{outline:3px solid #72e6a0;outline-offset:2px}
+.home-action-grid button:last-child:nth-child(odd){grid-column:1/-1}
+@media(min-width:900px){.home-action-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.home-action-grid button{min-height:78px}}
+@media(max-width:360px){.home-action-grid button{padding:8px;grid-template-columns:26px minmax(0,1fr);column-gap:6px}.home-action-grid button>span{width:26px;height:26px;font-size:16px}.home-action-grid button strong{font-size:11px}}
+[data-theme="light"] .home-action-grid button{background:#f8faf8;border-color:#dfe8e1;color:#17231b}
+[data-theme="light"] .home-action-grid button small{color:#68756d}
+
 /* Phase 7 usability refinements: active context, consistent page headers, and attention counts */
 .mobile-current-page{display:none}
 .page-context{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:2px 0 14px;padding:2px 1px 12px;border-bottom:1px solid #373746}
@@ -615,6 +628,16 @@ main{padding-bottom:38px}
 <div class="metric snapshot-sales"><div class="muted">Sales Today</div><div class="value" id="snapshotSalesGoal">$0</div><div class="snapshot-progress"><span id="snapshotSalesBar"></span></div><div class="snapshot-sales-foot"><span id="snapshotSalesPct">0%</span><span>of goal</span></div></div>
 </div>
 <div class="snapshot-section"><strong>Tasks to follow up</strong><div id="snapshotTasks" class="snapshot-list"><span class="muted">No open tasks.</span></div></div>
+</div>
+<div class="card home-quick-actions">
+ <div class="row"><h2>Quick actions</h2><span class="small">Common manager tasks</span></div>
+ <div class="home-action-grid">
+  <button type="button" onclick="goTab('schedule')"><span aria-hidden="true">◷</span><strong>View schedule</strong><small>Check today's coverage</small></button>
+  <button type="button" onclick="goTab('tasks')"><span aria-hidden="true">☑</span><strong>Assign a task</strong><small>Give work to an associate</small></button>
+  <button type="button" onclick="goTab('callins')"><span aria-hidden="true">☎</span><strong>Log a call-in</strong><small>Record an absence or tardy</small></button>
+  <button type="button" onclick="goTab('calendar')"><span aria-hidden="true">▦</span><strong>Add an event</strong><small>Schedule a reminder</small></button>
+  <button type="button" onclick="goTab('inventory')"><span aria-hidden="true">▤</span><strong>Inventory follow-up</strong><small>Log a stock issue</small></button>
+ </div>
 </div>
 <div class="card" id="dueCard" style="display:none"><div class="row"><h2>Needs attention</h2><span class="pill warn" id="dueCount">0</span></div><div id="dueList"></div></div><div class="card operations-card" id="todayOperations"><div class="reference-section-title"><span class="section-symbol green">▦</span><div><div class="section-kicker">STORE EXECUTION</div><h2>Today's Operations</h2></div></div><div class="operations-stats"><div><strong id="snapshotChecklistDone">0</strong><span>Checklist items completed</span></div><div><strong id="snapshotTaskOpen">0</strong><span>Open tasks</span></div><div><strong id="snapshotTaskOverdue">0</strong><span>Overdue tasks</span></div></div></div>
 <div class="dashboard-lower-grid">
