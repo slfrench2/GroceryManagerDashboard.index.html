@@ -2678,4 +2678,12 @@ html[data-theme="light"] .gsm-select-option:hover,html[data-theme="light"] .gsm-
 })();
 </script>
 
+
+<style id="gsm-native-date-time-theme">
+html[data-theme="dark"] input[type="date"],html[data-theme="dark"] input[type="time"],html[data-theme="dark"] input[type="datetime-local"],html[data-theme="dark"] input[type="month"],html[data-theme="dark"] input[type="week"]{color-scheme:dark!important;background-color:#15151f!important;color:#f5f5fa!important}
+html[data-theme="light"] input[type="date"],html[data-theme="light"] input[type="time"],html[data-theme="light"] input[type="datetime-local"],html[data-theme="light"] input[type="month"],html[data-theme="light"] input[type="week"]{color-scheme:light!important;background-color:#fff!important;color:#17231b!important}
+html[data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator,html[data-theme="dark"] input[type="time"]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.9}
+html[data-theme="light"] input[type="date"]::-webkit-calendar-picker-indicator,html[data-theme="light"] input[type="time"]::-webkit-calendar-picker-indicator{filter:none;opacity:.8}
+</style>
+
 </body></html>
