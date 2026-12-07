@@ -751,7 +751,7 @@ async function dbPut(rec){
  idbDown=true;memPut(rec);
 }
 async function dbDel(id){const i=memSchedules.findIndex(x=>x.id===id);if(i>-1)memSchedules.splice(i,1);try{const db=await idb();return await new Promise((res,rej)=>{const t=db.transaction('schedules','readwrite');t.objectStore('schedules').delete(id);t.oncomplete=()=>res();t.onerror=()=>rej(t.error);});}catch(e){}}
-async function loadSchedules(){try{schedules=await dbAll();}catch(e){schedules=[];$('schedStatus').textContent='Saved schedules are unavailable in this browser mode (storage blocked).';}renderSchedules();}
+async function loadSchedules(){try{schedules=await dbAll();}catch(e){schedules=[];$('schedStatus').textContent='Saved schedules are unavailable in this browser mode (storage blocked).';}renderSchedules();renderStoreSnapshot();}
 function loadPdfJs(){
  if(window.pdfjsLib&&window.pdfjsLib.GlobalWorkerOptions.workerSrc)return Promise.resolve(window.pdfjsLib);
  if(pdfjsPromise)return pdfjsPromise;
