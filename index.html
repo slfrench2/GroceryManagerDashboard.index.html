@@ -2683,6 +2683,266 @@ document.querySelectorAll('.nav-group [data-tab]').forEach(tab=>{
  document.querySelectorAll('#workspaceAlertList,#workspaceActivityList,#departmentStatusList,#coachingRecords,#employeeDirectory,#taskList,#stockList').forEach(node=>emptyObserver.observe(node,{childList:true}));
 })();
 
+
+/* Phase 10: manager intelligence, daily closeout and reliability tools. */
+(function(){
+ const $=id=>document.getElementById(id),home=$('today');
+ if(!home||!window.state)return;
+ const today=()=>ymd(new Date()),moneySafe=v=>typeof money==='function'?money(v):'
+.gsm-select{position:relative;display:block;width:100%;min-width:0}
+.gsm-select-native{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.gsm-select-trigger{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;width:100%!important;min-height:42px!important;padding:10px 12px!important;text-align:left!important;border:1px solid var(--border,#454552)!important;border-radius:9px!important;background:var(--card,#191923)!important;color:var(--text,#f4f4f7)!important;font:inherit!important;cursor:pointer!important}
+.gsm-select-trigger:after{content:"";width:8px;height:8px;flex:0 0 8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);opacity:.8}
+.gsm-select-trigger:focus-visible,.gsm-select-option:focus-visible{outline:2px solid var(--accent,#39a96b)!important;outline-offset:2px}
+.gsm-select-menu{position:absolute;z-index:10000;top:calc(100% + 5px);left:0;right:0;max-height:min(280px,45vh);overflow-y:auto;padding:5px;border:1px solid var(--border,#454552);border-radius:10px;background:#171720;color:#f4f4f7;box-shadow:0 12px 30px #0009;display:none}
+.gsm-select.open .gsm-select-menu{display:block}
+.gsm-select-option{display:block;width:100%;padding:10px 11px;border:0;border-radius:6px;background:transparent;color:#f4f4f7;text-align:left;font:inherit;cursor:pointer}
+.gsm-select-option:hover,.gsm-select-option[aria-selected="true"]{background:#285d43;color:#fff}
+.gsm-select-option:disabled{opacity:.45;cursor:not-allowed}
+html[data-theme="light"] .gsm-select-trigger{background:#fff!important;color:#17231b!important;border-color:#cbd3cc!important}
+html[data-theme="light"] .gsm-select-menu{background:#fff;color:#17231b;border-color:#cbd3cc;box-shadow:0 12px 30px #0002}
+html[data-theme="light"] .gsm-select-option{color:#17231b}
+html[data-theme="light"] .gsm-select-option:hover,html[data-theme="light"] .gsm-select-option[aria-selected="true"]{background:#dcefe3;color:#153b26}
+.gsm-select-trigger:disabled{opacity:.55;cursor:not-allowed}
+</style>
+<script id="gsm-custom-selects">
+(function(){
+ if(window.__gsmCustomSelectsInstalled)return;window.__gsmCustomSelectsInstalled=true;
+ const records=new Map();
+ function closeOthers(except){document.querySelectorAll('.gsm-select.open').forEach(w=>{if(w!==except){w.classList.remove('open');w.querySelector('.gsm-select-trigger')?.setAttribute('aria-expanded','false');}});}
+ function install(select){
+  if(records.has(select)||!select.parentNode)return;
+  const wrap=document.createElement('div');wrap.className='gsm-select';
+  select.parentNode.insertBefore(wrap,select);wrap.appendChild(select);select.classList.add('gsm-select-native');
+  const trigger=document.createElement('button');trigger.type='button';trigger.className='gsm-select-trigger';trigger.setAttribute('aria-haspopup','listbox');trigger.setAttribute('aria-expanded','false');
+  const label=document.createElement('span');label.className='gsm-select-label';trigger.appendChild(label);
+  const menu=document.createElement('div');menu.className='gsm-select-menu';menu.setAttribute('role','listbox');
+  wrap.append(trigger,menu);
+  function sync(){
+   const selected=select.options[select.selectedIndex];label.textContent=selected?selected.textContent:'Choose…';
+   trigger.disabled=select.disabled;trigger.setAttribute('aria-label',select.getAttribute('aria-label')||select.labels?.[0]?.textContent||label.textContent);
+   menu.innerHTML='';
+   Array.from(select.options).forEach((opt,index)=>{
+    const item=document.createElement('button');item.type='button';item.className='gsm-select-option';item.textContent=opt.textContent;item.disabled=opt.disabled;item.setAttribute('role','option');item.setAttribute('aria-selected',String(index===select.selectedIndex));
+    item.addEventListener('click',()=>{if(opt.disabled)return;select.selectedIndex=index;select.dispatchEvent(new Event('change',{bubbles:true}));sync();wrap.classList.remove('open');trigger.setAttribute('aria-expanded','false');trigger.focus();});
+    menu.appendChild(item);
+   });
+  }
+  trigger.addEventListener('click',()=>{const opening=!wrap.classList.contains('open');closeOthers(wrap);wrap.classList.toggle('open',opening);trigger.setAttribute('aria-expanded',String(opening));if(opening){const active=menu.querySelector('[aria-selected="true"]')||menu.querySelector('button:not(:disabled)');active?.focus();}});
+  trigger.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='Enter'||e.key===' '){e.preventDefault();if(!wrap.classList.contains('open'))trigger.click();else menu.querySelector('button:not(:disabled)')?.focus();}});
+  menu.addEventListener('keydown',e=>{const items=Array.from(menu.querySelectorAll('button:not(:disabled)')),i=items.indexOf(document.activeElement);if(e.key==='Escape'){e.preventDefault();wrap.classList.remove('open');trigger.setAttribute('aria-expanded','false');trigger.focus();}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();items[Math.max(0,Math.min(items.length-1,i+(e.key==='ArrowDown'?1:-1)))]?.focus();}else if(e.key==='Tab'){wrap.classList.remove('open');trigger.setAttribute('aria-expanded','false');}});
+  select.addEventListener('change',sync);
+  const observer=new MutationObserver(sync);observer.observe(select,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled','selected','label','value']});
+  records.set(select,{sync,observer});sync();
+ }
+ document.querySelectorAll('select').forEach(install);
+ document.addEventListener('click',e=>{if(!e.target.closest('.gsm-select'))closeOthers(null);});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeOthers(null);});
+})();
+</script>
+
+
+<style id="gsm-native-date-time-theme">
+html[data-theme="dark"] input[type="date"],html[data-theme="dark"] input[type="time"],html[data-theme="dark"] input[type="datetime-local"],html[data-theme="dark"] input[type="month"],html[data-theme="dark"] input[type="week"]{color-scheme:dark!important;background-color:#15151f!important;color:#f5f5fa!important}
+html[data-theme="light"] input[type="date"],html[data-theme="light"] input[type="time"],html[data-theme="light"] input[type="datetime-local"],html[data-theme="light"] input[type="month"],html[data-theme="light"] input[type="week"]{color-scheme:light!important;background-color:#fff!important;color:#17231b!important}
+html[data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator,html[data-theme="dark"] input[type="time"]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.9}
+html[data-theme="light"] input[type="date"]::-webkit-calendar-picker-indicator,html[data-theme="light"] input[type="time"]::-webkit-calendar-picker-indicator{filter:none;opacity:.8}
+</style>
+
+
+<style id="gsm-custom-datetime-style">
+.gsm-datetime-native{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.gsm-datetime-trigger{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:42px;padding:9px 12px;border:1px solid var(--border,#454552);border-radius:9px;background:var(--card,#191923);color:var(--text,#f4f4f7);font:inherit;text-align:left;cursor:pointer}
+.gsm-datetime-trigger:after{content:"▦";opacity:.8}
+.gsm-datetime-trigger:focus-visible,.gsm-dt-btn:focus-visible{outline:2px solid var(--accent,#39a96b);outline-offset:2px}
+.gsm-dt-overlay{position:fixed;inset:0;z-index:20000;display:none;align-items:center;justify-content:center;padding:16px;background:#0009}
+.gsm-dt-overlay.open{display:flex}
+.gsm-dt-dialog{width:min(360px,100%);max-height:min(88vh,620px);overflow:auto;padding:16px;border:1px solid #454552;border-radius:16px;background:#191923;color:#f5f5fa;box-shadow:0 18px 50px #0009}
+.gsm-dt-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.gsm-dt-head strong{font-size:17px}
+.gsm-dt-btn{border:1px solid #454552;border-radius:8px;background:#252532;color:#f5f5fa;padding:8px 10px;font:inherit;cursor:pointer}
+.gsm-dt-btn.primary{background:#286b47;border-color:#39845d;color:white}
+.gsm-dt-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.gsm-dt-day{min-height:38px;padding:5px 0;text-align:center}
+.gsm-dt-day.muted{opacity:.35}
+.gsm-dt-day.selected{background:#286b47;border-color:#39845d}
+.gsm-dt-time-picks{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.gsm-dt-time-picks label{display:grid;gap:7px;font-size:13px;color:#c5c5d0}
+.gsm-dt-time-picks select{width:100%;min-height:44px;padding:8px;border:1px solid #454552;border-radius:8px;background:#252532;color:#fff;color-scheme:dark}
+.gsm-dt-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+html[data-theme="light"] .gsm-datetime-trigger{background:#fff;color:#17231b;border-color:#cbd3cc}
+html[data-theme="light"] .gsm-dt-dialog{background:#fff;color:#17231b;border-color:#cbd3cc}
+html[data-theme="light"] .gsm-dt-btn{background:#f3f5f3;color:#17231b;border-color:#cbd3cc}
+html[data-theme="light"] .gsm-dt-btn.primary{background:#286b47;color:#fff}
+html[data-theme="light"] .gsm-dt-time-picks label{color:#425047}
+html[data-theme="light"] .gsm-dt-time-picks select{background:#fff;color:#17231b;color-scheme:light;border-color:#cbd3cc}
+</style>
+<script id="gsm-custom-datetime">
+(function(){
+ if(window.__gsmCustomDateTime)return;window.__gsmCustomDateTime=true;
+ const pad=n=>String(n).padStart(2,'0');
+ const parseDate=v=>{if(!v)return null;const a=v.split('-').map(Number);return a.length===3?new Date(a[0],a[1]-1,a[2]):null;};
+ let overlay,dialog,currentInput,currentMode,viewYear,viewMonth,chosenDate,chosenHour='09',chosenMinute='00';
+ function ensure(){
+  if(overlay)return;
+  overlay=document.createElement('div');overlay.className='gsm-dt-overlay';overlay.innerHTML='<section class="gsm-dt-dialog" role="dialog" aria-modal="true" aria-labelledby="gsmDtTitle"><div class="gsm-dt-head"><strong id="gsmDtTitle">Choose date</strong><button type="button" class="gsm-dt-btn" data-dt-close aria-label="Close">✕</button></div><div data-dt-content></div><div class="gsm-dt-actions"><button type="button" class="gsm-dt-btn" data-dt-cancel>Cancel</button><button type="button" class="gsm-dt-btn primary" data-dt-apply>Done</button></div></section>';
+  document.body.appendChild(overlay);dialog=overlay.querySelector('.gsm-dt-dialog');
+  overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
+  overlay.querySelectorAll('[data-dt-close],[data-dt-cancel]').forEach(b=>b.addEventListener('click',close));
+  overlay.querySelector('[data-dt-apply]').addEventListener('click',apply);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.classList.contains('open'))close();});
+ }
+ function close(){overlay?.classList.remove('open');currentInput=null;}
+ function show(input,mode){
+  ensure();currentInput=input;currentMode=mode;
+  const now=new Date(),d=mode==='date'?(parseDate(input.value)||now):now;
+  chosenDate=new Date(d.getFullYear(),d.getMonth(),d.getDate());viewYear=d.getFullYear();viewMonth=d.getMonth();
+  if(mode==='time'&&input.value){[chosenHour,chosenMinute]=input.value.split(':');}else{chosenHour=pad(now.getHours());chosenMinute=pad(Math.round(now.getMinutes()/5)*5%60);}
+  overlay.querySelector('#gsmDtTitle').textContent=mode==='date'?'Choose date':'Choose time';
+  render();overlay.classList.add('open');
+  overlay.querySelector('[data-dt-close]').focus();
+ }
+ function render(){
+  const root=overlay.querySelector('[data-dt-content]');root.innerHTML='';
+  if(currentMode==='date'){
+   const head=document.createElement('div');head.className='gsm-dt-head';
+   const prev=document.createElement('button');prev.type='button';prev.className='gsm-dt-btn';prev.textContent='‹';prev.setAttribute('aria-label','Previous month');
+   const label=document.createElement('strong');label.textContent=new Date(viewYear,viewMonth,1).toLocaleDateString(undefined,{month:'long',year:'numeric'});
+   const next=document.createElement('button');next.type='button';next.className='gsm-dt-btn';next.textContent='›';next.setAttribute('aria-label','Next month');
+   prev.onclick=()=>{viewMonth--;if(viewMonth<0){viewMonth=11;viewYear--;}render();};next.onclick=()=>{viewMonth++;if(viewMonth>11){viewMonth=0;viewYear++;}render();};head.append(prev,label,next);root.append(head);
+   const grid=document.createElement('div');grid.className='gsm-dt-grid';
+   ['S','M','T','W','T','F','S'].forEach(x=>{const b=document.createElement('div');b.className='gsm-dt-day';b.textContent=x;b.style.fontWeight='700';grid.append(b);});
+   const first=new Date(viewYear,viewMonth,1).getDay(),days=new Date(viewYear,viewMonth+1,0).getDate();
+   for(let i=0;i<first;i++){const b=document.createElement('div');grid.append(b);}
+   for(let day=1;day<=days;day++){const b=document.createElement('button');b.type='button';b.className='gsm-dt-btn gsm-dt-day';b.textContent=day;if(chosenDate&&chosenDate.getFullYear()===viewYear&&chosenDate.getMonth()===viewMonth&&chosenDate.getDate()===day)b.classList.add('selected');b.onclick=()=>{chosenDate=new Date(viewYear,viewMonth,day);render();};grid.append(b);}
+   root.append(grid);
+  }else{
+   const picks=document.createElement('div');picks.className='gsm-dt-time-picks';
+   const h=document.createElement('label');h.textContent='Hour';const hs=document.createElement('select');for(let i=0;i<24;i++){const o=document.createElement('option');o.value=pad(i);o.textContent=pad(i);hs.append(o);}hs.value=chosenHour;hs.onchange=()=>chosenHour=hs.value;h.append(hs);
+   const m=document.createElement('label');m.textContent='Minute';const ms=document.createElement('select');for(let i=0;i<60;i++){const o=document.createElement('option');o.value=pad(i);o.textContent=pad(i);ms.append(o);}ms.value=chosenMinute;ms.onchange=()=>chosenMinute=ms.value;m.append(ms);
+   picks.append(h,m);root.append(picks);
+  }
+ }
+ function apply(){
+  if(!currentInput)return;
+  if(currentMode==='date'&&chosenDate)currentInput.value=chosenDate.getFullYear()+'-'+pad(chosenDate.getMonth()+1)+'-'+pad(chosenDate.getDate());
+  if(currentMode==='time')currentInput.value=chosenHour+':'+chosenMinute;
+  currentInput.dispatchEvent(new Event('input',{bubbles:true}));currentInput.dispatchEvent(new Event('change',{bubbles:true}));
+  currentInput.dispatchEvent(new Event('blur',{bubbles:true}));close();
+ }
+ function install(input){
+  if(input.dataset.gsmCustomDt)return;input.dataset.gsmCustomDt='1';
+  const wrap=document.createElement('div');wrap.style.position='relative';wrap.style.minWidth='0';wrap.style.flex='1 1 auto';
+  input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);input.classList.add('gsm-datetime-native');
+  const button=document.createElement('button');button.type='button';button.className='gsm-datetime-trigger';
+  const label=input.labels?.[0]?.textContent?.trim()||input.getAttribute('aria-label')||(input.type==='date'?'Select date':'Select time');
+  button.setAttribute('aria-label',label);
+  const value=document.createElement('span');
+  function sync(){value.textContent=input.value||(input.type==='date'?'Select date':'Select time');}
+  button.append(value);wrap.append(button);button.addEventListener('click',()=>show(input,input.type));
+  input.addEventListener('change',sync);sync();
+ }
+ document.querySelectorAll('input[type="date"],input[type="time"]').forEach(install);
+})();
+</script>
+
+
+<style id="gsm-phase9-mobile-snapshot-icon-fix">
+/* Keep snapshot icon badges clear of metric labels on narrow screens. */
+@media(max-width:600px){
+  #storeSnapshot .snapshot-metrics .metric{
+    padding:12px 11px 12px 72px!important;
+    min-height:104px;
+  }
+  #storeSnapshot .snapshot-metrics .metric:before{
+    left:14px;top:20px;width:42px;height:42px;
+  }
+  #storeSnapshot .snapshot-metrics .metric:after{
+    left:24px;top:21px;
+  }
+  #storeSnapshot .snapshot-metrics .metric .muted{
+    display:block;line-height:1.35;overflow-wrap:anywhere;
+  }
+  #storeSnapshot .snapshot-metrics .value{
+    margin-top:7px;line-height:1.15;
+  }
+  #storeSnapshot .snapshot-metrics .snapshot-sales{
+    padding-bottom:38px!important;
+  }
+}
+</style>
+
+</body></html>+Number(v||0).toLocaleString();
+ const go=id=>{if(typeof goTab==='function')goTab(id);};
+ const card=(id,title,kicker,icon)=>{const n=document.createElement('section');n.className='card gsm10-card';n.id=id;n.dataset.homeWidget=id;n.innerHTML='<div class="reference-section-title"><span class="section-symbol green">'+icon+'</span><div><div class="section-kicker">'+kicker+'</div><h2>'+title+'</h2></div></div><div class="gsm10-content"></div>';return n;};
+ const main=home.querySelector('.home-dashboard-main');if(!main)return;
+ const anchor=$('workspaceAlertCenter');
+ [['gsm10Staffing','Staffing & coverage','PEOPLE OPERATIONS','▦'],['gsm10Sales','Sales intelligence','DAILY RESULTS','↗'],['gsm10Closeout','Daily manager closeout','SHIFT HANDOFF','✓'],['gsm10Backup','Data protection','BACKUP STATUS','⬡']].forEach(a=>{if(!$(a[0]))main.insertBefore(card(...a),anchor||null);});
+ const css='.gsm10-card{min-width:0}.gsm10-content{display:grid;gap:11px}.gsm10-statgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.gsm10-stat{padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}.gsm10-stat strong{display:block;font-size:21px;line-height:1.2}.gsm10-stat span{display:block;color:var(--muted);font-size:12px;margin-top:4px}.gsm10-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}.gsm10-row:last-child{border-bottom:0}.gsm10-good{color:var(--green,#37c878);font-weight:700}.gsm10-warn{color:var(--orange,#e5a93c);font-weight:700}.gsm10-bad{color:var(--red,#f06b6b);font-weight:700}.gsm10-actions{display:flex;gap:8px;flex-wrap:wrap}.gsm10-actions button{flex:1;min-width:110px}.gsm10-note{width:100%;min-height:74px}.gsm10-checks{display:grid;gap:8px}.gsm10-checks label{display:flex;align-items:flex-start;gap:9px;margin:0;font-size:13px}.gsm10-checks input{width:18px;height:18px;flex:none;margin:1px 0 0}.gsm10-empty{color:var(--muted);font-size:13px;padding:8px 0}@media(max-width:979px){.gsm10-stat strong{font-size:19px}.gsm10-actions button{min-height:42px}}@media print{body>*{visibility:hidden!important}#gsm10Closeout,#gsm10Closeout *{visibility:visible!important}#gsm10Closeout{position:absolute!important;left:0!important;top:0!important;width:100%!important;background:white!important;color:black!important;box-shadow:none!important;border:0!important}#gsm10Closeout button{display:none!important}}';
+ if(!document.getElementById('gsm-phase10-styles')){const st=document.createElement('style');st.id='gsm-phase10-styles';st.textContent=css;document.head.append(st);}
+ const contents=id=>$(id).querySelector('.gsm10-content');
+ function row(root,label,value,cls,action){const n=document.createElement(action?'button':'div');n.className='gsm10-row';if(action){n.type='button';n.style.cssText='width:100%;text-align:left;background:transparent;color:inherit;border:0;cursor:pointer';n.onclick=action;}const a=document.createElement('span'),b=document.createElement('strong');a.textContent=label;b.textContent=value;if(cls)b.className=cls;n.append(a,b);root.append(n);}
+ function statGrid(root,items){const g=document.createElement('div');g.className='gsm10-statgrid';items.forEach(([v,l])=>{const b=document.createElement('div');b.className='gsm10-stat';const n=document.createElement('strong'),t=document.createElement('span');n.textContent=v;t.textContent=l;b.append(n,t);g.append(b);});root.append(g);}
+ function shiftHours(text){const m=String(text||'').replace(/–/g,'-').match(/(\d{1,2}:\d{2}\s?[AP]M)\s*-\s*(\d{1,2}:\d{2}\s?[AP]M)/i);if(!m||typeof timeToMin!=='function')return 0;let a=timeToMin(m[1]),b=timeToMin(m[2]);if(a===99999||b===99999)return 0;if(b<=a)b+=1440;return (b-a)/60;}
+ function renderStaff(){
+  const root=contents('gsm10Staffing');root.innerHTML='';const r=typeof rosterFor==='function'?rosterFor(today()):null;
+  if(!r){const p=document.createElement('p');p.className='gsm10-empty';p.textContent='Import a weekly or daily schedule to see staffing coverage and shift estimates.';root.append(p);row(root,'Open schedule','View','',()=>go('schedule'));return;}
+  const people=[];r.order.forEach(d=>(r.groups[d]||[]).forEach(p=>people.push({...p,dept:d})));
+  const abs=people.filter(p=>typeof callinForPerson==='function'&&callinForPerson(p)&&callinForPerson(p).type!=='tardy');
+  const tardy=people.filter(p=>typeof callinForPerson==='function'&&callinForPerson(p)&&callinForPerson(p).type==='tardy');
+  const depts=r.order.filter(d=>(r.groups[d]||[]).some(p=>typeof callinForPerson==='function'&&callinForPerson(p)&&callinForPerson(p).type!=='tardy'));
+  statGrid(root,[[people.length,'Scheduled today'],[Math.max(0,people.length-abs.length),'Scheduled after call-ins'],[abs.length,'Call-ins affecting coverage'],[tardy.length,'Tardy records']]);
+  row(root,'Departments affected',depts.length?depts.join(', '):'None identified',depts.length?'gsm10-warn':'gsm10-good',()=>go('schedule'));
+  const dates=(r.rec.grid&&r.rec.grid.dates||[]),now=new Date(),ws=new Date(now);ws.setDate(now.getDate()-now.getDay());ws.setHours(0,0,0,0);const we=new Date(ws);we.setDate(ws.getDate()+6);
+  const wd=dates.filter(d=>{const dt=new Date(d+'T00:00:00');return dt>=ws&&dt<=we;}),totals={};
+  (r.rec.grid.rows||[]).forEach(person=>{let h=0;wd.forEach(d=>(person.shifts[d]||[]).forEach(sh=>h+=shiftHours(sh.t)));if(h>0)totals[person.name]=(totals[person.name]||0)+h;});
+  const risk=Object.entries(totals).filter(x=>x[1]>=35).sort((a,b)=>b[1]-a[1]);
+  if(wd.length>=5){row(root,'Weekly schedule estimate',risk.length?risk.length+' associate(s) at 35+ hours':'No 35+ hour schedules found',risk.length?'gsm10-warn':'gsm10-good');risk.slice(0,4).forEach(([name,h])=>row(root,name,h.toFixed(1)+' scheduled hrs',h>=40?'gsm10-bad':'gsm10-warn'));const p=document.createElement('p');p.className='gsm10-empty';p.textContent='Estimates use imported shifts, not timeclock or payroll data.';root.append(p);}else row(root,'Overtime estimate','Full current-week schedule needed','');
+  const b=document.createElement('button');b.className='secondary';b.textContent='Review schedule';b.onclick=()=>go('schedule');root.append(b);
+ }
+ function renderSalesIntel(){
+  const root=contents('gsm10Sales');root.innerHTML='';const goal=Number(state.goal)||0,salesNow=Number(state.sales)||0,pct=goal?Math.round(salesNow/goal*100):0;
+  const rows=typeof histRows==='function'?histRows():[],yd=new Date();yd.setDate(yd.getDate()-1);const y=rows.find(x=>x.date===ymd(yd)),prior=Number(y&&y.sales)||0,last7=rows.filter(x=>x.date<today()).slice(0,7),avg=last7.length?last7.reduce((n,x)=>n+(Number(x.sales)||0),0)/last7.length:0;
+  statGrid(root,[[moneySafe(salesNow),'Sales entered today'],[goal?pct+'%':'—','Daily goal progress'],[y?((salesNow-prior)>=0?'+':'')+moneySafe(salesNow-prior):'—','Vs. yesterday'],[last7.length?moneySafe(avg):'—','Prior 7-day average']]);
+  if(goal){const track=document.createElement('div');track.style.cssText='height:9px;border-radius:99px;background:var(--line);overflow:hidden';const bar=document.createElement('div');bar.style.cssText='height:100%;width:'+Math.min(100,Math.max(0,pct))+'%;background:var(--green,#36c878);border-radius:99px';track.append(bar);root.append(track);row(root,'Remaining to daily goal',moneySafe(Math.max(0,goal-salesNow)),salesNow>=goal?'gsm10-good':'gsm10-warn');}
+  if(y)row(root,'Yesterday',moneySafe(prior),'');if(last7.length)row(root,'Comparison basis',last7.length+' recorded days','');
+  const p=document.createElement('p');p.className='gsm10-empty';p.textContent='Comparisons use figures saved in this browser. No sales pace is inferred without store hours or a live sales feed.';root.append(p);
+  const b=document.createElement('button');b.className='secondary';b.textContent='Open sales & reports';b.onclick=()=>go('report');root.append(b);
+ }
+ const closeKey='gsmDailyCloseoutsV1';
+ function closeouts(){try{return JSON.parse(localStorage.getItem(closeKey)||'{}')}catch(e){return {};}}
+ function putCloseouts(v){localStorage.setItem(closeKey,JSON.stringify(v));}
+ function snapshot(){const open=(state.tasks||[]).filter(t=>!t.done),late=open.filter(t=>typeof taskOverdue==='function'&&taskOverdue(t)),r=typeof rosterFor==='function'?rosterFor(today()):null;return {date:today(),sales:Number(state.sales)||0,goal:Number(state.goal)||0,open:open.length,overdue:late.length,checklistDone:Object.keys(state.checks||{}).filter(k=>state.checks[k]&&/^(opening|midday|closing)-/.test(k)).length,checklistTotal:['opening','midday','closing'].reduce((n,g)=>n+(groups[g]||[]).length,0),scheduled:r?r.order.reduce((n,d)=>n+(r.groups[d]||[]).length,0):null,callIns:(state.callIns||[]).length,inventory:(state.stock||[]).length,conditions:(state.conditions||[]).length};}
+ function renderCloseout(){
+  const root=contents('gsm10Closeout');root.innerHTML='';const data=snapshot(),saved=closeouts()[data.date]||{},checks=saved.checks||{};
+  statGrid(root,[[data.checklistDone+'/'+data.checklistTotal,'Checklist items done'],[data.overdue,'Overdue tasks'],[data.callIns,'Call-ins'],[data.inventory+data.conditions,'Store follow-ups']]);
+  const list=document.createElement('div');list.className='gsm10-checks';[['sales','Review sales and goal progress'],['staffing','Review staffing and call-in coverage'],['tasks','Review open and overdue tasks'],['inventory','Review inventory and store conditions']].forEach(([id,label])=>{const l=document.createElement('label'),c=document.createElement('input'),sp=document.createElement('span');c.type='checkbox';c.checked=!!checks[id];sp.textContent=label;c.onchange=()=>{const all=closeouts(),it=all[data.date]||{checks:{},notes:''};it.checks=it.checks||{};it.checks[id]=c.checked;all[data.date]=it;putCloseouts(all);};l.append(c,sp);list.append(l);});root.append(list);
+  const note=document.createElement('textarea');note.className='gsm10-note';note.placeholder='Manager notes, unresolved issues, handoff details…';note.value=saved.notes||'';note.onchange=()=>{const all=closeouts(),it=all[data.date]||{checks:{}};it.notes=note.value;all[data.date]=it;putCloseouts(all);};root.append(note);
+  const actions=document.createElement('div');actions.className='gsm10-actions';const saveBtn=document.createElement('button');saveBtn.className='primary';saveBtn.textContent='Save closeout';saveBtn.onclick=()=>{const all=closeouts();all[data.date]={...all[data.date],...data,checks:Object.fromEntries(Array.from(list.querySelectorAll('input')).map((c,i)=>[['sales','staffing','tasks','inventory'][i],c.checked])),notes:note.value,savedAt:new Date().toISOString()};putCloseouts(all);status.textContent='Daily closeout saved on this device.';};
+  const printBtn=document.createElement('button');printBtn.className='secondary';printBtn.textContent='Print closeout';printBtn.onclick=()=>{const all=closeouts(),it=all[data.date]||{...data,checks,notes:note.value};it.notes=note.value;all[data.date]=it;putCloseouts(all);window.print();};actions.append(saveBtn,printBtn);root.append(actions);
+  const status=document.createElement('p');status.className='gsm10-empty';status.textContent=saved.savedAt?'Last saved '+new Date(saved.savedAt).toLocaleString():'Not saved yet today';root.append(status);
+ }
+ function renderBackup(){
+  const root=contents('gsm10Backup');root.innerHTML='';const last=Number(state.lastBackup)||0,days=last?Math.floor((Date.now()-last)/86400000):null;
+  row(root,'Last backup export',last?new Date(last).toLocaleString():'Never',days===null?'gsm10-warn':days>=7?'gsm10-bad':'gsm10-good');
+  row(root,'Backup age',days===null?'No backup recorded':days===0?'Today':days+' days',days===null||days>=7?'gsm10-warn':'gsm10-good');
+  const p=document.createElement('p');p.className='gsm10-empty';p.textContent=$('persistInfo')&&$('persistInfo').textContent?$('persistInfo').textContent:'Browser storage protection status is being checked.';root.append(p);
+  const note=document.createElement('p');note.className='gsm10-empty';note.textContent='Data stays in this browser. Keep the downloaded backup file somewhere safe; this is not cloud synchronization.';root.append(note);
+  const actions=document.createElement('div');actions.className='gsm10-actions';const b=document.createElement('button');b.className='primary';b.textContent='Download backup';b.onclick=()=>$('exportBackup').click();const r=document.createElement('button');r.className='secondary';r.textContent='Restore backup';r.onclick=()=>$('importBackupBtn').click();actions.append(b,r);root.append(actions);
+ }
+ function render10(){renderStaff();renderSalesIntel();renderCloseout();renderBackup();}
+ const oldRender=window.renderAll;if(typeof oldRender==='function')window.renderAll=function(){oldRender.apply(this,arguments);render10();};
+ const oldSnapshot=window.renderStoreSnapshot;if(typeof oldSnapshot==='function')window.renderStoreSnapshot=function(){oldSnapshot.apply(this,arguments);render10();};
+ const oldTasks=window.renderTasks;if(typeof oldTasks==='function')window.renderTasks=function(){oldTasks.apply(this,arguments);render10();};
+ render10();document.addEventListener('visibilitychange',()=>{if(!document.hidden)render10();});
+ const util=$('utilities');
+ if(util&&!$('gsmRememberSection')){const c=document.createElement('div');c.className='card';c.innerHTML='<h2>Navigation preference</h2><label style="display:flex;align-items:center;gap:9px"><input id="gsmRememberSection" type="checkbox" style="width:18px"> Remember the last section I visited</label><p class="small">When enabled, the dashboard can reopen the last section on this browser. Home remains available from the Home shortcut.</p>';util.prepend(c);}
+ const remember=$('gsmRememberSection'),prefKey='gsmRememberSectionV1';
+ if(remember){remember.checked=localStorage.getItem(prefKey)==='1';remember.onchange=()=>localStorage.setItem(prefKey,remember.checked?'1':'0');}
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tab]');if(b&&remember&&remember.checked){const id=b.getAttribute('data-tab');if(id&&id!=='today')localStorage.setItem('gsmLastSectionV1',id);}},true);
+ if(remember&&remember.checked){const last=localStorage.getItem('gsmLastSectionV1');if(last&&last!=='today'&&$(last)&&document.querySelector('.nav button[data-tab="'+last+'"]'))setTimeout(()=>go(last),350);}
+})();
+
 </script>
 
 
