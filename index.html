@@ -3542,4 +3542,79 @@ footer{position:static!important;left:auto!important;right:auto!important;bottom
 }
 </style>
 
+
+<style id="desktop-dashboard-layout-refinement">
+/* Desktop dashboard layout: shared edges, tighter rhythm, and no empty grid columns. */
+@media(min-width:980px){
+  .manager-header{
+    box-sizing:border-box;
+    width:calc(100% - 264px);
+    max-width:1600px;
+    margin:0 auto 0 264px;
+    padding-left:clamp(22px,2vw,34px);
+    padding-right:clamp(22px,2vw,34px);
+  }
+  main{
+    box-sizing:border-box;
+    width:calc(100% - 264px);
+    max-width:1600px;
+    margin:0 auto 0 264px;
+    padding:22px clamp(22px,2vw,34px) 48px;
+  }
+  .home-dashboard-layout,.home-dashboard-main{width:100%;max-width:none;min-width:0}
+  .home-dashboard-main{
+    display:grid;
+    grid-template-columns:repeat(12,minmax(0,1fr));
+    gap:16px;
+    align-items:stretch;
+  }
+  .home-dashboard-main>.card,
+  .home-dashboard-main>.dashboard-lower-grid{
+    min-width:0;
+    margin:0;
+  }
+  .home-dashboard-main>#gsmGettingStartedTile,
+  .home-dashboard-main>#storeSnapshot,
+  .home-dashboard-main>#dueCard,
+  .home-dashboard-main>.dashboard-lower-grid,
+  .home-dashboard-main>#backupBanner{grid-column:1/-1}
+  .home-dashboard-main>.dashboard-lower-grid{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:0;
+    align-items:stretch;
+  }
+  .dashboard-lower-grid>.card{min-width:0;width:100%;margin:0}
+  .sales-performance-card{
+    display:grid;
+    grid-template-columns:minmax(230px,.82fr) minmax(0,1.65fr);
+    grid-template-rows:auto auto auto auto;
+    column-gap:26px;
+    row-gap:10px;
+    align-items:center;
+    padding:20px 22px;
+  }
+  .sales-performance-card>.reference-section-title{grid-column:1/-1;margin:0 0 3px}
+  .sales-performance-card>.sales-performance-main{grid-column:1;grid-row:2/5;min-width:0;justify-content:space-between;padding:4px 8px 4px 0}
+  .sales-performance-card>.sales-performance-track{grid-column:2;grid-row:2;width:100%;align-self:end}
+  .sales-performance-card>.sales-history{grid-column:2;grid-row:3;width:100%;height:92px}
+  .sales-performance-card>.sales-link{grid-column:2;grid-row:4;justify-self:start;width:auto;min-width:210px;margin:0}
+  .home-dashboard-main>#workspaceAlertCenter,
+  .home-dashboard-main>#workspaceActivityCard{
+    grid-column:span 6;
+    min-width:0;
+    height:100%;
+    margin:0;
+  }
+  #storeSnapshot{margin-bottom:0}
+  #storeSnapshot .snapshot-metrics{margin-top:14px;margin-bottom:10px}
+  #workspaceAlertCenter .row,
+  #workspaceActivityCard .row{align-items:center;min-height:34px}
+}
+@media(min-width:1500px){
+  .home-dashboard-main{gap:18px}
+  .home-dashboard-main>.card{padding:22px}
+}
+</style>
+
 </body></html>
