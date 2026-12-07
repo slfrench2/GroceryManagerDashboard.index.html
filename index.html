@@ -673,20 +673,6 @@ main{padding-bottom:38px}
 </div>
 <div class="card workspace-alerts" id="workspaceAlertCenter"><div class="row"><h2>Priority alert center</h2><span class="pill warn" id="workspaceAlertTotal">0</span></div><div id="workspaceAlertList"></div></div><div class="card" id="workspaceActivityCard"><div class="row"><h2>Recent activity &amp; records</h2><span class="small">Saved records</span></div><div id="workspaceActivityList"></div></div>
 <div class="card warnbox" id="backupBanner" data-home-widget="backup" style="display:none"><strong id="backupBannerText"></strong><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="primary" id="backupNowBtn" type="button">Back up now</button><button class="secondary" id="backupLaterBtn" type="button">Remind me tomorrow</button></div></div>
-<div class="card" data-home-widget="dailyperformance">
-<div class="row"><h2>Daily performance</h2><span class="pill" id="overall">0% complete</span></div>
-<div class="progress"><div class="bar" id="overallbar"></div></div>
-<div class="grid">
-<div class="metric"><div class="muted">Sales goal</div><div class="value" id="goalDisplay">$15,000</div></div>
-<div class="metric"><div class="muted">Actual sales</div><div class="value" id="salesDisplay">$0</div></div>
-</div>
-<p class="muted" id="salesGap" style="margin-bottom:0">Enter today's sales in the Sales & report tab.</p>
-</div>
-<div class="card" data-home-widget="priorities"><h2>Today's priorities</h2>
-<label for="priority">Priority or follow-up</label><input id="priority" placeholder="e.g. Resolve dairy out-of-stocks">
-<button class="primary" id="addPriority">Add priority</button><div id="priorityList"></div>
-</div>
-<div class="card" data-home-widget="notes"><h2>Manager quick notes</h2><textarea id="quicknotes" rows="4" placeholder="Issues, wins, coaching, follow-ups, handoff notes..."></textarea><p class="small">Saved on this device automatically.</p></div>
 </div><aside class="home-quick-sidebar"><div class="card"><div class="section-kicker">SHORTCUTS</div><h2 style="margin:4px 0 12px">Quick actions</h2><div class="home-sidebar-actions"><button type="button" onclick="goTab('schedule')"><span>◷</span><strong>View schedule</strong></button><button type="button" onclick="goTab('tasks')"><span>☑</span><strong>Assign a task</strong></button><button type="button" onclick="goTab('callins')"><span>☎</span><strong>Log a call-in</strong></button><button type="button" onclick="goTab('calendar')"><span>▦</span><strong>Add an event</strong></button><button type="button" onclick="goTab('inventory')"><span>▤</span><strong>Inventory follow-up</strong></button><button type="button" onclick="goTab('morningcall')"><span>◉</span><strong>Morning conference call</strong></button></div></div></aside></div>
 <div hidden aria-hidden="true"><div class="card"><div class="row"><h2>Daily performance</h2><span id="overall">0% complete</span></div><div id="overallbar"></div><span id="goalDisplay"></span><span id="salesDisplay"></span><span id="salesGap"></span></div><div class="card"><input id="priority"><button id="addPriority" type="button">Add priority</button><div id="priorityList"></div></div><textarea id="quicknotes"></textarea></div>
 </section>
