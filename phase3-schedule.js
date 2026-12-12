@@ -149,7 +149,7 @@ function p3bSettings(){
   const section=document.createElement('details');section.style.margin='8px 0';const summary=document.createElement('summary');summary.textContent=dept;section.append(summary);
   const grid=document.createElement('div');grid.className='grid';grid.style.cssText='grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px';
   days.forEach((label,i)=>{
-   const wrap=document.createElement('label');wrap.textContent=label;const input=document.createElement('input');input.type='number';input.min='0';input.max='99';input.value=String(minimumFor(mins,dept,'2026-12-'+String(6+i).padStart(2,'0')));input.setAttribute('aria-label',dept+' minimum '+label);
+   const wrap=document.createElement('label');wrap.textContent=label;const input=document.createElement('input');input.type='number';input.min='0';input.max='99';input.value=String(mins[dept]&&typeof mins[dept]==='object'?Number(mins[dept][i]||0):Number(mins[dept]||0));input.setAttribute('aria-label',dept+' minimum '+label);
    input.onchange=()=>{const v=settings();v.minimums=v.minimums||{};const old=v.minimums[dept];const values=old&&typeof old==='object'?{...old}:Object.fromEntries(days.map((_,n)=>[n,Number(old)||0]));values[i]=Math.max(0,Number(input.value)||0);v.minimums[dept]=values;saveSettings(v);p3bWeekly();updateStaffingSnapshot();};
    wrap.append(input);grid.append(wrap);
   });
