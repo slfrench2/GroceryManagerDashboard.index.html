@@ -27,7 +27,7 @@ function getRoster(day){
   const shifts=row.shifts?.[day];if(!shifts?.length)return;
   const byDept=new Map(),homeRefs=[];shifts.forEach(sh=>{const dept=sh.dept||row.dept||'Unassigned';if(!byDept.has(dept))byDept.set(dept,[]);byDept.get(dept).push(sh);if(row.dept&&dept!==row.dept)homeRefs.push(sh);});
   byDept.forEach((items,dept)=>{if(!groups[dept]){groups[dept]=[];order.push(dept);}groups[dept].push({name:row.name,job:row.job||'',shifts:items,dept,row,isCoverage:!!row.isCoverage,coverageFor:row.coverageFor||'',assignmentType:items.every(x=>x.assignmentType==='staffing-credit')?'staffing-credit':'working'});});
-  if(homeRefs.length&&row.dept){if(!groups[row.dept]){groups[row.dept]=[];order.push(row.dept);}const refs=homeRefs.map(sh=>({...sh,dept:row.dept,assignmentType:'home-reference'}));groups[row.dept].push({name:row.name,job:row.job||'',shifts:refs,dept:row.dept,row,isCoverage:false,isHomeReference:true,homeAssignmentDepartments:[...new Set(homeRefs.map(x=>x.dept))]});}
+  if(homeRefs.length&&row.dept){if(!groups[row.dept]){groups[row.dept]=[];order.push(row.dept);}const refs=homeRefs.map(sh=>({...sh,sourceDept:sh.dept,dept:row.dept,assignmentType:'home-reference'}));groups[row.dept].push({name:row.name,job:row.job||'',shifts:refs,dept:row.dept,row,isCoverage:false,isHomeReference:true,homeAssignmentDepartments:[...new Set(homeRefs.map(x=>x.dept))]});}
  });
  order.forEach(d=>groups[d].sort((a,b)=>Math.min(...a.shifts.map(x=>x.t?timeToMin(x.t.split('–')[0]):99999))-Math.min(...b.shifts.map(x=>x.t?timeToMin(x.t.split('–')[0]):99999))||disp(a.name).localeCompare(disp(b.name))));
  return {rec,order,groups};
@@ -80,9 +80,9 @@ function p3bRenderRoster(day){
    const stats=document.createElement('div');stats.className='grid';stats.style.cssText='grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px';
    const scheduledCount=new Set(regular.filter(p=>!p.isHomeReference).map(p=>norm(disp(p.name)))).size;
    const workingCount=new Set(regular.filter(p=>!p.isHomeReference&&!called(p.name)&&working(p.shifts)).map(p=>norm(disp(p.name)))).size;
-   const availableNames=new Set(regular.filter(p=>!called(p.name)).map(p=>norm(disp(p.name))));coverageNames.forEach(n=>availableNames.add(n));const available=availableNames.size;
+   const availableNames=new Set(regular.filter(p=>!p.isHomeReference&&p.assignmentType!=='staffing-credit'&&!p.shifts.every(sh=>sh.assignmentType==='staffing-credit')&&!called(p.name)).map(p=>norm(disp(p.name))));coverageNames.forEach(n=>availableNames.add(n));const available=availableNames.size;
    [['Scheduled',scheduledCount],['Called in',new Set(out.map(p=>norm(disp(p.name)))).size],['Available',available],['Working',workingCount]].forEach(([label,value])=>{const box=document.createElement('div');box.className='metric';const l=document.createElement('div');l.className='muted';l.textContent=label;const v=document.createElement('div');v.className='value';v.textContent=String(value);box.append(l,v);stats.append(box);});section.append(stats);
-   const next=regular.filter(p=>!called(p.name)).map(p=>nextArrival(p.shifts)).filter(Boolean).sort((a,b)=>timeToMin(a)-timeToMin(b))[0]||'—';
+   const next=regular.filter(p=>!p.isHomeReference&&p.assignmentType!=='staffing-credit'&&!called(p.name)).map(p=>nextArrival(p.shifts)).filter(Boolean).sort((a,b)=>timeToMin(a)-timeToMin(b))[0]||'—';
    const nx=document.createElement('div');nx.className='small';nx.style.margin='5px 0 8px';nx.textContent='Next arrival: '+next;section.append(nx);
    members.forEach(p=>{
     const card=document.createElement('div');card.className='callin-entry';
@@ -98,7 +98,7 @@ function p3bRenderRoster(day){
     const prof=employee(p.name);if(prof?.phone){const phone=document.createElement('a');phone.className='call-link';phone.href=phoneHref(prof.phone);phone.textContent='☎ '+prof.phone;card.append(phone);}
     (p.shifts||[]).forEach((sh,si)=>{
      const line=document.createElement('div');line.className='line';
-     const label=p.isHomeReference?'Home department reference':(sh.t?sh.t.replace('–',' – '):(sh.nonWorkingLabel||({PHOLH:'Paid Time Off',OFF:'Off','NO PAY':'No Pay'}[String(sh.desc||'').toUpperCase()]||sh.desc||'Schedule entry')));
+     const label=p.isHomeReference?(sh.t?sh.t.replace('–',' – ')+' · Scheduled in '+(sh.sourceDept||'another department')+' (Staffing Credit)':'Home department reference'):(sh.t?sh.t.replace('–',' – '):(sh.nonWorkingLabel||({PHOLH:'Paid Time Off',OFF:'Off','NO PAY':'No Pay'}[String(sh.desc||'').toUpperCase()]||sh.desc||'Schedule entry')));
      line.textContent=label+(sh.jobDesc?' · '+sh.jobDesc:'');
      if(sh.assignmentType==='staffing-credit'){const credit=document.createElement('span');credit.className='pill warn';credit.textContent='Staffing Credit';line.append(' ',credit);}
      else if(sh.crossDepartment){const workingBadge=document.createElement('span');workingBadge.className='pill good';workingBadge.textContent='Working';line.append(' ',workingBadge);}
