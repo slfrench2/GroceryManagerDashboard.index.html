@@ -4,7 +4,7 @@
 This is the visual contract for the entire dashboard. The selected template supplies a palette; light/dark mode supplies the surface and contrast mode; the shared design-system layer supplies component behavior and visual hierarchy. Feature sections must not invent their own competing color systems.
 
 ## Architecture
-1. **Theme palette:** defines the colors for the eight templates: Store Operations, Neon, Fantasy, Pastel, Cyber, Earth, Gold, and Arctic.
+1. **Theme palette:** defines the colors for the fourteen templates: Store Operations, Neon, Fantasy, Pastel, Cyber, Earth, Gold, Arctic, Cyberpunk, Black Label, Mission Control, Synthwave, Brutalist, and Holographic.
 2. **Mode palette:** each template must remain readable in both light and dark mode. Dark mode must not leave a light-only palette active.
 3. **Semantic token layer:** `design-system.css` maps palette variables to stable `--gsm-ds-*` roles.
 4. **Shared component layer:** cards, metrics, buttons, navigation, forms, menus, empty states, tables, and dialogs consume semantic roles.
@@ -38,7 +38,7 @@ This is the visual contract for the entire dashboard. The selected template supp
 ### Metrics
 - Values use primary text and tabular numerals.
 - Labels use secondary text.
-- Values and labels remain distinguishable in all eight templates and both modes.
+- Values and labels remain distinguishable in all fourteen templates and both modes.
 - Decorative icons may use the theme accent; metric text may not.
 
 ### Buttons and navigation
@@ -89,3 +89,7 @@ The dashboard began with a large set of inline styles and theme-specific overrid
 3. Correct shared component rules when any component violates semantic roles.
 4. Run the automated audit and complete the visual checklist.
 5. Merge only after the audit passes and live rendering has been reviewed.
+
+
+## Six bold theme additions
+The six added templates are Cyberpunk, Black Label, Mission Control, Synthwave, Brutalist, and Holographic. Each defines explicit light and dark palettes using the existing semantic palette variables. Their distinctive card, navigation, border, and surface treatments are scoped to their own template IDs; shared component behavior and functional status roles remain centralized. Existing eight template identifiers and saved preferences are unchanged.
