@@ -1,0 +1,74 @@
+/* Phase 3D — Dashboard and Associate Work List Integration */
+(function(){
+'use strict';
+const $=id=>document.getElementById(id),SETKEY='gsmPhase3SettingsV1';
+const norm=s=>String(s||'').toLowerCase().replace(/,/g,' ').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+const disp=s=>{const p=String(s||'').split(',');return p.length>1?(p.slice(1).join(' ').trim()+' '+p[0].trim()).replace(/\s+/g,' ').trim():String(s||'').trim();};
+const day=()=>ymd(new Date());
+function settings(){try{return JSON.parse(localStorage.getItem(SETKEY)||'{}')}catch(e){return {};}}
+function rosterForDay(date){return rosterFor(date);}
+function uniqueRosterCount(r){
+ const names=new Set();if(r)r.order.forEach(d=>(r.groups[d]||[]).forEach(p=>{if(!p.isCoverage)names.add(norm(disp(p.name)));}));return names.size;
+}
+function staffingWarnings(){
+ const mins=settings().minimums||{},warnings=[],start=new Date();
+ for(let i=0;i<7;i++){
+  const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i),key=ymd(d),r=rosterForDay(key);
+  Object.entries(mins).forEach(([dept,min])=>{
+   min=Number(min)||0;if(!min)return;
+   const members=r?.groups?.[dept]||[],count=new Set(members.filter(p=>!p.isCoverage).map(p=>norm(disp(p.name)))).size;
+   if(count<min)warnings.push({date:key,dept,count,min});
+  });
+ }
+ return warnings;
+}
+function installSnapshot(){
+ const list=$('.gsm-daily-snapshot-list');if(!list)return;
+ let button=$('gsmP3StaffingAlerts');
+ if(!button){button=document.createElement('button');button.id='gsmP3StaffingAlerts';button.type='button';button.onclick=()=>goTab('schedule');button.innerHTML='<span class="gsm-daily-icon">⚑</span><span><strong>Staffing Alerts</strong><small id="gsmP3StaffingAlertDetail">Review department coverage</small></span><span>›</span>';list.append(button);}
+ const warns=staffingWarnings(),uncovered=(state.callIns||[]).filter(x=>!x.replacementName).length,detail=$('gsmP3StaffingAlertDetail');
+ if(detail)detail.textContent=(warns.length?warns.length+' understaffed day/department warning(s)':'No upcoming minimum-staffing warnings')+' · '+uncovered+' uncovered call-in(s)';
+ button.classList.toggle('warn',warns.length>0||uncovered>0);
+}
+function installEmployeeCallinButtons(){
+ const root=$('employeeDirectory');if(!root)return;
+ root.querySelectorAll('.task').forEach(card=>{
+  if(card.querySelector('[data-p3-employee-callin]'))return;
+  const name=card.querySelector('strong')?.textContent?.trim();if(!name)return;
+  const btn=document.createElement('button');btn.type='button';btn.className='secondary';btn.dataset.p3EmployeeCallin='1';btn.textContent='Report Call-In';
+  btn.onclick=()=>{goTab('callins');const p=(state.employeeDirectory||[]).find(x=>norm(x.name)===norm(name));if(p){$('callinEmployee').value='emp:'+p.id;$('callinDept').value=(p.departments||[])[0]||'';}};
+  card.querySelector('.emp-actions')?.append(btn);
+ });
+}
+function setupAssigneeDropdown(){
+ const input=$('p2Assignee');if(!input||input.tagName==='SELECT')return;
+ const select=document.createElement('select');select.id='p2Assignee';select.setAttribute('aria-label','Assign to associate or entire department');input.replaceWith(select);
+ function refresh(){
+  const id=$('p2Department')?.value,date=$('p2Due')?.value||day();
+  let data={};try{data=JSON.parse(localStorage.getItem('gsmDepartmentManagementV1')||'{}')}catch(e){}
+  const dept=(data.departments||[]).find(x=>x.id===id),deptName=dept?.name||'';
+  const r=rosterForDay(date),scheduled=(r?.groups?.[deptName]||[]).map(p=>disp(p.name));
+  const people=(state.employeeDirectory||[]).filter(p=>(p.departments||[]).includes(deptName)||scheduled.some(n=>norm(n)===norm(p.name)));
+  const old=select.value;select.innerHTML='<option value="">Entire Department</option>';
+  const makeGroup=(label,list)=>{if(!list.length)return;const group=document.createElement('optgroup');group.label=label;list.forEach(p=>{const o=document.createElement('option');o.value=p.name;o.textContent=p.name;group.append(o);});select.append(group);};
+  const first=people.filter(p=>scheduled.some(n=>norm(n)===norm(p.name))).sort((a,b)=>a.name.localeCompare(b.name));
+  const rest=people.filter(p=>!scheduled.some(n=>norm(n)===norm(p.name))).sort((a,b)=>a.name.localeCompare(b.name));
+  makeGroup('Scheduled on '+date,first);makeGroup('Other department associates',rest);
+  if([...select.options].some(o=>o.value===old))select.value=old;
+ }
+ refresh();$('p2Department')?.addEventListener('change',refresh);$('p2Due')?.addEventListener('change',refresh);
+}
+function install(){
+ const avail=document.querySelector('label');document.querySelectorAll('label').forEach(l=>{if(l.textContent.trim()==='Available days')l.style.display='none';});
+ installSnapshot();installEmployeeCallinButtons();
+ const oldRender=renderStoreSnapshot;
+ renderStoreSnapshot=function(){oldRender();const r=rosterForDay(day());const count=uniqueRosterCount(r);const el=$('snapshotAssociates');if(el)el.textContent=String(count);const daily=$('gsmDailyAssociatesStatus');if(daily)daily.textContent=count+' scheduled · Tap to view';installSnapshot();};
+ const observer=new MutationObserver(()=>{
+  setupAssigneeDropdown();installEmployeeCallinButtons();
+ });
+ observer.observe(document.body,{childList:true,subtree:true});
+ setupAssigneeDropdown();
+ if(typeof renderStoreSnapshot==='function')renderStoreSnapshot();
+}
+install();
+})();
