@@ -5237,22 +5237,22 @@ html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) #st
   if(field.dataset.gsmVoiceReady)return;field.dataset.gsmVoiceReady='1';
   const wrap=document.createElement('div');wrap.className='gsm-voice-tools';
   const start=document.createElement('button');start.type='button';start.className='gsm-voice-start';start.textContent='🎙 Add by voice';
-  const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Cancel';cancel.hidden=true;
+  const finish=document.createElement('button');finish.type='button';finish.textContent='Stop & Review';finish.hidden=true;const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Cancel';cancel.hidden=true;
   const status=document.createElement('span');status.className='gsm-voice-status';status.setAttribute('aria-live','polite');
   if(!Recognition){start.disabled=true;start.title='Voice typing is not supported in this browser.';status.textContent='Voice typing is not supported in this browser.';}else status.textContent='Speak to add editable text.';
-  wrap.append(start,cancel,status);field.insertAdjacentElement('afterend',wrap);
+  wrap.append(start,finish,cancel,status);field.insertAdjacentElement('afterend',wrap);
   start.addEventListener('click',()=>{
    if(!Recognition||active)return;
    try{
     recognition=new Recognition();active=field;finalText='';cancelled=false;recognition.lang=navigator.language||'en-US';recognition.continuous=true;recognition.interimResults=true;
-    start.disabled=true;cancel.hidden=false;status.dataset.state='listening';status.textContent='Listening… speak naturally. Text will be added here.';
+    start.disabled=true;finish.hidden=false;cancel.hidden=false;status.dataset.state='listening';status.textContent='Listening… speak naturally. Text will be added here.';
     recognition.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const part=e.results[i][0].transcript;if(e.results[i].isFinal)finalText+=part;else interim+=part;}status.textContent='Listening… '+(interim||'You can keep speaking.');};
     recognition.onerror=e=>{status.dataset.state='error';status.textContent=e.error==='not-allowed'?'Microphone permission was blocked. Allow microphone access in your browser.':'Voice capture stopped: '+e.error+'.';};
-    recognition.onend=()=>{const target=active;recognition=null;active=null;if(target&&!cancelled&&finalText.trim()){const addition=finalText.trim(),prefix=target.value.trim()?'\n':'';const a=target.selectionStart??target.value.length,b=target.selectionEnd??target.value.length;target.setRangeText(prefix+addition,a,b,'end');target.dispatchEvent(new Event('input',{bubbles:true}));}finalText='';start.disabled=false;cancel.hidden=true;if(status.dataset.state!=='error'){status.dataset.state='';status.textContent=cancelled?'Recording cancelled.':'Transcription added. Review and edit before saving.';}cancelled=false;};
+    recognition.onend=()=>{const target=active;recognition=null;active=null;if(target&&!cancelled&&finalText.trim()){const addition=finalText.trim(),prefix=target.value.trim()?'\n':'';const a=target.selectionStart??target.value.length,b=target.selectionEnd??target.value.length;target.setRangeText(prefix+addition,a,b,'end');target.dispatchEvent(new Event('input',{bubbles:true}));if(target.id==='gsmWalkNotes')document.dispatchEvent(new CustomEvent('gsm:walk-voice-transcript',{detail:{text:addition}}));}finalText='';start.disabled=false;finish.hidden=true;cancel.hidden=true;if(status.dataset.state!=='error'){status.dataset.state='';status.textContent=cancelled?'Recording cancelled.':'Transcription added. Review and edit before saving.';}cancelled=false;};
     recognition.start();
    }catch(err){recognition=null;active=null;start.disabled=false;cancel.hidden=true;status.dataset.state='error';status.textContent='Could not start voice capture. Check microphone permission.';}
   });
-  cancel.addEventListener('click',()=>{if(active===field)stop(true);status.dataset.state='';status.textContent='Recording cancelled.';start.disabled=false;cancel.hidden=true;});
+  finish.addEventListener('click',()=>{if(active===field){status.textContent='Finishing recording…';stop(false);}});cancel.addEventListener('click',()=>{if(active===field)stop(true);status.dataset.state='';status.textContent='Recording cancelled.';start.disabled=false;finish.hidden=true;cancel.hidden=true;});
  }
  function scan(){targets.forEach(id=>{const el=document.getElementById(id);if(el)makeTools(el);});document.querySelectorAll('#gsm10Closeout .gsm10-note').forEach(makeTools);}
  scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
