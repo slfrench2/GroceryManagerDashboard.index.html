@@ -38,7 +38,7 @@ function open(p){
  $('employeeName').value=p?.name||'';$('employeePhone').value=p?.phone||'';
  $('saveEmployeeProfile').textContent=p?'Save changes':'Add employee';
  $('employeeEditBanner').textContent=p?'Editing '+p.name:'';$('employeeEditBanner').style.display=p?'block':'none';
- checkboxes(p?.departments||[]);
+ checkboxes((p?.departments||[]).filter(d=>d!==(p?.primaryDepartment||p?.departments?.[0])));
  const primary=$('p3PrimaryDepartment');if(primary){primary.innerHTML='';departments().forEach(d=>{const o=document.createElement('option');o.value=d;o.textContent=d;primary.append(o);});primary.value=p?.primaryDepartment||p?.departments?.[0]||departments()[0]||'';}
 }
 function close(){editing=null;$('employeeName').value='';$('employeePhone').value='';$('employeeFormWrap').style.display='none';$('showEmployeeForm').style.display='';$('employeeEditBanner').style.display='none';$('saveEmployeeProfile').textContent='Add employee';}
