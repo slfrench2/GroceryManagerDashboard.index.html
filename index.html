@@ -1175,6 +1175,73 @@ html[data-gsm-template]:not([data-gsm-template="store"]) .gsm-dept-filters butto
   border-color:var(--gsm-ui-accent)!important;
 }
 </style>
+
+<style id="gsm-theme-system-surface-standardization">
+/* One source of truth for neutral controls and nested surfaces across every non-store theme. */
+html[data-gsm-template]:not([data-gsm-template="store"]){
+ --gsm-surface-primary:var(--theme-card,var(--card));
+ --gsm-surface-secondary:var(--theme-surface,var(--soft));
+ --gsm-surface-control:var(--theme-control,var(--soft));
+ --gsm-surface-input:var(--theme-input,var(--card));
+ --gsm-text-primary:var(--ink);
+ --gsm-text-secondary:var(--muted);
+ --gsm-border:var(--line);
+}
+/* Neutral buttons inherit the active theme; semantic primary, danger and selected states keep their identity. */
+html[data-gsm-template]:not([data-gsm-template="store"]) button:not(.primary):not(.danger):not(.active):not(.install):not([aria-pressed="true"]):not([data-variant="primary"]):not([data-variant="danger"]){
+ background:var(--gsm-surface-control)!important;
+ color:var(--gsm-text-primary)!important;
+ border-color:var(--gsm-border)!important;
+ text-shadow:none!important;
+}
+html[data-gsm-template]:not([data-gsm-template="store"]) button.primary,
+html[data-gsm-template]:not([data-gsm-template="store"]) [data-variant="primary"]{
+ background:var(--gsm-ui-accent,var(--accent))!important;
+ color:var(--theme-on-accent,#fff)!important;
+ border-color:var(--gsm-ui-accent,var(--accent))!important;
+}
+html[data-gsm-template]:not([data-gsm-template="store"]) button.danger,
+html[data-gsm-template]:not([data-gsm-template="store"]) [data-variant="danger"]{
+ background:color-mix(in srgb,var(--red) 12%,var(--gsm-surface-control))!important;
+ color:var(--red)!important;border-color:color-mix(in srgb,var(--red) 45%,var(--line))!important;
+}
+/* All standard nested panels, tiles and expandable content use the theme's secondary surface. */
+html[data-gsm-template]:not([data-gsm-template="store"]) .metric,
+html[data-gsm-template]:not([data-gsm-template="store"]) .snapshot-row,
+html[data-gsm-template]:not([data-gsm-template="store"]) .snapshot-section,
+html[data-gsm-template]:not([data-gsm-template="store"]) .sched-entry,
+html[data-gsm-template]:not([data-gsm-template="store"]) .task-item,
+html[data-gsm-template]:not([data-gsm-template="store"]) .workspace-activity,
+html[data-gsm-template]:not([data-gsm-template="store"]) .quick-action,
+html[data-gsm-template]:not([data-gsm-template="store"]) .gsm10-card,
+html[data-gsm-template]:not([data-gsm-template="store"]) .gsm-dept-stat,
+html[data-gsm-template]:not([data-gsm-template="store"]) .gsm-select-trigger,
+html[data-gsm-template]:not([data-gsm-template="store"]) .gsm-more-grid button{
+ background:var(--gsm-surface-secondary)!important;
+ color:var(--gsm-text-primary)!important;
+ border-color:var(--gsm-border)!important;
+}
+html[data-gsm-template]:not([data-gsm-template="store"]) .card,
+html[data-gsm-template]:not([data-gsm-template="store"]) #storeSnapshot,
+html[data-gsm-template]:not([data-gsm-template="store"]) .gsm-p2-dialog{
+ background:var(--gsm-surface-primary)!important;
+ color:var(--gsm-text-primary)!important;
+ border-color:var(--gsm-border)!important;
+}
+html[data-gsm-template]:not([data-gsm-template="store"]) input,
+html[data-gsm-template]:not([data-gsm-template="store"]) textarea,
+html[data-gsm-template]:not([data-gsm-template="store"]) select,
+html[data-gsm-template]:not([data-gsm-template="store"]) .gsm-select-menu,
+html[data-gsm-template]:not([data-gsm-template="store"]) .gsm-dt-dialog{
+ background:var(--gsm-surface-input)!important;
+ color:var(--gsm-text-primary)!important;
+ border-color:var(--gsm-border)!important;
+}
+html[data-gsm-template]:not([data-gsm-template="store"]) .gsm-more-grid button:focus-visible,
+html[data-gsm-template]:not([data-gsm-template="store"]) button:focus-visible{
+ outline:2px solid var(--focus-ring)!important;outline-offset:2px;
+}
+</style>
 </head>
 <body>
 <header class="manager-header"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M5 9h8l6 34h31l7-24H17M23 50a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm25 0a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM21 25h34M23 34h29" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="brand-copy"><h1>Grocery Store Manager</h1><div class="brand-subtitle">Store Operations Dashboard</div><div class="header-meta"><span id="todayDate"></span><span id="currentTime"></span></div></div><button type="button" class="gsm-help-button" id="gsmQuickHelp" aria-label="Help and quick answers" title="Help">?</button><span class="store-status" title="Dashboard ready" aria-label="Dashboard ready"></span></header>
