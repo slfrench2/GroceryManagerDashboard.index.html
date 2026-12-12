@@ -36,7 +36,7 @@ function installEmployeeCallinButtons(){
   if(card.querySelector('[data-p3-employee-callin]'))return;
   const name=card.querySelector('strong')?.textContent?.trim();if(!name)return;
   const btn=document.createElement('button');btn.type='button';btn.className='secondary';btn.dataset.p3EmployeeCallin='1';btn.textContent='Report Call-In';
-  btn.onclick=()=>{goTab('callins');const p=(state.employeeDirectory||[]).find(x=>norm(x.name)===norm(name));if(p){$('callinEmployee').value='emp:'+p.id;$('callinDept').value=(p.departments||[])[0]||'';}};
+  btn.onclick=()=>{goTab('callins');const p=(state.employeeDirectory||[]).find(x=>norm(x.name)===norm(name));if(p){$('callinEmployee').value='emp:'+p.id;$('callinDept').value=(p.departments||[])[0]||'';$('callinEmployee').dispatchEvent(new Event('change',{bubbles:true}));}};
   card.querySelector('.emp-actions')?.append(btn);
  });
 }
