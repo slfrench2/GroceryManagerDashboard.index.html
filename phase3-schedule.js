@@ -98,7 +98,7 @@ function p3bRenderRoster(day){
     const prof=employee(p.name);if(prof?.phone){const phone=document.createElement('a');phone.className='call-link';phone.href=phoneHref(prof.phone);phone.textContent='☎ '+prof.phone;card.append(phone);}
     (p.shifts||[]).forEach((sh,si)=>{
      const line=document.createElement('div');line.className='line';
-     const label=p.isHomeReference?'Home department reference':(sh.t?sh.t.replace('–',' – '):({PHOLH:'Paid Time Off',OFF:'Off','NO PAY':'No Pay'}[String(sh.desc||'').toUpperCase()]||sh.desc||'Schedule entry'));
+     const label=p.isHomeReference?'Home department reference':(sh.t?sh.t.replace('–',' – '):(sh.nonWorkingLabel||({PHOLH:'Paid Time Off',OFF:'Off','NO PAY':'No Pay'}[String(sh.desc||'').toUpperCase()]||sh.desc||'Schedule entry')));
      line.textContent=label+(sh.jobDesc?' · '+sh.jobDesc:'');
      if(sh.assignmentType==='staffing-credit'){const credit=document.createElement('span');credit.className='pill warn';credit.textContent='Staffing Credit';line.append(' ',credit);}
      else if(sh.crossDepartment){const workingBadge=document.createElement('span');workingBadge.className='pill good';workingBadge.textContent='Working';line.append(' ',workingBadge);}
