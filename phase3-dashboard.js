@@ -20,6 +20,19 @@ function rosterForDay(date){
 function uniqueRosterCount(r){
  const names=new Set();if(r)r.order.forEach(d=>(r.groups[d]||[]).forEach(p=>{if(!p.isCoverage)names.add(norm(disp(p.name)));}));return names.size;
 }
+function peakCoverage(rows){
+ const people=new Map();
+ (rows||[]).filter(p=>!p.isCoverage).forEach(p=>{
+  const name=norm(disp(p.name));if(!name)return;
+  const spans=(p.shifts||[]).map(sh=>{const m=String(sh.t||'').match(/(\d{1,2}):(\d{2})\s?([AP]M)\s*[–-]\s*(\d{1,2}):(\d{2})\s?([AP]M)/i);if(!m)return null;const cv=(h,mm,ap)=>((Number(h)%12)+(ap.toUpperCase()==='PM'?12:0))*60+Number(mm);const start=cv(m[1],m[2],m[3]);let end=cv(m[4],m[5],m[6]);if(end<=start)end+=1440;return {start,end};}).filter(Boolean);
+  if(spans.length)people.set(name,spans);
+ });
+ if(!people.size)return new Set((rows||[]).filter(p=>!p.isCoverage).map(p=>norm(disp(p.name)))).size;
+ const points=[...new Set([...people.values()].flatMap(xs=>xs.flatMap(x=>[x.start,x.end])))].sort((a,b)=>a-b);let peak=0;
+ for(let i=0;i<points.length-1;i++){const t=(points[i]+points[i+1])/2;peak=Math.max(peak,[...people.values()].filter(xs=>xs.some(x=>x.start<=t&&t<x.end)).length);}
+ return peak;
+}
+
 function staffingWarnings(){
  const mins=settings().minimums||{},warnings=[],start=new Date();
  for(let i=0;i<7;i++){
@@ -27,7 +40,7 @@ function staffingWarnings(){
   if(!r)continue;
   Object.entries(mins).forEach(([dept,min])=>{
    min=Number(min)||0;if(!min)return;
-   const members=r?.groups?.[dept]||[],count=new Set(members.filter(p=>!p.isCoverage).map(p=>norm(disp(p.name)))).size;
+   const members=r?.groups?.[dept]||[],count=peakCoverage(members);
    if(count<min)warnings.push({date:key,dept,count,min});
   });
  }
