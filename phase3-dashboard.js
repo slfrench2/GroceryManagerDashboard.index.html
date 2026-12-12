@@ -71,7 +71,7 @@ function setupAssigneeDropdown(){
   let data={};try{data=JSON.parse(localStorage.getItem('gsmDepartmentManagementV1')||'{}')}catch(e){}
   const dept=(data.departments||[]).find(x=>x.id===id),deptName=dept?.name||'';
   const r=rosterForDay(date),scheduled=(r?.groups?.[deptName]||[]).map(p=>disp(p.name));
-  const people=(state.employeeDirectory||[]).filter(p=>(p.departments||[]).includes(deptName)||scheduled.some(n=>norm(n)===norm(p.name)));
+  const people=(state.employeeDirectory||[]).filter(p=>!p.archivedAt&&((p.departments||[]).includes(deptName)||scheduled.some(n=>norm(n)===norm(p.name))));
   const old=select.value;select.innerHTML='<option value="">Entire Department</option>';
   const makeGroup=(label,list)=>{if(!list.length)return;const group=document.createElement('optgroup');group.label=label;list.forEach(p=>{const o=document.createElement('option');o.value=p.name;o.textContent=p.name;group.append(o);});select.append(group);};
   const first=people.filter(p=>scheduled.some(n=>norm(n)===norm(p.name))).sort((a,b)=>a.name.localeCompare(b.name));
