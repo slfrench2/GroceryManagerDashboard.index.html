@@ -24,7 +24,38 @@ for (const token of ["--gsm-ds-text:", "--gsm-ds-text-muted:", "--gsm-ds-surface
 assert(/\.metric[\s\S]*?color:\s*var\(--gsm-ds-text\)\s*!important/.test(css), "Metric primary-text contract is missing.");
 assert(/\.metric[\s\S]*?color:\s*var\(--gsm-ds-text-muted\)\s*!important/.test(css), "Metric secondary-text contract is missing.");
 
-function balanced(source, open, close) {
+
+const contrastCases = [
+  ["store light", "#5d6a61", "#eef4ef"],
+  ["store dark", "#9bafa1", "#1d2b22"],
+  ["neon light", "#665575", "#f4edf8"],
+  ["neon dark", "#c8afd8", "#241333"],
+  ["fantasy light", "#6e6178", "#f2edf6"],
+  ["fantasy dark", "#d2bdd8", "#30203d"],
+  ["pastel light", "#795d7b", "#f9e1f0"],
+  ["pastel dark", "#d8b9d1", "#38263a"],
+  ["cyber light", "#536f82", "#eaf4fa"],
+  ["cyber dark", "#a8c9df", "#16334d"],
+  ["earth light", "#59664f", "#dce7d0"],
+  ["earth dark", "#c0d0b1", "#2d3a27"],
+  ["gold light", "#625a43", "#eee4cc"],
+  ["gold dark", "#c9b98f", "#30291d"],
+  ["arctic light", "#4b6782", "#dcecf9"],
+  ["arctic dark", "#bdd3e8", "#263e55"],
+];
+function luminance(hex) {
+  const values = hex.slice(1).match(/../g).map(value => parseInt(value, 16) / 255);
+  const linear = values.map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4);
+  return .2126 * linear[0] + .7152 * linear[1] + .0722 * linear[2];
+}
+function contrastRatio(foreground, background) {
+  const values = [luminance(foreground), luminance(background)].sort((a,b) => b-a);
+  return (values[0] + .05) / (values[1] + .05);
+}
+for (const [name, foreground, background] of contrastCases) {
+  assert(contrastRatio(foreground, background) >= 4.5, `Secondary text fails WCAG AA in ${name}.`);
+}
+\nfunction balanced(source, open, close) {
   let depth = 0;
   for (const char of source) {
     if (char === open) depth++;
