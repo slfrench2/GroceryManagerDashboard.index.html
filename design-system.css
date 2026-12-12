@@ -275,3 +275,503 @@ html[data-theme="light"] { color-scheme: light; }
   background: var(--gsm-ds-warning-soft) !important;
   border-color: var(--gsm-ds-border) !important;
 }
+
+
+/* Cyberpunk — Neon Underground. One deliberately distinct visual identity.
+   Palette is isolated to this template; shared components still use semantic roles. */
+html[data-gsm-template="cyberpunk"] {
+  --bg:#07090f; --card:#101722; --ink:#f4fbff; --muted:#c0d0dc; --line:#315064;
+  --accent:#ff3aa8; --green:#39f4e5; --green2:#00cfc2; --red:#ff5577; --amber:#f5e642;
+  --theme-card:#101722; --theme-control:#192736; --theme-input:#0b111a; --theme-surface:#142331;
+  --theme-header:#070b13; --theme-header2:#102b3b; --theme-header-ink:#f4fbff; --theme-header-muted:#b9dce8;
+  --theme-on-accent:#100512; --theme-accent2:#39f4e5; --focus-ring:#f5e642;
+}
+html[data-theme="dark"][data-gsm-template="cyberpunk"] {
+  --bg:#07090f; --card:#101722; --ink:#f4fbff; --muted:#c0d0dc; --line:#315064;
+  --theme-card:#101722; --theme-control:#192736; --theme-input:#0b111a; --theme-surface:#142331;
+  --theme-header:#070b13; --theme-header2:#102b3b; --theme-header-ink:#f4fbff; --theme-header-muted:#b9dce8;
+  --accent:#ff3aa8; --green:#39f4e5; --green2:#00cfc2; --theme-on-accent:#100512; --theme-accent2:#39f4e5; --focus-ring:#f5e642;
+}
+html[data-theme="light"][data-gsm-template="cyberpunk"] {
+  --bg:#f2f7fa; --card:#ffffff; --ink:#142331; --muted:#405c6c; --line:#9bb9c8;
+  --theme-card:#ffffff; --theme-control:#e3f0f5; --theme-input:#ffffff; --theme-surface:#eaf4f7;
+  --theme-header:#102b3b; --theme-header2:#17445a; --theme-header-ink:#ffffff; --theme-header-muted:#d7f1f8;
+  --accent:#b20c70; --green:#007f7a; --green2:#006c68; --theme-on-accent:#ffffff; --theme-accent2:#007f7a; --focus-ring:#9a6700;
+}
+
+/* Angular panels, hard neon edge lighting, and technical navigation.
+   No glass blur, soft pastel surfaces, or Synthwave-style gradients. */
+html[data-gsm-template="cyberpunk"] .card,
+html[data-gsm-template="cyberpunk"] #storeSnapshot {
+  border:1px solid var(--line);
+  border-left:3px solid var(--accent);
+  border-radius:5px;
+  box-shadow:0 0 0 1px rgb(57 244 229 / 10%), 0 8px 22px rgb(0 0 0 / 24%);
+}
+html[data-gsm-template="cyberpunk"] .nav button {
+  border-radius:4px;
+  letter-spacing:.035em;
+  text-transform:uppercase;
+}
+html[data-gsm-template="cyberpunk"] .nav button.active {
+  border:1px solid var(--theme-accent2);
+  box-shadow:inset 3px 0 0 var(--accent),0 0 14px rgb(57 244 229 / 20%);
+}
+html[data-gsm-template="cyberpunk"] .section-kicker {
+  color:var(--theme-accent2);
+  letter-spacing:.16em;
+  text-transform:uppercase;
+}
+html[data-gsm-template="cyberpunk"] .gsm-theme-choice.selected {
+  border-color:var(--theme-accent2);
+  box-shadow:0 0 0 1px var(--theme-accent2),0 0 16px rgb(57 244 229 / 18%);
+}
+
+/* Cyberpunk selector swatch: cyan/magenta signal over near-black. */
+.preview-cyberpunk{background:linear-gradient(120deg,#07090f,#102b3b)!important}
+.preview-cyberpunk i:nth-child(1){background:#ff3aa8!important}
+.preview-cyberpunk i:nth-child(2){background:#39f4e5!important}
+.preview-cyberpunk i:nth-child(3){background:#f5e642!important}
+
+
+/* Cyberpunk — Neon Underground: high-contrast reference pass.
+   The dark palette is intentionally near-black; neon is reserved for edges,
+   active states, data accents and calls to action. */
+html[data-gsm-template="cyberpunk"],
+html[data-theme="dark"][data-gsm-template="cyberpunk"] {
+  --bg:#03040a;
+  --card:#090d18;
+  --ink:#f7f5ff;
+  --muted:#b9bdd6;
+  --line:#292344;
+  --accent:#ff2bd6;
+  --green:#22e6ff;
+  --green2:#00cfff;
+  --red:#ff477e;
+  --amber:#f9ed38;
+  --theme-card:#090d18;
+  --theme-control:#101528;
+  --theme-input:#070a13;
+  --theme-surface:#0d1221;
+  --theme-header:#03040a;
+  --theme-header2:#100b28;
+  --theme-header-ink:#fbfaff;
+  --theme-header-muted:#c7c0e8;
+  --theme-on-accent:#080311;
+  --theme-accent2:#22e6ff;
+  --gsm-ui-accent:#ff2bd6;
+  --gsm-ui-accent-2:#22e6ff;
+  --gsm-ui-accent-soft:#21102f;
+  --gsm-ui-icon:#22e6ff;
+  --focus-ring:#f9ed38;
+  --gsm-ds-radius-sm:2px;
+  --gsm-ds-radius-md:3px;
+  --gsm-ds-radius-lg:4px;
+  --gsm-ds-shadow-card:0 0 0 1px rgb(34 230 255 / 10%),0 8px 26px rgb(0 0 0 / 65%);
+}
+html[data-theme="dark"][data-gsm-template="cyberpunk"] {
+  color-scheme:dark;
+  --gsm-ds-text:#f7f5ff;
+  --gsm-ds-text-muted:#b9bdd6;
+  --gsm-ds-border:#292344;
+  --gsm-ds-accent:#ff2bd6;
+  --gsm-ds-accent-strong:#22e6ff;
+  --gsm-ds-accent-soft:#21102f;
+  --gsm-ds-on-accent:#080311;
+  --gsm-ds-focus:#f9ed38;
+  --gsm-ds-surface:#090d18;
+  --gsm-ds-surface-raised:#0d1221;
+  --gsm-ds-surface-subtle:#0b1020;
+  --gsm-ds-control:#101528;
+  --gsm-ds-input:#070a13;
+  --gsm-ds-shadow-card:0 0 0 1px rgb(34 230 255 / 10%),0 8px 26px rgb(0 0 0 / 65%);
+}
+/* A true black/navy canvas with crisp, angular panel geometry. */
+html[data-theme="dark"][data-gsm-template="cyberpunk"] body,
+html[data-theme="dark"][data-gsm-template="cyberpunk"] main,
+html[data-theme="dark"][data-gsm-template="cyberpunk"] .app,
+html[data-theme="dark"][data-gsm-template="cyberpunk"] .main,
+html[data-theme="dark"][data-gsm-template="cyberpunk"] .content {
+  background-color:#03040a !important;
+}
+html[data-theme="dark"][data-gsm-template="cyberpunk"] :is(.card,#storeSnapshot,.gsm10-card,.gsm-dept-card,.gsm-dept-reference-section,.metric,.snapshot-row,.task-item,.sched-entry,.coaching-record,.callin-entry,.event-item,.department-status-row,.workspace-alert-row,.workspace-activity) {
+  background:#090d18 !important;
+  color:#f7f5ff !important;
+  border:1px solid #292344 !important;
+  border-radius:3px !important;
+  box-shadow:inset 3px 0 0 #ff2bd6,0 0 0 1px rgb(34 230 255 / 8%),0 8px 24px rgb(0 0 0 / 55%) !important;
+}
+html[data-theme="dark"][data-gsm-template="cyberpunk"] :is(.card h1,.card h2,.card h3,.card h4,.gsm10-card h2,.gsm-dept-card h2,.metric strong,.metric .value) {
+  color:#fbfaff !important;
+  -webkit-text-fill-color:#fbfaff !important;
+}
+html[data-theme="dark"][data-gsm-template="cyberpunk"] :is(.card p,.card small,.card .muted,.gsm10-card small,.gsm-dept-card p,.metric small) {
+  color:#b9bdd6 !important;
+  -webkit-text-fill-color:#b9bdd6 !important;
+}
+html[data-theme="dark"][data-gsm-template="cyberpunk"] :is(.nav button,.nav-subtabs button,.gsm-home-collapse,.gsm-dept-actions button,.gsm-dept-filters button,button.secondary) {
+  background:#0b1020 !important;
+  color:#d9d7f1 !important;
+  border:1px solid #352953 !important;
+  border-radius:2px !important;
+}
+html[data-theme="dark"][data-gsm-template="cyberpunk"] :is(button.primary,button[data-variant="primary"],[data-variant="primary"]) {
+  background:#ff2bd6 !important;
+  color:#09020e !important;
+  border:1px solid #ff8be9 !important;
+  box-shadow:0 0 14px rgb(255 43 214 / 35%) !important;
+}
+html[data-theme="dark"][data-gsm-template="cyberpunk"] :is(.nav button.active,.nav-subtabs button.active,.nav-group.has-active-page > summary) {
+  background:#11132b !important;
+  color:#22e6ff !important;
+  border:1px solid #22e6ff !important;
+  box-shadow:inset 3px 0 0 #ff2bd6,0 0 16px rgb(34 230 255 / 24%) !important;
+}
+html[data-theme="dark"][data-gsm-template="cyberpunk"] :is(.section-kicker,.page-context-kicker,.section-symbol,.group-icon) {
+  color:#22e6ff !important;
+}
+html[data-theme="dark"][data-gsm-template="cyberpunk"] :is(input,textarea,select,.gsm-select-trigger,.gsm-select-menu,.gsm-dt-dialog) {
+  background:#070a13 !important;
+  color:#f7f5ff !important;
+  border:1px solid #42305e !important;
+  border-radius:2px !important;
+}
+html[data-theme="dark"][data-gsm-template="cyberpunk"] :is(input,textarea,select):focus {
+  border-color:#22e6ff !important;
+  box-shadow:0 0 0 2px rgb(34 230 255 / 22%) !important;
+}
+html[data-theme="dark"][data-gsm-template="cyberpunk"] a { color:#22e6ff; }
+html[data-theme="dark"][data-gsm-template="cyberpunk"] :is(.gsm-theme-choice.selected,.gsm-theme-choice:hover) {
+  border-color:#22e6ff !important;
+  box-shadow:0 0 0 1px #22e6ff,0 0 20px rgb(34 230 255 / 24%) !important;
+}
+html[data-theme="dark"][data-gsm-template="cyberpunk"] :is(.metric,.snapshot-metrics .metric) {
+  background:#0c1020 !important;
+  border:1px solid #382653 !important;
+  box-shadow:inset 0 0 18px rgb(117 48 255 / 10%) !important;
+}
+html[data-theme="dark"][data-gsm-template="cyberpunk"] :is(.metric .value,.snapshot-metrics .value) {
+  color:#22e6ff !important;
+  -webkit-text-fill-color:#22e6ff !important;
+  text-shadow:0 0 12px rgb(34 230 255 / 28%) !important;
+}
+
+
+/* Black Label — Luxury Editorial. A deliberate departure from neon:
+   warm ivory, ink-black surfaces, restrained champagne-gold details. */
+html[data-gsm-template="blacklabel"] {
+  --bg:#f2eee6; --card:#fffdf8; --ink:#211f1b; --muted:#6f695e; --line:#d8d0c1;
+  --accent:#9a7840; --green:#9a7840; --green2:#71552c; --red:#a33d35; --amber:#9a6a20;
+  --theme-card:#fffdf8; --theme-control:#eee8dc; --theme-input:#fffdf8; --theme-surface:#f6f1e8;
+  --theme-header:#211f1b; --theme-header2:#302b23; --theme-header-ink:#fffdf8; --theme-header-muted:#d8cdb8;
+  --theme-on-accent:#fffdf8; --theme-accent2:#b4945a; --focus-ring:#8c672e;
+  --gsm-ui-accent:#9a7840; --gsm-ui-accent-2:#71552c; --gsm-ui-accent-soft:#eee5d5;
+  --gsm-ds-radius-sm:2px; --gsm-ds-radius-md:3px; --gsm-ds-radius-lg:4px;
+  --gsm-ds-shadow-card:0 3px 14px rgb(45 37 25 / 7%);
+}
+html[data-theme="dark"][data-gsm-template="blacklabel"] {
+  color-scheme:dark;
+  --bg:#11110f; --card:#1b1a17; --ink:#f4efe5; --muted:#c0b7a7; --line:#494235;
+  --theme-card:#1b1a17; --theme-control:#28251f; --theme-input:#151410; --theme-surface:#211f1a;
+  --theme-header:#0c0c0a; --theme-header2:#201d17; --theme-header-ink:#f8f3e9; --theme-header-muted:#c9bea9;
+  --accent:#c3a36a; --green:#c3a36a; --green2:#a8874e; --theme-on-accent:#17140e; --theme-accent2:#d8bd88;
+  --gsm-ui-accent:#c3a36a; --gsm-ui-accent-2:#d8bd88; --gsm-ui-accent-soft:#332b1d; --focus-ring:#e3c98f;
+  --gsm-ds-text:#f4efe5; --gsm-ds-text-muted:#c0b7a7; --gsm-ds-border:#494235;
+  --gsm-ds-accent:#c3a36a; --gsm-ds-accent-strong:#d8bd88; --gsm-ds-accent-soft:#332b1d;
+  --gsm-ds-on-accent:#17140e; --gsm-ds-focus:#e3c98f; --gsm-ds-surface:#1b1a17;
+  --gsm-ds-surface-raised:#211f1a; --gsm-ds-surface-subtle:#201e19; --gsm-ds-control:#28251f; --gsm-ds-input:#151410;
+  --gsm-ds-radius-sm:2px; --gsm-ds-radius-md:3px; --gsm-ds-radius-lg:4px;
+  --gsm-ds-shadow-card:0 5px 20px rgb(0 0 0 / 28%);
+}
+/* Editorial treatment: fine rules, restrained metallic accent, no glow or gradients. */
+html[data-gsm-template="blacklabel"] :is(.card,#storeSnapshot,.gsm10-card,.gsm-dept-card,.gsm-dept-reference-section) {
+  border:1px solid var(--line);
+  border-top:2px solid var(--theme-accent2);
+  border-radius:3px;
+  box-shadow:var(--gsm-ds-shadow-card);
+}
+html[data-gsm-template="blacklabel"] :is(.section-kicker,.page-context-kicker) {
+  color:var(--theme-accent2);
+  letter-spacing:.14em;
+  text-transform:uppercase;
+}
+html[data-gsm-template="blacklabel"] :is(.nav button,.nav-subtabs button) {
+  border-radius:2px;
+  letter-spacing:.035em;
+}
+html[data-gsm-template="blacklabel"] :is(.nav button.active,.nav-subtabs button.active) {
+  border:1px solid var(--theme-accent2);
+  box-shadow:inset 0 -2px 0 var(--theme-accent2);
+}
+html[data-gsm-template="blacklabel"] .gsm-theme-choice.selected {
+  border-color:var(--theme-accent2);
+  box-shadow:0 0 0 1px var(--theme-accent2);
+}
+.preview-blacklabel{background:linear-gradient(135deg,#171613,#393124)!important}
+.preview-blacklabel i:nth-child(1){background:#eee6d6!important}
+.preview-blacklabel i:nth-child(2){background:#b4945a!important}
+.preview-blacklabel i:nth-child(3){background:#fffdf8!important}
+
+
+/* Gold Standard — Royal Luxury. Distinct from Black Label's quiet editorial
+   restraint: bronze-black foundations, rich metallic gold surfaces and depth. */
+html[data-gsm-template="gold"] {
+  --bg:#21180d; --card:#342512; --ink:#fff2cf; --muted:#d8c18d; --line:#80602d;
+  --accent:#e7b84e; --green:#bd8730; --green2:#f0c96b; --red:#e47b58; --amber:#f0c96b;
+  --theme-card:linear-gradient(145deg,#493318 0%,#2b1d0e 55%,#3d2911 100%);
+  --theme-control:#493318; --theme-input:#21180d; --theme-surface:#3b2a14;
+  --theme-header:#171108; --theme-header2:#65451a; --theme-header-ink:#fff4d6; --theme-header-muted:#e7c77d;
+  --theme-on-accent:#211505; --theme-accent2:#ffdc82; --focus-ring:#ffe8a6;
+  --gsm-ui-accent:#e7b84e; --gsm-ui-accent-2:#ffdc82; --gsm-ui-accent-soft:#59401b;
+  --gsm-ds-radius-sm:5px; --gsm-ds-radius-md:8px; --gsm-ds-radius-lg:12px;
+  --gsm-ds-shadow-card:0 8px 26px rgb(0 0 0 / 34%),inset 0 1px 0 rgb(255 226 153 / 13%);
+}
+html[data-theme="dark"][data-gsm-template="gold"] {
+  color-scheme:dark;
+  --bg:#21180d; --card:#342512; --ink:#fff2cf; --muted:#d8c18d; --line:#80602d;
+  --theme-card:linear-gradient(145deg,#493318 0%,#2b1d0e 55%,#3d2911 100%);
+  --theme-control:#493318; --theme-input:#21180d; --theme-surface:#3b2a14;
+  --theme-header:#171108; --theme-header2:#65451a; --theme-header-ink:#fff4d6; --theme-header-muted:#e7c77d;
+  --accent:#e7b84e; --green:#bd8730; --green2:#f0c96b; --theme-on-accent:#211505; --theme-accent2:#ffdc82;
+  --gsm-ui-accent:#e7b84e; --gsm-ui-accent-2:#ffdc82; --gsm-ui-accent-soft:#59401b; --focus-ring:#ffe8a6;
+  --gsm-ds-text:#fff2cf; --gsm-ds-text-muted:#d8c18d; --gsm-ds-border:#80602d;
+  --gsm-ds-accent:#e7b84e; --gsm-ds-accent-strong:#ffdc82; --gsm-ds-accent-soft:#59401b;
+  --gsm-ds-on-accent:#211505; --gsm-ds-focus:#ffe8a6; --gsm-ds-surface:#342512;
+  --gsm-ds-surface-raised:#493318; --gsm-ds-surface-subtle:#3b2a14; --gsm-ds-control:#493318; --gsm-ds-input:#21180d;
+  --gsm-ds-radius-sm:5px; --gsm-ds-radius-md:8px; --gsm-ds-radius-lg:12px;
+  --gsm-ds-shadow-card:0 8px 26px rgb(0 0 0 / 34%),inset 0 1px 0 rgb(255 226 153 / 13%);
+}
+html[data-gsm-template="gold"] :is(.card,#storeSnapshot,.gsm10-card,.gsm-dept-card,.gsm-dept-reference-section) {
+  border:1px solid #80602d;
+  border-top:2px solid #e7b84e;
+  border-radius:8px;
+  background:var(--theme-card);
+  box-shadow:0 8px 26px rgb(0 0 0 / 28%),inset 0 1px 0 rgb(255 226 153 / 14%);
+}
+html[data-gsm-template="gold"] :is(.section-kicker,.page-context-kicker,.metric .value,.snapshot-metrics .value) {
+  color:#ffdc82;
+}
+html[data-gsm-template="gold"] :is(.nav button.active,.nav-subtabs button.active) {
+  background:linear-gradient(135deg,#f2ce79,#bd8730);
+  border:1px solid #ffe6a4;
+  color:#211505;
+  box-shadow:0 3px 14px rgb(231 184 78 / 24%);
+}
+html[data-gsm-template="gold"] :is(button.primary,button[data-variant="primary"],[data-variant="primary"]) {
+  background:linear-gradient(135deg,#f2ce79,#bd8730);
+  color:#211505;
+  border:1px solid #ffe6a4;
+}
+html[data-gsm-template="gold"] .gsm-theme-choice.selected {
+  border-color:#ffdc82;
+  box-shadow:0 0 0 1px #ffdc82,0 5px 18px rgb(231 184 78 / 22%);
+}
+.preview-gold{background:linear-gradient(135deg,#21180d,#79521c)!important}
+.preview-gold i:nth-child(1){background:linear-gradient(135deg,#ffdf8a,#b77b25)!important}
+.preview-gold i:nth-child(2){background:#4a3215!important}
+.preview-gold i:nth-child(3){background:#e8bd5e!important}
+
+
+/* Mission Control — Operations Center. A technical command surface with
+   graphite panels, signal-blue navigation and clear operational status colors. */
+html[data-gsm-template="mission"] {
+  --bg:#e9eef4; --card:#f8fafc; --ink:#182b40; --muted:#52677d; --line:#c3d0dd;
+  --accent:#1769aa; --green:#16805d; --green2:#0d684a; --red:#c34444; --amber:#a96b16;
+  --theme-card:#f8fafc; --theme-control:#e1e9f1; --theme-input:#fff; --theme-surface:#edf2f7;
+  --theme-header:#172b40; --theme-header2:#244d70; --theme-header-ink:#f4f8fc; --theme-header-muted:#c3d6e8;
+  --theme-on-accent:#fff; --theme-accent2:#48a0df; --focus-ring:#1678c8;
+  --gsm-ui-accent:#1769aa; --gsm-ui-accent-2:#48a0df; --gsm-ui-accent-soft:#dcebf8;
+  --gsm-ds-radius-sm:4px; --gsm-ds-radius-md:7px; --gsm-ds-radius-lg:10px;
+  --gsm-ds-shadow-card:0 3px 12px rgb(24 43 64 / 8%);
+}
+html[data-theme="dark"][data-gsm-template="mission"] {
+  color-scheme:dark;
+  --bg:#101923; --card:#182432; --ink:#edf4fb; --muted:#b0c1d1; --line:#34495e;
+  --theme-card:#182432; --theme-control:#263747; --theme-input:#111c27; --theme-surface:#1d2c3b;
+  --theme-header:#0b1520; --theme-header2:#183b59; --theme-header-ink:#f4f8fc; --theme-header-muted:#bdd2e5;
+  --accent:#55aaf0; --green:#45c49a; --green2:#70d9b4; --red:#ff7777; --amber:#efb65b;
+  --theme-on-accent:#071522; --theme-accent2:#73bdff; --focus-ring:#8acaff;
+  --gsm-ui-accent:#55aaf0; --gsm-ui-accent-2:#73bdff; --gsm-ui-accent-soft:#1d3b55;
+  --gsm-ds-text:#edf4fb; --gsm-ds-text-muted:#b0c1d1; --gsm-ds-border:#34495e;
+  --gsm-ds-accent:#55aaf0; --gsm-ds-accent-strong:#73bdff; --gsm-ds-accent-soft:#1d3b55;
+  --gsm-ds-on-accent:#071522; --gsm-ds-focus:#8acaff; --gsm-ds-surface:#182432;
+  --gsm-ds-surface-raised:#203142; --gsm-ds-surface-subtle:#1d2c3b; --gsm-ds-control:#263747; --gsm-ds-input:#111c27;
+  --gsm-ds-radius-sm:4px; --gsm-ds-radius-md:7px; --gsm-ds-radius-lg:10px;
+  --gsm-ds-shadow-card:0 5px 18px rgb(0 0 0 / 24%);
+}
+html[data-gsm-template="mission"] :is(.card,#storeSnapshot,.gsm10-card,.gsm-dept-card,.gsm-dept-reference-section) {
+  border:1px solid var(--line);
+  border-top:3px solid var(--theme-accent2);
+  border-radius:7px;
+  box-shadow:var(--gsm-ds-shadow-card);
+}
+html[data-gsm-template="mission"] :is(.section-kicker,.page-context-kicker) {
+  color:var(--theme-accent2);
+  letter-spacing:.11em;
+  text-transform:uppercase;
+  font-weight:800;
+}
+html[data-gsm-template="mission"] :is(.nav button,.nav-subtabs button) {
+  border-radius:5px;
+  font-weight:700;
+}
+html[data-gsm-template="mission"] :is(.nav button.active,.nav-subtabs button.active) {
+  background:var(--gsm-ui-accent-soft);
+  border:1px solid var(--theme-accent2);
+  color:var(--gsm-ds-text);
+  box-shadow:inset 3px 0 0 var(--theme-accent2);
+}
+html[data-gsm-template="mission"] :is(.metric,.snapshot-metrics .metric,.gsm10-stat,.gsm-dept-stat) {
+  border-left:3px solid var(--theme-accent2)!important;
+}
+html[data-gsm-template="mission"] :is(button.primary,button[data-variant="primary"],[data-variant="primary"]) {
+  background:var(--gsm-ui-accent);
+  color:#fff;
+  border:1px solid var(--theme-accent2);
+}
+html[data-gsm-template="mission"] .gsm-theme-choice.selected {
+  border-color:var(--theme-accent2);
+  box-shadow:0 0 0 1px var(--theme-accent2);
+}
+.preview-mission{background:linear-gradient(135deg,#101923,#24577e)!important}
+.preview-mission i:nth-child(1){background:#55aaf0!important}
+.preview-mission i:nth-child(2){background:#1d2c3b!important}
+.preview-mission i:nth-child(3){background:#45c49a!important}
+
+
+/* Synthwave — Retro Arcade. Midnight violet foundations, arcade-pink
+   highlights and electric-cyan counters with a restrained retro-futurist glow. */
+html[data-gsm-template="synthwave"] {
+  --bg:#f3eafa; --card:#fffaff; --ink:#302044; --muted:#705c82; --line:#d8c3e7;
+  --accent:#c12b91; --green:#087f83; --green2:#06666b; --red:#c33c69; --amber:#a35d19;
+  --theme-card:#fffaff; --theme-control:#eadcf2; --theme-input:#fff; --theme-surface:#f0e4f6;
+  --theme-header:#27123e; --theme-header2:#60205e; --theme-header-ink:#fff6ff; --theme-header-muted:#edb9e8;
+  --theme-on-accent:#fff; --theme-accent2:#c12b91; --focus-ring:#087fbb;
+  --gsm-ui-accent:#c12b91; --gsm-ui-accent-2:#087fbb; --gsm-ui-accent-soft:#f4dff0;
+  --gsm-ds-radius-sm:5px; --gsm-ds-radius-md:9px; --gsm-ds-radius-lg:13px;
+  --gsm-ds-shadow-card:0 4px 18px rgb(82 29 107 / 12%);
+}
+html[data-theme="dark"][data-gsm-template="synthwave"] {
+  color-scheme:dark;
+  --bg:#100b1e; --card:#1b1230; --ink:#f8edff; --muted:#c5addb; --line:#493064;
+  --theme-card:#1b1230; --theme-control:#2b1b43; --theme-input:#130d22; --theme-surface:#211638;
+  --theme-header:#0d0818; --theme-header2:#32124a; --theme-header-ink:#fff6ff; --theme-header-muted:#e4b5ed;
+  --accent:#ff4fc8; --green:#36d6d0; --green2:#72eee5; --red:#ff6b91; --amber:#ffc15b;
+  --theme-on-accent:#210c2b; --theme-accent2:#ff75d5; --focus-ring:#5feaff;
+  --gsm-ui-accent:#ff4fc8; --gsm-ui-accent-2:#5feaff; --gsm-ui-accent-soft:#3b174b;
+  --gsm-ds-text:#f8edff; --gsm-ds-text-muted:#c5addb; --gsm-ds-border:#493064;
+  --gsm-ds-accent:#ff4fc8; --gsm-ds-accent-strong:#ff75d5; --gsm-ds-accent-soft:#3b174b;
+  --gsm-ds-on-accent:#210c2b; --gsm-ds-focus:#5feaff; --gsm-ds-surface:#1b1230;
+  --gsm-ds-surface-raised:#291a40; --gsm-ds-surface-subtle:#211638; --gsm-ds-control:#2b1b43; --gsm-ds-input:#130d22;
+  --gsm-ds-radius-sm:5px; --gsm-ds-radius-md:9px; --gsm-ds-radius-lg:13px;
+  --gsm-ds-shadow-card:0 5px 22px rgb(0 0 0 / 28%),0 0 16px rgb(255 79 200 / 7%);
+}
+html[data-gsm-template="synthwave"] :is(.card,#storeSnapshot,.gsm10-card,.gsm-dept-card,.gsm-dept-reference-section) {
+  border:1px solid var(--line);
+  border-top:2px solid var(--theme-accent2);
+  border-radius:9px;
+  box-shadow:var(--gsm-ds-shadow-card);
+}
+html[data-gsm-template="synthwave"] :is(.section-kicker,.page-context-kicker) {
+  color:var(--theme-accent2);
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  font-weight:800;
+}
+html[data-gsm-template="synthwave"] :is(.nav button,.nav-subtabs button) {
+  border-radius:7px;
+}
+html[data-gsm-template="synthwave"] :is(.nav button.active,.nav-subtabs button.active) {
+  border:1px solid var(--theme-accent2);
+  box-shadow:0 0 12px rgb(255 79 200 / 18%),inset 0 -2px 0 var(--theme-accent2);
+}
+html[data-gsm-template="synthwave"] :is(.metric,.snapshot-metrics .metric,.gsm10-stat,.gsm-dept-stat) {
+  border-bottom:2px solid var(--gsm-ui-accent-2)!important;
+}
+html[data-gsm-template="synthwave"] :is(button.primary,button[data-variant="primary"],[data-variant="primary"]) {
+  background:linear-gradient(110deg,#d62a9e,#6334b8);
+  color:#fff;
+  border:1px solid #ff75d5;
+  box-shadow:0 3px 14px rgb(255 79 200 / 18%);
+}
+html[data-gsm-template="synthwave"] .gsm-theme-choice.selected {
+  border-color:var(--theme-accent2);
+  box-shadow:0 0 0 1px var(--theme-accent2),0 0 16px rgb(255 79 200 / 15%);
+}
+.preview-synthwave{background:linear-gradient(145deg,#100b1e,#59205f)!important}
+.preview-synthwave i:nth-child(1){background:#ff4fc8!important}
+.preview-synthwave i:nth-child(2){background:#5feaff!important}
+.preview-synthwave i:nth-child(3){background:#ffb45b!important}
+
+
+/* Brutalist — Graphic Poster. High-contrast editorial geometry:
+   paper/ink foundations, signal-orange accents, heavy rules and no soft effects. */
+html[data-gsm-template="brutalist"] {
+  --bg:#f2f0e9; --card:#fffefa; --ink:#171717; --muted:#494949; --line:#171717;
+  --accent:#ef4b24; --green:#176b45; --green2:#125638; --red:#c52f24; --amber:#8a5200;
+  --theme-card:#fffefa; --theme-control:#e8e5dc; --theme-input:#fffefa; --theme-surface:#e9e6dd;
+  --theme-header:#171717; --theme-header2:#303030; --theme-header-ink:#fffefa; --theme-header-muted:#dedbd2;
+  --theme-on-accent:#fffefa; --theme-accent2:#ef4b24; --focus-ring:#075cbd;
+  --gsm-ui-accent:#ef4b24; --gsm-ui-accent-2:#171717; --gsm-ui-accent-soft:#f9d7cd;
+  --gsm-ds-radius-sm:0px; --gsm-ds-radius-md:0px; --gsm-ds-radius-lg:0px;
+  --gsm-ds-shadow-card:none;
+}
+html[data-theme="dark"][data-gsm-template="brutalist"] {
+  color-scheme:dark;
+  --bg:#111; --card:#1b1b1b; --ink:#fffefa; --muted:#d0cec8; --line:#f2f0e9;
+  --theme-card:#1b1b1b; --theme-control:#292929; --theme-input:#151515; --theme-surface:#242424;
+  --theme-header:#050505; --theme-header2:#242424; --theme-header-ink:#fffefa; --theme-header-muted:#d0cec8;
+  --accent:#ff6138; --green:#63d69b; --green2:#8ae8b4; --red:#ff7468; --amber:#ffd166;
+  --theme-on-accent:#111; --theme-accent2:#ff6138; --focus-ring:#69b5ff;
+  --gsm-ui-accent:#ff6138; --gsm-ui-accent-2:#fffefa; --gsm-ui-accent-soft:#402016;
+  --gsm-ds-text:#fffefa; --gsm-ds-text-muted:#d0cec8; --gsm-ds-border:#f2f0e9;
+  --gsm-ds-accent:#ff6138; --gsm-ds-accent-strong:#fffefa; --gsm-ds-accent-soft:#402016;
+  --gsm-ds-on-accent:#111; --gsm-ds-focus:#69b5ff; --gsm-ds-surface:#1b1b1b;
+  --gsm-ds-surface-raised:#242424; --gsm-ds-surface-subtle:#202020; --gsm-ds-control:#292929; --gsm-ds-input:#151515;
+  --gsm-ds-radius-sm:0px; --gsm-ds-radius-md:0px; --gsm-ds-radius-lg:0px;
+  --gsm-ds-shadow-card:none;
+}
+html[data-gsm-template="brutalist"] :is(.card,#storeSnapshot,.gsm10-card,.gsm-dept-card,.gsm-dept-reference-section) {
+  border:2px solid var(--line);
+  border-radius:0;
+  box-shadow:none;
+}
+html[data-gsm-template="brutalist"] :is(.section-kicker,.page-context-kicker) {
+  color:var(--theme-accent2);
+  font-weight:900;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+}
+html[data-gsm-template="brutalist"] :is(.nav button,.nav-subtabs button) {
+  border:2px solid var(--line);
+  border-radius:0;
+  font-weight:800;
+}
+html[data-gsm-template="brutalist"] :is(.nav button.active,.nav-subtabs button.active) {
+  background:var(--gsm-ui-accent-soft);
+  border:2px solid var(--theme-accent2);
+  color:var(--gsm-ds-text);
+  box-shadow:4px 4px 0 var(--theme-accent2);
+}
+html[data-gsm-template="brutalist"] :is(.metric,.snapshot-metrics .metric,.gsm10-stat,.gsm-dept-stat) {
+  border:2px solid var(--line)!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+html[data-gsm-template="brutalist"] :is(button.primary,button[data-variant="primary"],[data-variant="primary"]) {
+  background:var(--gsm-ui-accent);
+  color:var(--theme-on-accent);
+  border:2px solid var(--line);
+  border-radius:0;
+  box-shadow:3px 3px 0 var(--line);
+  font-weight:850;
+}
+html[data-gsm-template="brutalist"] .gsm-theme-choice.selected {
+  border:2px solid var(--theme-accent2);
+  border-radius:0;
+  box-shadow:4px 4px 0 var(--theme-accent2);
+}
+.preview-brutalist{background:linear-gradient(135deg,#171717 0 48%,#ef4b24 48% 68%,#f2f0e9 68%)!important}
+.preview-brutalist i:nth-child(1){background:#ef4b24!important}
+.preview-brutalist i:nth-child(2){background:#171717!important}
+.preview-brutalist i:nth-child(3){background:#f2f0e9!important}
