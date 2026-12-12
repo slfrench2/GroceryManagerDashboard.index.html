@@ -36,6 +36,7 @@ function reassignTasks(entry){
 function ensureHistory(){
  state.callInHistory=Array.isArray(state.callInHistory)?state.callInHistory:[];
  const cutoff=new Date();cutoff.setDate(cutoff.getDate()-90);const key=ymd(cutoff);
+ if(state.callInsDate&&state.callInsDate!==today()&&Array.isArray(state.callIns)&&state.callIns.length){state.callInHistory.push(...state.callIns.map(x=>({...x,date:x.date||state.callInsDate})));}
  state.callInHistory=state.callInHistory.filter(x=>String(x.date||'')>=key);
 }
 function snapshot(){
