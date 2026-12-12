@@ -97,6 +97,26 @@ function editShift(rec,person,day){
  targets.forEach(d=>{if(parsed.length)row.shifts[d]=parsed.map(x=>({...x}));else delete row.shifts[d];});
  dbPut(rec).then(loadSchedules);
 }
+function peakStaffing(members){
+ const intervals=new Map(),unique=new Set();
+ (members||[]).filter(p=>!p.isCoverage).forEach(p=>{
+  const name=norm(disp(p.name));if(!name)return;unique.add(name);
+  const spans=(p.shifts||[]).map(x=>range(x.t)).filter(Boolean).map(r=>({start:r.start,end:r.end<=r.start?r.end+1440:r.end}));
+  if(spans.length)intervals.set(name,spans);
+ });
+ if(!unique.size)return 0;
+ if(!intervals.size)return unique.size;
+ unique.forEach(name=>{if(!intervals.has(name))intervals.set(name,[{start:0,end:1440}]);});
+ const points=[...new Set([...intervals.values()].flatMap(xs=>xs.flatMap(x=>[x.start,x.end])))].sort((a,b)=>a-b);
+ let peak=0;
+ for(let i=0;i<points.length-1;i++){
+  const t=(points[i]+points[i+1])/2;
+  const count=[...intervals.values()].filter(xs=>xs.some(x=>x.start<=t&&t<x.end)).length;
+  peak=Math.max(peak,count);
+ }
+ return peak||unique.size;
+}
+
 function p3bWeekly(){
  const root=$('weeklySchedList');if(!root)return;root.innerHTML='';
  const ws=weekStartOf(schedDate),days=Array.from({length:7},(_,i)=>{const d=new Date(ws);d.setDate(d.getDate()+i);return ymd(d);}),mins=settings().minimums||{};
@@ -104,10 +124,10 @@ function p3bWeekly(){
  depts.forEach(dept=>{
   const card=document.createElement('div');card.className='card';card.style.margin='10px 0';const h=document.createElement('h3');h.textContent=dept;card.append(h);
   days.forEach(day=>{
-   const r=getRoster(day),members=r?.groups?.[dept]||[],minimum=Number(mins[dept]||0),low=minimum>0&&new Set(members.filter(x=>!x.isCoverage).map(x=>norm(disp(x.name)))).size<minimum;
+   const r=getRoster(day),members=r?.groups?.[dept]||[],minimum=Number(mins[dept]||0),peak=peakStaffing(members),low=minimum>0&&peak<minimum;
    const line=document.createElement('div');line.style.cssText='display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)';
    const date=document.createElement('strong');date.textContent=new Date(day+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
-   const scheduledCount=new Set(members.filter(x=>!x.isCoverage).map(x=>norm(disp(x.name)))).size;const count=document.createElement('span');count.textContent=scheduledCount+' scheduled'+(low?' · BELOW MINIMUM '+minimum:'');if(low)count.style.color='var(--red)';
+   const scheduledCount=new Set(members.filter(x=>!x.isCoverage).map(x=>norm(disp(x.name)))).size;const count=document.createElement('span');count.textContent=scheduledCount+' scheduled'+(minimum?' · peak '+peak+'/'+minimum+(low?' BELOW MINIMUM':''):'');if(low)count.style.color='var(--red)';
    line.append(date,count);card.append(line);
    members.forEach(p=>{const row=document.createElement('div');row.className='small';row.style.padding='4px 0 4px 12px';row.textContent=disp(p.name)+' · '+shiftText(p.shifts)+(p.isCoverage?' · Covering':'');card.append(row);});
   });root.append(card);
@@ -115,7 +135,7 @@ function p3bWeekly(){
 }
 function p3bSettings(){
  const root=$('gsmP3StaffingSettings');if(!root)return;root.innerHTML='';
- const s=settings(),mins=s.minimums||{},intro=document.createElement('p');intro.className='muted';intro.textContent='Set the minimum number of associates scheduled at any point during the day. Each person is counted once per department.';root.append(intro);
+ const s=settings(),mins=s.minimums||{},intro=document.createElement('p');intro.className='muted';intro.textContent='Set the minimum number of associates who should be working at the same time. The dashboard checks overlapping shift times, not just the daily headcount.';root.append(intro);
  departments().forEach(dept=>{const row=document.createElement('div');row.className='grid';row.style.cssText='grid-template-columns:1fr 90px;align-items:center;margin:6px 0';const label=document.createElement('label');label.textContent=dept;const input=document.createElement('input');input.type='number';input.min='0';input.max='99';input.value=String(mins[dept]||0);input.setAttribute('aria-label','Minimum staffing for '+dept);input.onchange=()=>{const v=settings();v.minimums=v.minimums||{};v.minimums[dept]=Math.max(0,Number(input.value)||0);saveSettings(v);p3bWeekly();updateStaffingSnapshot();};row.append(label,input);root.append(row);});
 }
 
@@ -124,7 +144,7 @@ function updateStaffingSnapshot(){
  const r=getRoster(dayNow()),mins=settings().minimums||{};
  if(!r){el.textContent='Import a weekly PDF to check minimums';return;}
  const under=[];
- r.order.forEach(dept=>{const n=new Set((r.groups[dept]||[]).filter(p=>!p.isCoverage).map(p=>norm(disp(p.name)))).size,m=Number(mins[dept]||0);if(m>0&&n<m)under.push(dept+' ('+n+'/'+m+')');});
+ r.order.forEach(dept=>{const n=peakStaffing(r.groups[dept]||[]),m=Number(mins[dept]||0);if(m>0&&n<m)under.push(dept+' ('+n+'/'+m+')');});
  el.textContent=under.length?'Below minimum: '+under.join(', '):'All departments meet minimums';
 }
 
