@@ -1722,8 +1722,24 @@ function parseSchedulePage(rawItems,carry){
     else if(list.length&&list[list.length-1].t){list[list.length-1].desc=(list[list.length-1].desc+' '+l.str).trim();}
     else list.push({t:'',x:false,desc:l.str});
    });
-   list.forEach(s=>{if(s.t&&s.desc){s.desc=s.desc.indexOf('/')>-1?s.desc.slice(s.desc.indexOf('/')+1).trim():s.desc;}});
-   if(list.length){shifts[h.key]=list;any.push(h.key);}
+   list.forEach(s=>{
+    if(s.t&&s.desc){
+     const raw=s.desc.trim(),m=raw.match(/^([^/]+)\s*\/\s*(.+)$/);
+     if(m){s.dept=m[1].trim();s.jobDesc=m[2].trim();s.crossDepartment=s.dept.toLowerCase()!==dept.toLowerCase();s.assignmentType='working';}
+     else s.jobDesc=raw;
+    }
+   });
+   const timed=list.filter(s=>s.t).sort((a,b)=>timeToMin(a.t.split('–')[0])-timeToMin(b.t.split('–')[0]));
+   const merged=[];
+   timed.forEach(s=>{
+    const r=(()=>{const p=s.t.split('–');let a=timeToMin(p[0]),b=timeToMin(p[1]);if(b<=a)b+=1440;return {a,b};})();
+    const last=merged[merged.length-1];
+    if(last&&r.a-last.end===30){last.end=r.b;last.shift.t=last.shift.t.split('–')[0]+'–'+s.t.split('–')[1];last.shift.desc=[last.shift.desc,s.desc].filter(Boolean).join(' · ');}
+    else merged.push({a:r.a,end:r.b,shift:{...s}});
+   });
+   const untimed=list.filter(s=>!s.t);
+   const finalList=[...merged.map(x=>x.shift),...untimed];
+   if(finalList.length){shifts[h.key]=finalList;any.push(h.key);}
   });
   if(any.length)rows.push({dept,name:tidyName(b.name),job,shifts});
  });
