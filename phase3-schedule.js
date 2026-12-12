@@ -187,7 +187,7 @@ function buildReview(rec){
    await trimOverlapping(rec);
    await dbPut(rec);
    const prev=weekStartOf(new Date());prev.setDate(prev.getDate()-7);const min=ymd(prev);
-   for(const old of schedules.slice()){const ds=old.grid?.dates||[old.date].filter(Boolean);if(ds.length&&ds.every(d=>d<min))await dbDel(old.id);}
+   for(const old of schedules.slice()){const ds=old.grid?.dates||[old.date].filter(Boolean),keep=ds.filter(d=>d>=min);if(ds.length&&keep.length!==ds.length){if(!keep.length)await dbDel(old.id);else if(old.grid){old.grid.dates=keep;old.grid.rows=(old.grid.rows||[]).map(row=>{const shifts={};keep.forEach(d=>{if(row.shifts?.[d])shifts[d]=row.shifts[d];});return {...row,shifts};}).filter(row=>Object.keys(row.shifts||{}).length);await dbPut(old);}else await dbDel(old.id);}}
    save();root.hidden=true;root.innerHTML='';$('schedStatus').textContent='Confirmed and saved. '+(grid?.rows?.length||0)+' employee row(s), '+people.added+' new employee(s), '+people.linked+' department assignment(s) updated.';
    $('schedFile').value='';$('schedTitle').value='';schedDate=parseYmd(rec.date);await loadSchedules();
   }catch(e){confirmBtn.disabled=false;confirmBtn.textContent='Confirm & Save';$('schedStatus').textContent='Could not save: '+(e.message||'storage error');}
