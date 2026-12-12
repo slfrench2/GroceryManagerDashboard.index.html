@@ -103,13 +103,16 @@ async function importCsv(file){
     const ix=(...keys)=>headers.findIndex(h=>keys.includes(h)),ni=ix('name','employee','employee name','associate'),di=ix('department','dept','departments'),pi=ix('phone','phone number','mobile');
     if(ni>=0)return {name:cells[ni]||'',departments:di<0?[]:String(cells[di]||'').split(/[;|/]/).map(x=>x.trim()).filter(Boolean),phone:pi<0?'':cells[pi]||''};
    }
-   const raw=cells.join(' ').trim(),phone=(raw.match(/(?:\+?1[\s.-]?)?(?:\(?\d{3}\)?[\s.-]?)\d{3}[\s.-]?\d{4}/)||[])[0]||'',without=phone?raw.replace(phone,' ').trim():raw;
-   const parts=without.split(/\s{2,}|[,;|\t]/).map(x=>x.trim()).filter(Boolean);
-   return {name:parts[0]||'',departments:parts[1]?[parts[1]]:[],phone};
+   const raw=cells.join(' ').trim(),phone=(raw.match(/(?:\+?1[\s.-]?)?(?:\(?\d{3}\)?[\s.-]?)\d{3}[\s.-]?\d{4}/)||[])[0]||'';
+   const known=departments().sort((a,b)=>b.length-a.length),found=known.find(d=>raw.toLowerCase().includes(d.toLowerCase()));
+   const clean=phone?raw.replace(phone,' '):raw,withoutDept=found?clean.replace(new RegExp(found,'ig'),' '):clean;
+   const parts=cells.length>1?cells.filter(x=>x&&x!==phone&&!known.includes(x)):withoutDept.split(/\s{2,}|[,;|\t]/).map(x=>x.trim()).filter(Boolean);
+   return {name:(parts[0]||withoutDept).replace(/\s+/g,' ').trim(),departments:found?[found]:parts.slice(1).filter(x=>known.includes(x)),phone};
   }).filter(x=>x.name);
   if(!parsed.length){status.textContent='No employee names could be identified. Use a Name column in the file.';return;}
+  const missing=parsed.some(x=>!x.departments.length);let defaultDept='';if(missing){const opts=departments();if(opts.length===1)defaultDept=opts[0];else if(opts.length>1)defaultDept=prompt('Default department for imported entries without one? Choose from: '+opts.join(', '),'')||'';}
   let added=0,updated=0,skipped=0;
-  parsed.forEach(item=>{
+  parsed.forEach(item=>{if(!item.departments.length&&defaultDept&&departments().includes(defaultDept))item.departments=[defaultDept];if(!item.departments.length){skipped++;return;}
    const match=find(item.name)||similar(item.name);
    if(match){
     if(confirm(item.name+' may match '+match.name+'. Update that existing profile?')){match.phone=item.phone||match.phone;match.departments=[...new Set((match.departments||[]).concat(item.departments))];updated++;}
