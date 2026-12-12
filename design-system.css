@@ -171,3 +171,35 @@ textarea::placeholder {
     transition-duration: .01ms !important;
   }
 }
+
+/* Contrast contract: metric tiles are theme surfaces, never dark legacy islands. */
+.metric,
+.snapshot-metrics .metric,
+.gsm10-stat,
+.gsm-dept-stat,
+.gsm-dept-stat-link {
+  background: var(--gsm-ds-surface-subtle) !important;
+  color: var(--gsm-ds-text) !important;
+  border-color: var(--gsm-ds-border) !important;
+}
+.metric strong,
+.metric b,
+.metric .value,
+.snapshot-metrics .value,
+.gsm10-stat strong,
+.gsm-dept-stat strong,
+.gsm-dept-stat-link strong {
+  color: var(--gsm-ds-text) !important;
+  text-shadow: none !important;
+}
+.metric small,
+.metric .muted,
+.metric .small,
+.gsm10-stat span,
+.gsm10-stat small,
+.gsm-dept-stat span,
+.gsm-dept-stat small,
+.gsm-dept-stat-link span {
+  color: var(--gsm-ds-text-muted) !important;
+  text-shadow: none !important;
+}
