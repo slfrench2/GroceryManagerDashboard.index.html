@@ -133,12 +133,12 @@ function patchReport(){
  $('copyReport').onclick=()=>{
   const by={};(state.callIns||[]).forEach(x=>{const d=x.dept||'Unassigned';by[d]=(by[d]||0)+1;});
   const breakdown=Object.entries(by).map(([d,n])=>d+': '+n).join(', ')||'None';
-  callInText=function(){const xs=state.callIns||[];return 'CALL-INS — '+new Date().toLocaleDateString()+(xs.length?'\n'+xs.map(x=>'• '+x.name+' — '+(CALLIN_LABEL[x.type]||x.type)+(x.dept?' ('+x.dept+')':'')+(x.scheduledShift?' · '+x.scheduledShift:'')+(x.replacementName?' · Covering: '+x.replacementName:'')).join('\n'):'\nNone logged.');};
   const text='DAILY GROCERY STORE MANAGER REPORT\nDate: '+new Date().toLocaleDateString()+'\nSales goal: '+money(state.goal)+'\nActual sales: '+money(state.sales)+'\nGoal achievement: '+$('achievement').textContent+'\nLabor: '+(state.labor||'—')+'%\nShrink / spoilage: '+money(state.shrink)+'\nOut of stocks: '+(state.outs||'—')+'\nCustomer complaints: '+(state.complaints||'—')+'\nConference call: '+(state.calltime||'Not set')+' — '+(state.calltopic||'')+'\nCall-ins: '+(state.callIns||[]).length+'\nCall-ins by department: '+breakdown+'\nNotes: '+(state.reportnotes||state.notes||'—');
   navigator.clipboard?.writeText(text).then(()=>alert('Daily report copied.')).catch(()=>prompt('Copy your report:',text));
  };
 }
 function install(){
+ callInText=function(){const xs=state.callIns||[];return 'CALL-INS — '+new Date().toLocaleDateString()+(xs.length?'\n'+xs.map(x=>'• '+x.name+' — '+(CALLIN_LABEL[x.type]||x.type)+(x.dept?' ('+x.dept+')':'')+(x.scheduledShift?' · '+x.scheduledShift:'')+(x.replacementName?' · Covering: '+x.replacementName:'')).join('\n'):'\nNone logged.');};
  ensureHistory();CALLIN_LABEL.sick='Sick';CALLIN_LABEL.personal='Personal';CALLIN_LABEL.emergency='Emergency';CALLIN_LABEL.late='Late arrival';CALLIN_LABEL.transportation='Transportation';CALLIN_LABEL.other='Other';
  if(state.callInsDate!==today()){state.callInsDate=today();state.callIns=[];}
  state.callIns=(state.callIns||[]).map(x=>({...x,date:x.date||today(),time:x.time||x.logged||''}));
