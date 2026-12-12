@@ -176,7 +176,7 @@ function p3bWeekly(){
    });
   });
   if(!entries.size)return;
-  const section=document.createElement('details');section.open=true;section.style.margin='10px 0 16px';
+  const section=document.createElement('details');section.open=false;section.style.margin='10px 0 16px';
   const heading=document.createElement('summary');heading.style.cssText='font-weight:800;background:var(--soft);padding:11px;border-radius:9px;cursor:pointer';heading.textContent=dept+' · '+entries.size+' associate(s)';section.append(heading);
   const scroller=document.createElement('div');scroller.style.cssText='overflow-x:auto;max-width:100%;border:1px solid var(--line);border-radius:9px;margin-top:8px;-webkit-overflow-scrolling:touch';
   const table=document.createElement('table');table.style.cssText='border-collapse:collapse;width:100%;min-width:760px;font-size:12px;background:var(--card)';
