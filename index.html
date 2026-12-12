@@ -1140,6 +1140,8 @@ a.call-link{color:var(--gsm-ui-accent)!important}
 <button type="button" class="metric snapshot-action" onclick="goTab('tasks')" aria-label="View open tasks"><div class="muted">Open tasks <span class="snapshot-action-hint">View tasks ↗</span></div><div class="value" id="snapshotOpenTasks">0</div></button>
 <button type="button" class="metric snapshot-action" onclick="goTab('tasks')" aria-label="Review overdue tasks"><div class="muted">Overdue <span class="snapshot-action-hint">Review tasks ↗</span></div><div class="value" id="snapshotOverdueTasks">0</div></button>
 <button type="button" class="metric snapshot-action snapshot-checklist" onclick="goToNextIncompleteChecklist()" aria-label="Open next incomplete checklist"><div class="muted">Checklist completed <span class="snapshot-action-hint" id="snapshotChecklistHint">Open opening ↗</span></div><div class="value" id="snapshotChecklistMetric">0 / 0</div><div class="snapshot-progress"><span id="snapshotChecklistBar"></span></div><div class="snapshot-sales-foot"><span id="snapshotChecklistPct">0%</span></div></button>
+<div class="metric snapshot-sales-metric"><div class="muted">Yesterday's Sales</div><div class="value" id="snapshotYesterdaySales">—</div><div class="snapshot-sales-caption">Previous day posted sales</div></div>
+<div class="metric snapshot-sales-metric"><div class="muted">Sales vs Last Year</div><div class="value" id="snapshotSalesVsLY">—</div><div class="snapshot-sales-caption" id="snapshotSalesVsLYCaption">Comparable fiscal day</div></div>
 </div>
 <div hidden aria-hidden="true" id="snapshotTasks"></div>
 </div>
@@ -2085,6 +2087,9 @@ function renderStoreSnapshot(){
  $('snapshotSalesPct').textContent=pct===null?'—':pct+'%';
  $('snapshotSalesBar').style.width=Math.min(100,Math.max(0,pct||0))+'%';
  $('snapshotSalesPct').style.color=pct!==null&&pct>=100?'var(--green)':'';
+ const snapshotYesterdaySales=$('snapshotYesterdaySales');if(snapshotYesterdaySales)snapshotYesterdaySales.textContent=sales===null?'—':money(sales);
+ const snapshotSalesVsLY=$('snapshotSalesVsLY');if(snapshotSalesVsLY){snapshotSalesVsLY.textContent=pct===null?'—':(pct>0?'+':'')+pct+'%';snapshotSalesVsLY.style.color=pct===null?'var(--muted)':pct>=0?'var(--green)':'var(--red)';}
+ const snapshotSalesVsLYCaption=$('snapshotSalesVsLYCaption');if(snapshotSalesVsLYCaption)snapshotSalesVsLYCaption.textContent=lastYearSales===null?'Last-year comparison unavailable':money(lastYearSales)+' comparable day';
  const checklistTotal=['opening','midday','closing'].reduce((n,g)=>n+groups[g].length,0);
  const checklistDone=Object.keys(state.checks||{}).filter(k=>state.checks[k]&&/^(opening|midday|closing)-/.test(k)).length;
  $('snapshotChecklistDone').textContent=checklistDone+' / '+checklistTotal;
@@ -5185,6 +5190,23 @@ html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) #st
   .home-dashboard-main>#gsmDailySnapshotCard,
   .home-dashboard-main>#gsmDepartmentHomeCard{padding:23px}
   #storeSnapshot .snapshot-metrics>.metric{min-height:126px;padding:20px}
+}
+</style>
+
+<style id="gsm-daily-snapshot-sales-metrics">
+/* Keep yesterday's sales and year-over-year change visible inside Daily Snapshot. */
+#storeSnapshot .snapshot-sales-metric{
+  display:flex;flex-direction:column;justify-content:center;gap:5px;
+  min-width:0;cursor:default;
+}
+#storeSnapshot .snapshot-sales-metric .value{font-variant-numeric:tabular-nums}
+#storeSnapshot .snapshot-sales-caption{font-size:11px;line-height:1.35;color:var(--muted)}
+@media(min-width:1100px){
+  #storeSnapshot .snapshot-metrics{grid-template-columns:repeat(6,minmax(0,1fr))}
+  #storeSnapshot .snapshot-sales-metric{border-color:color-mix(in srgb,var(--accent) 38%,var(--line))}
+}
+@media(min-width:600px) and (max-width:1099px){
+  #storeSnapshot .snapshot-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 </style>
 </body></html>
