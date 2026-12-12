@@ -637,3 +637,68 @@ html[data-gsm-template="mission"] .gsm-theme-choice.selected {
 .preview-mission i:nth-child(1){background:#55aaf0!important}
 .preview-mission i:nth-child(2){background:#1d2c3b!important}
 .preview-mission i:nth-child(3){background:#45c49a!important}
+
+
+/* Synthwave — Retro Arcade. Midnight violet foundations, arcade-pink
+   highlights and electric-cyan counters with a restrained retro-futurist glow. */
+html[data-gsm-template="synthwave"] {
+  --bg:#f3eafa; --card:#fffaff; --ink:#302044; --muted:#705c82; --line:#d8c3e7;
+  --accent:#c12b91; --green:#087f83; --green2:#06666b; --red:#c33c69; --amber:#a35d19;
+  --theme-card:#fffaff; --theme-control:#eadcf2; --theme-input:#fff; --theme-surface:#f0e4f6;
+  --theme-header:#27123e; --theme-header2:#60205e; --theme-header-ink:#fff6ff; --theme-header-muted:#edb9e8;
+  --theme-on-accent:#fff; --theme-accent2:#c12b91; --focus-ring:#087fbb;
+  --gsm-ui-accent:#c12b91; --gsm-ui-accent-2:#087fbb; --gsm-ui-accent-soft:#f4dff0;
+  --gsm-ds-radius-sm:5px; --gsm-ds-radius-md:9px; --gsm-ds-radius-lg:13px;
+  --gsm-ds-shadow-card:0 4px 18px rgb(82 29 107 / 12%);
+}
+html[data-theme="dark"][data-gsm-template="synthwave"] {
+  color-scheme:dark;
+  --bg:#100b1e; --card:#1b1230; --ink:#f8edff; --muted:#c5addb; --line:#493064;
+  --theme-card:#1b1230; --theme-control:#2b1b43; --theme-input:#130d22; --theme-surface:#211638;
+  --theme-header:#0d0818; --theme-header2:#32124a; --theme-header-ink:#fff6ff; --theme-header-muted:#e4b5ed;
+  --accent:#ff4fc8; --green:#36d6d0; --green2:#72eee5; --red:#ff6b91; --amber:#ffc15b;
+  --theme-on-accent:#210c2b; --theme-accent2:#ff75d5; --focus-ring:#5feaff;
+  --gsm-ui-accent:#ff4fc8; --gsm-ui-accent-2:#5feaff; --gsm-ui-accent-soft:#3b174b;
+  --gsm-ds-text:#f8edff; --gsm-ds-text-muted:#c5addb; --gsm-ds-border:#493064;
+  --gsm-ds-accent:#ff4fc8; --gsm-ds-accent-strong:#ff75d5; --gsm-ds-accent-soft:#3b174b;
+  --gsm-ds-on-accent:#210c2b; --gsm-ds-focus:#5feaff; --gsm-ds-surface:#1b1230;
+  --gsm-ds-surface-raised:#291a40; --gsm-ds-surface-subtle:#211638; --gsm-ds-control:#2b1b43; --gsm-ds-input:#130d22;
+  --gsm-ds-radius-sm:5px; --gsm-ds-radius-md:9px; --gsm-ds-radius-lg:13px;
+  --gsm-ds-shadow-card:0 5px 22px rgb(0 0 0 / 28%),0 0 16px rgb(255 79 200 / 7%);
+}
+html[data-gsm-template="synthwave"] :is(.card,#storeSnapshot,.gsm10-card,.gsm-dept-card,.gsm-dept-reference-section) {
+  border:1px solid var(--line);
+  border-top:2px solid var(--theme-accent2);
+  border-radius:9px;
+  box-shadow:var(--gsm-ds-shadow-card);
+}
+html[data-gsm-template="synthwave"] :is(.section-kicker,.page-context-kicker) {
+  color:var(--theme-accent2);
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  font-weight:800;
+}
+html[data-gsm-template="synthwave"] :is(.nav button,.nav-subtabs button) {
+  border-radius:7px;
+}
+html[data-gsm-template="synthwave"] :is(.nav button.active,.nav-subtabs button.active) {
+  border:1px solid var(--theme-accent2);
+  box-shadow:0 0 12px rgb(255 79 200 / 18%),inset 0 -2px 0 var(--theme-accent2);
+}
+html[data-gsm-template="synthwave"] :is(.metric,.snapshot-metrics .metric,.gsm10-stat,.gsm-dept-stat) {
+  border-bottom:2px solid var(--gsm-ui-accent-2)!important;
+}
+html[data-gsm-template="synthwave"] :is(button.primary,button[data-variant="primary"],[data-variant="primary"]) {
+  background:linear-gradient(110deg,#d62a9e,#6334b8);
+  color:#fff;
+  border:1px solid #ff75d5;
+  box-shadow:0 3px 14px rgb(255 79 200 / 18%);
+}
+html[data-gsm-template="synthwave"] .gsm-theme-choice.selected {
+  border-color:var(--theme-accent2);
+  box-shadow:0 0 0 1px var(--theme-accent2),0 0 16px rgb(255 79 200 / 15%);
+}
+.preview-synthwave{background:linear-gradient(145deg,#100b1e,#59205f)!important}
+.preview-synthwave i:nth-child(1){background:#ff4fc8!important}
+.preview-synthwave i:nth-child(2){background:#5feaff!important}
+.preview-synthwave i:nth-child(3){background:#ffb45b!important}
