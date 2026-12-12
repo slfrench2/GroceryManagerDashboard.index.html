@@ -70,7 +70,7 @@ This is the visual contract for the entire dashboard. The selected template supp
 ## Automated and visual validation
 The repository audit script checks:
 - the shared stylesheet is loaded after legacy styles;
-- all eight template names are represented;
+- all eight template names are represented;\n- primary and secondary text contrast reach WCAG AA (4.5:1) for every template in both modes;
 - both light and dark mode token contracts exist, including dark variants for Pastel, Earth, and Arctic;
 - metric values and captions map to primary and secondary text roles;
 - contradictory legacy light-mode metric overrides are absent;
