@@ -57,13 +57,13 @@ function p3bRenderRoster(day){
   body.innerHTML='';
   r.order.filter(d=>!filter.value||d===filter.value).forEach(dept=>{
    const members=r.groups[dept]||[],regular=members.filter(p=>!p.isCoverage),out=regular.filter(p=>called(p.name,day));
-   const coverageEntries=(state.callIns||[]).filter(x=>x.dept===dept&&x.replacementName),coverCount=coverageEntries.length;
+   const coverageEntries=(state.callIns||[]).filter(x=>x.dept===dept&&x.replacementName),coverageNames=new Set(coverageEntries.map(x=>norm(disp(x.replacementName))));
    const section=document.createElement('details');section.open=true;section.style.margin='10px 0';
    const summary=document.createElement('summary');summary.style.cssText='font-weight:800;background:var(--soft);padding:11px;border-radius:9px;cursor:pointer';summary.textContent=dept+' · '+new Set(regular.map(p=>norm(disp(p.name)))).size+' scheduled';section.append(summary);
    const stats=document.createElement('div');stats.className='grid';stats.style.cssText='grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px';
    const scheduledCount=new Set(regular.map(p=>norm(disp(p.name)))).size;
    const workingCount=new Set(regular.filter(p=>!called(p.name)&&working(p.shifts)).map(p=>norm(disp(p.name)))).size;
-   const available=Math.max(0,scheduledCount-new Set(out.map(p=>norm(disp(p.name)))).size+coverCount);
+   const availableNames=new Set(regular.filter(p=>!called(p.name)).map(p=>norm(disp(p.name))));coverageNames.forEach(n=>availableNames.add(n));const available=availableNames.size;
    [['Scheduled',scheduledCount],['Called in',new Set(out.map(p=>norm(disp(p.name)))).size],['Available',available],['Working',workingCount]].forEach(([label,value])=>{const box=document.createElement('div');box.className='metric';const l=document.createElement('div');l.className='muted';l.textContent=label;const v=document.createElement('div');v.className='value';v.textContent=String(value);box.append(l,v);stats.append(box);});section.append(stats);
    const next=regular.filter(p=>!called(p.name)).map(p=>nextArrival(p.shifts)).filter(Boolean).sort((a,b)=>timeToMin(a)-timeToMin(b))[0]||'—';
    const nx=document.createElement('div');nx.className='small';nx.style.margin='5px 0 8px';nx.textContent='Next arrival: '+next;section.append(nx);
@@ -104,7 +104,7 @@ function p3bWeekly(){
  depts.forEach(dept=>{
   const card=document.createElement('div');card.className='card';card.style.margin='10px 0';const h=document.createElement('h3');h.textContent=dept;card.append(h);
   days.forEach(day=>{
-   const r=getRoster(day),members=r?.groups?.[dept]||[],minimum=Number(mins[dept]||0),low=minimum>0&&members.filter(x=>!x.isCoverage).length<minimum;
+   const r=getRoster(day),members=r?.groups?.[dept]||[],minimum=Number(mins[dept]||0),low=minimum>0&&new Set(members.filter(x=>!x.isCoverage).map(x=>norm(disp(x.name)))).size<minimum;
    const line=document.createElement('div');line.style.cssText='display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)';
    const date=document.createElement('strong');date.textContent=new Date(day+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
    const scheduledCount=new Set(members.filter(x=>!x.isCoverage).map(x=>norm(disp(x.name)))).size;const count=document.createElement('span');count.textContent=scheduledCount+' scheduled'+(low?' · BELOW MINIMUM '+minimum:'');if(low)count.style.color='var(--red)';
