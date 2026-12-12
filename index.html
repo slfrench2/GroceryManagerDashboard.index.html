@@ -1242,6 +1242,30 @@ html[data-gsm-template]:not([data-gsm-template="store"]) button:focus-visible{
  outline:2px solid var(--focus-ring)!important;outline-offset:2px;
 }
 </style>
+
+<style id="gsm-light-neon-home-components-final-fix">
+/* Explicit light-Neon surfaces for the exact Home components shown in the reported screenshot. */
+html[data-theme="light"][data-gsm-template="neon"] #gsmDepartmentHomeCard .gsm-dept-stat,
+html[data-theme="light"][data-gsm-template="neon"] #gsmDepartmentHomeCard .gsm-dept-stat strong,
+html[data-theme="light"][data-gsm-template="neon"] #gsmDepartmentHomeCard .gsm-dept-stat span{
+ background:#f6e1f6!important;color:#38203f!important;opacity:1!important;text-shadow:none!important;
+}
+html[data-theme="light"][data-gsm-template="neon"] #gsmDepartmentHomeCard .gsm-dept-stat{
+ border:1px solid #e6b5df!important;box-shadow:none!important;
+}
+html[data-theme="light"][data-gsm-template="neon"] #storeSnapshot .gsm11-toggle,
+html[data-theme="light"][data-gsm-template="neon"] #gsm10Staffing .gsm11-toggle,
+html[data-theme="light"][data-gsm-template="neon"] .gsm-home-collapse{
+ background:#f2d9f2!important;color:#38203f!important;border:1px solid #e6b5df!important;
+ text-shadow:none!important;opacity:1!important;box-shadow:none!important;
+}
+html[data-theme="light"][data-gsm-template="neon"] #storeSnapshot .gsm11-toggle:hover,
+html[data-theme="light"][data-gsm-template="neon"] #gsm10Staffing .gsm11-toggle:hover,
+html[data-theme="light"][data-gsm-template="neon"] .gsm-home-collapse:hover{
+ background:#f5d2eb!important;border-color:#a51f7c!important;
+}
+html[data-theme="light"][data-gsm-template="neon"] #gsmDepartmentHomeCard .gsm-dept-stat strong{font-weight:800}
+</style>
 </head>
 <body>
 <header class="manager-header"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M5 9h8l6 34h31l7-24H17M23 50a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm25 0a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM21 25h34M23 34h29" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="brand-copy"><h1>Grocery Store Manager</h1><div class="brand-subtitle">Store Operations Dashboard</div><div class="header-meta"><span id="todayDate"></span><span id="currentTime"></span></div></div><button type="button" class="gsm-help-button" id="gsmQuickHelp" aria-label="Help and quick answers" title="Help">?</button><span class="store-status" title="Dashboard ready" aria-label="Dashboard ready"></span></header>
