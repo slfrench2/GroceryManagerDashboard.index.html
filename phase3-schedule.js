@@ -162,19 +162,53 @@ function minimumFor(mins,dept,day){
 }
 function p3bWeekly(){
  const root=$('weeklySchedList');if(!root)return;root.innerHTML='';
- const ws=weekStartOf(schedDate),days=Array.from({length:7},(_,i)=>{const d=new Date(ws);d.setDate(d.getDate()+i);return ymd(d);}),mins=settings().minimums||{};
+ const ws=weekStartOf(schedDate),days=Array.from({length:7},(_,i)=>{const d=new Date(ws);d.setDate(d.getDate()+i);return ymd(d);});
  const depts=departments();if(!depts.length){root.innerHTML='<p class="muted">Import a weekly schedule PDF to see employee shifts by department.</p>';return;}
+ const weekTitle=document.createElement('div');weekTitle.className='small';weekTitle.style.margin='0 0 10px';weekTitle.textContent=new Date(days[0]+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'})+' – '+new Date(days[6]+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});root.append(weekTitle);
+ const rosters=days.map(day=>getRoster(day));
  depts.forEach(dept=>{
-  const card=document.createElement('div');card.className='card';card.style.margin='10px 0';const h=document.createElement('h3');h.textContent=dept;card.append(h);
-  days.forEach(day=>{
-   const members=staffingMembersForDay(day,dept),minimum=minimumFor(mins,dept,day),peak=peakStaffing(members,day),credit=new Set(members.filter(x=>x.shifts.some(sh=>sh.assignmentType==='staffing-credit')).map(x=>norm(disp(x.name)))).size,physical=peakStaffing(members.map(p=>({...p,shifts:p.shifts.filter(sh=>sh.assignmentType!=='staffing-credit')})),day),low=minimum>0&&peak<minimum;
-   const line=document.createElement('button');line.type='button';line.className='secondary';line.style.cssText='display:flex;justify-content:space-between;gap:8px;width:100%;padding:9px;margin:4px 0;text-align:left';
-   const date=document.createElement('strong');date.textContent=new Date(day+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
-   const count=document.createElement('span');count.textContent=peak+' staffing count'+(minimum?' / '+minimum+' minimum':'')+' · '+physical+' physical'+(credit?' · '+credit+' credit':'');if(low)count.style.color='var(--red)';
-   line.append(date,count);line.onclick=()=>{schedDate=parseYmd(day);const dateInput=$('schedDate');if(dateInput)dateInput.value=day;window.__p3KeepScheduleDate=true;goTab('schedule');if(typeof renderSchedules==='function')renderSchedules();};card.append(line);
-   if(low){const warn=document.createElement('div');warn.className='small';warn.style.color='var(--red)';warn.textContent='Below minimum physical coverage';card.append(warn);}
+  const entries=new Map();
+  rosters.forEach((roster,di)=>{
+   (roster?.groups?.[dept]||[]).forEach(person=>{
+    const key=norm(disp(person.name));if(!key)return;
+    if(!entries.has(key))entries.set(key,{name:person.name,job:person.job||'',days:Array.from({length:7},()=>[])});
+    entries.get(key).days[di].push(...(person.shifts||[]));
+   });
   });
-  root.append(card);
+  if(!entries.size)return;
+  const section=document.createElement('details');section.open=true;section.style.margin='10px 0 16px';
+  const heading=document.createElement('summary');heading.style.cssText='font-weight:800;background:var(--soft);padding:11px;border-radius:9px;cursor:pointer';heading.textContent=dept+' · '+entries.size+' associate(s)';section.append(heading);
+  const scroller=document.createElement('div');scroller.style.cssText='overflow-x:auto;max-width:100%;border:1px solid var(--line);border-radius:9px;margin-top:8px;-webkit-overflow-scrolling:touch';
+  const table=document.createElement('table');table.style.cssText='border-collapse:collapse;width:100%;min-width:760px;font-size:12px;background:var(--card)';
+  const thead=document.createElement('thead'),headRow=document.createElement('tr');
+  const nameHead=document.createElement('th');nameHead.textContent='Employee';nameHead.style.cssText='position:sticky;left:0;z-index:2;background:var(--soft);text-align:left;min-width:145px;padding:9px;border:1px solid var(--line)';headRow.append(nameHead);
+  days.forEach(day=>{
+   const d=new Date(day+'T12:00:00'),th=document.createElement('th');
+   th.textContent=d.toLocaleDateString(undefined,{weekday:'short'})+'\n'+d.toLocaleDateString(undefined,{month:'numeric',day:'numeric'});
+   th.style.cssText='white-space:pre-line;text-align:center;min-width:94px;padding:8px 5px;background:var(--soft);border:1px solid var(--line);vertical-align:middle';headRow.append(th);
+  });
+  thead.append(headRow);table.append(thead);
+  const tbody=document.createElement('tbody');
+  [...entries.values()].sort((a,b)=>disp(a.name).localeCompare(disp(b.name))).forEach(person=>{
+   const tr=document.createElement('tr');
+   const nameCell=document.createElement('th');nameCell.textContent=disp(person.name);nameCell.style.cssText='position:sticky;left:0;z-index:1;background:var(--card);text-align:left;vertical-align:top;padding:9px;border:1px solid var(--line);font-weight:700';tr.append(nameCell);
+   person.days.forEach(shifts=>{
+    const td=document.createElement('td');td.style.cssText='vertical-align:top;text-align:center;padding:7px 5px;border:1px solid var(--line);line-height:1.45;white-space:normal';
+    const visible=displayShifts(shifts);
+    if(!visible.length){td.textContent='—';td.style.color='var(--muted)';}
+    else{
+     visible.forEach((sh,i)=>{
+      const line=document.createElement('div');
+      if(sh.t){line.textContent=sh.t.replace('–',' – ');if(sh.jobDesc&&sh.crossDepartment){const sub=document.createElement('div');sub.className='small';sub.textContent=sh.jobDesc;line.append(sub);}}
+      else line.textContent=sh.nonWorkingLabel||({PHOLH:'Paid Time Off',OFF:'Off','NO PAY':'No Pay'}[String(sh.desc||'').toUpperCase()]||sh.desc||'—');
+      if(i)line.style.marginTop='3px';td.append(line);
+     });
+    }
+    tr.append(td);
+   });
+   tbody.append(tr);
+  });
+  table.append(tbody);scroller.append(table);section.append(scroller);root.append(section);
  });
 }
 function p3bSettings(){
