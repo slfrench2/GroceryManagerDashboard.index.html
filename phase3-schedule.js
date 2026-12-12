@@ -182,7 +182,7 @@ function buildReview(rec){
  const needs=rows.map((r,i)=>({r,i})).filter(x=>!x.r.name||!x.r.dept||!dates.some(d=>(x.r.shifts?.[d]||[]).some(s=>s.t))||(!employee(x.r.name)));
  const card=document.createElement('div');card.className='card';card.style.border='1px solid var(--line)';
  const h=document.createElement('h3');h.textContent='Review schedule before saving';card.append(h);
- const p=document.createElement('p');p.className='muted';p.textContent=grid?rows.length+' employee row(s) across '+dates.length+' date(s). '+needs.length+' row(s) need review.':'The PDF was readable as a document, but no shift rows could be extracted.';card.append(p);
+ const p=document.createElement('p');p.className='muted';p.textContent=grid?rows.length+' employee row(s) across '+dates.length+' date(s). '+needs.length+' row(s) need review.':'No editable shift rows could be extracted from this file. You can still save it as a viewable reference.';card.append(p);
  const controls=[];
  needs.forEach(({r,i})=>{
   const box=document.createElement('div');box.style.cssText='border:1px solid var(--line);border-radius:10px;padding:10px;margin:9px 0';
@@ -193,8 +193,8 @@ function buildReview(rec){
   dates.forEach(day=>{const lab=document.createElement('label');lab.className='small';lab.textContent=day+' shift(s)';const inp=document.createElement('input');inp.value=shiftText(r.shifts?.[day]);inp.placeholder='e.g. 6:00AM-2:00PM';lab.append(inp);box.append(lab);shifts[day]=inp;});
   controls.push({i,name,dept,shifts});card.append(box);
  });
- if(!needs.length){const no=document.createElement('p');no.className='small';no.textContent='No uncertain entries were detected. Any unfamiliar employee profiles will still require your confirmation.';card.append(no);}
- const summary=document.createElement('div');summary.style.cssText='background:var(--soft);border-radius:10px;padding:10px;margin:10px 0';summary.textContent=dates.length?'Dates covered: '+dates[0]+' through '+dates[dates.length-1]+' · '+rows.length+' employee rows':'No dates detected; the PDF can only be saved for reference.';card.append(summary);
+ if(!needs.length&&grid){const no=document.createElement('p');no.className='small';no.textContent='No uncertain entries were detected. Any unfamiliar employee profiles will still require your confirmation.';card.append(no);}
+ const summary=document.createElement('div');summary.style.cssText='background:var(--soft);border-radius:10px;padding:10px;margin:10px 0';summary.textContent=dates.length?'Dates covered: '+dates[0]+' through '+dates[dates.length-1]+' · '+rows.length+' employee rows':'No dates detected; this file can only be saved for reference.';card.append(summary);
  const buttons=document.createElement('div');buttons.className='btns';const confirmBtn=document.createElement('button');confirmBtn.className='primary';confirmBtn.textContent='Confirm & Save';const cancel=document.createElement('button');cancel.className='secondary';cancel.textContent='Cancel';buttons.append(confirmBtn,cancel);card.append(buttons);root.append(card);
  cancel.onclick=()=>{root.hidden=true;root.innerHTML='';$('schedStatus').textContent='Import cancelled. Existing schedule unchanged.';};
  confirmBtn.onclick=async()=>{
