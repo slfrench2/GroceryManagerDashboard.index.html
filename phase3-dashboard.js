@@ -20,30 +20,29 @@ function rosterForDay(date){
 function uniqueRosterCount(r){
  const names=new Set();if(r)r.order.forEach(d=>(r.groups[d]||[]).forEach(p=>{if(!p.isCoverage)names.add(norm(disp(p.name)));}));return names.size;
 }
-function peakCoverage(rows){
+function peakCoverage(rows,date){
  const people=new Map();
- (rows||[]).filter(p=>!p.isCoverage).forEach(p=>{
+ (rows||[]).filter(p=>!p.isCoverage&&p.assignmentType!=='staffing-credit').forEach(p=>{
   const name=norm(disp(p.name));if(!name)return;
+  const exception=date===day()&&(state.callIns||[]).find(x=>norm(disp(x.name))===name&&x.status!=='resolved'&&(x.type==='no-show'||x.type==='late'||x.type!=='late'));
+  if(exception&&(exception.type!=='late'||!exception.arrived))return;
   const spans=(p.shifts||[]).map(sh=>{const m=String(sh.t||'').match(/(\d{1,2}):(\d{2})\s?([AP]M)\s*[–-]\s*(\d{1,2}):(\d{2})\s?([AP]M)/i);if(!m)return null;const cv=(h,mm,ap)=>((Number(h)%12)+(ap.toUpperCase()==='PM'?12:0))*60+Number(mm);const start=cv(m[1],m[2],m[3]);let end=cv(m[4],m[5],m[6]);if(end<=start)end+=1440;return {start,end};}).filter(Boolean);
-  people.set(name,[...(people.get(name)||[]),...(spans.length?spans:[{start:0,end:1440}])]);
+  people.set(name,spans.length?spans:[{start:0,end:1440}]);
  });
- if(!people.size)return new Set((rows||[]).filter(p=>!p.isCoverage).map(p=>norm(disp(p.name)))).size;
+ if(!people.size)return 0;
  const points=[...new Set([...people.values()].flatMap(xs=>xs.flatMap(x=>[x.start,x.end])))].sort((a,b)=>a-b);let peak=0;
  for(let i=0;i<points.length-1;i++){const t=(points[i]+points[i+1])/2;peak=Math.max(peak,[...people.values()].filter(xs=>xs.some(x=>x.start<=t&&t<x.end)).length);}
  return peak;
 }
-
 function staffingWarnings(){
- const mins=settings().minimums||{},warnings=[],start=new Date();
- for(let i=0;i<7;i++){
-  const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i),key=ymd(d),r=rosterForDay(key);
-  if(!r)continue;
-  Object.entries(mins).forEach(([dept,min])=>{
-   min=Number(min)||0;if(!min)return;
-   const members=r?.groups?.[dept]||[],count=peakCoverage(members);
-   if(count<min)warnings.push({date:key,dept,count,min});
-  });
- }
+ const mins=settings().minimums||{},warnings=[],key=day(),r=rosterForDay(key);
+ if(!r)return warnings;
+ Object.entries(mins).forEach(([dept,value])=>{
+  const minimum=value&&typeof value==='object'?Number(value[new Date(key+'T12:00:00').getDay()]||0):Number(value||0);
+  if(!minimum)return;
+  const count=peakCoverage(r.groups?.[dept]||[],key);
+  if(count<minimum)warnings.push({date:key,dept,count,min:minimum});
+ });
  return warnings;
 }
 function installSnapshot(){
@@ -51,7 +50,7 @@ function installSnapshot(){
  let button=$('gsmP3StaffingAlerts');
  if(!button){button=document.createElement('button');button.id='gsmP3StaffingAlerts';button.type='button';button.onclick=()=>goTab('schedule');button.innerHTML='<span class="gsm-daily-icon">⚑</span><span><strong>Staffing Coverage</strong><small id="gsmP3StaffingAlertDetail">Review department coverage</small></span><span>›</span>';list.append(button);}
  const warns=staffingWarnings(),uncovered=(state.callIns||[]).filter(x=>x.type!=='late'&&x.type!=='tardy'&&!x.replacementName&&x.status!=='resolved').length,detail=$('gsmP3StaffingAlertDetail');
- if(detail)detail.textContent=(warns.length?warns.length+' understaffed day/department warning(s)':'No upcoming minimum-staffing warnings')+' · '+uncovered+' uncovered call-in(s)';
+ if(detail)detail.textContent=warns.length?warns.map(x=>x.dept+' '+x.count+'/'+x.min).join(' · '):'All departments meet minimum staffing';
  button.classList.toggle('warn',warns.length>0||uncovered>0);
 }
 function installEmployeeCallinButtons(){
