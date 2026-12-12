@@ -46,7 +46,7 @@ function snapshot(){
  const detail=$('gsmP3SnapshotCallinDetail');if(detail)detail.textContent=items.length?items.length+' today · '+Object.keys(by).map(d=>d+' '+by[d]).join(', '):'No call-ins today';
 }
 function coverageCard(root,entry){
- const box=document.createElement('div');box.className='callin-entry';box.style.borderLeft='4px solid var(--green)';
+ if(root.querySelector('[data-p3-coverage="'+entry.id+'"]'))return;const box=document.createElement('div');box.className='callin-entry';box.dataset.p3Coverage=entry.id;box.style.borderLeft='4px solid var(--green)';
  const strong=document.createElement('strong');strong.textContent=entry.replacementName+' · Covering';box.append(strong);
  const line=document.createElement('div');line.className='line';line.textContent='Covering '+entry.name+(entry.sched?' · '+fmt12(entry.sched)+' shift':'');box.append(line);root.append(box);
 }
@@ -54,7 +54,7 @@ function renderCoverageOnRoster(){
  const root=$('dailyRoster');if(!root||!root.children.length)return;
  (state.callIns||[]).filter(x=>x.replacementName&&!x.coverageUpdated).forEach(entry=>{
   const heads=[...root.querySelectorAll('h3')],head=heads.find(h=>h.textContent===entry.dept);
-  if(head)coverageCard(root,entry);
+  if(head){let last=head;while(last.nextElementSibling&&last.nextElementSibling.tagName!=='H3')last=last.nextElementSibling;const before=last.nextElementSibling;const temp=document.createElement('div');coverageCard(temp,entry);if(temp.firstElementChild)before?before.before(temp.firstElementChild):root.append(temp.firstElementChild);}
  });
 }
 function renderCallins(){
@@ -111,7 +111,7 @@ function directButtons(){
   if(card.querySelector('[data-p3-report-callin]'))return;
   const name=card.querySelector('strong')?.textContent?.trim();if(!name||name.includes('Covering'))return;
   if((state.callIns||[]).some(x=>norm(x.name)===norm(name)))return;
-  const dept=card.previousElementSibling?.textContent?.split(' · ')[0]||'';
+  let prev=card.previousElementSibling,dept='';while(prev){if(prev.tagName==='H3'){dept=prev.textContent.trim();break;}prev=prev.previousElementSibling;}
   const shift=card.querySelector('.line')?.textContent||'';
   const btn=document.createElement('button');btn.type='button';btn.className='secondary';btn.dataset.p3ReportCallin='1';btn.textContent='Report Call-In';
   btn.onclick=()=>{goTab('callins');const p=emp(name);if(p)$('callinEmployee').value='emp:'+p.id;$('callinDept').value=dept;$('callinSched').value=shiftStart(shift);};
@@ -120,6 +120,7 @@ function directButtons(){
  renderCoverageOnRoster();
 }
 function setupForm(){
+ const other=$('callinEmployee')?.querySelector('option[value="__other"]');if(other)other.remove();if($('callinName'))$('callinName').style.display='none';
  const type=$('callinType');if(type){type.innerHTML='<option value="sick">Sick</option><option value="personal">Personal</option><option value="emergency">Emergency</option><option value="late">Late arrival</option><option value="transportation">Transportation</option><option value="other">Other</option>';const label=document.querySelector('label[for="callinType"]');if(label)label.textContent='Reason';}
  ['callinReason','callinCoverage','callinArrived'].forEach(id=>{const el=$(id);if(el){el.style.display='none';const label=document.querySelector('label[for="'+id+'"]');if(label)label.style.display='none';}});
  const deptLabel=document.querySelector('label[for="callinDept"]');if(deptLabel)deptLabel.textContent='Department';
