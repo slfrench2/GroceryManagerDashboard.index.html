@@ -13,7 +13,16 @@ function departments(){
 }
 function migrate(){
  state.employeeDirectory=Array.isArray(state.employeeDirectory)?state.employeeDirectory:[];
- state.employeeDirectory.forEach(p=>{if(!Array.isArray(p.departments))p.departments=p.dept?[p.dept]:[];p.departments=[...new Set(p.departments.map(x=>String(x||'').trim()).filter(Boolean))];if(!p.id)p.id='emp-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);delete p.days;delete p.from;delete p.to;delete p.notes;delete p.dept;delete p.job;});
+ state.employeeDirectory.forEach(p=>{
+  if(!Array.isArray(p.departments))p.departments=p.dept?[p.dept]:[];
+  p.departments=[...new Set(p.departments.map(x=>String(x||'').trim()).filter(Boolean))];
+  if(!p.primaryDepartment)p.primaryDepartment=p.departments[0]||'';
+  if(!Array.isArray(p.secondaryDepartments))p.secondaryDepartments=p.departments.filter(x=>x!==p.primaryDepartment);
+  p.secondaryDepartments=[...new Set(p.secondaryDepartments.filter(x=>x&&x!==p.primaryDepartment))];
+  p.departments=[...new Set([p.primaryDepartment,...p.secondaryDepartments].filter(Boolean))];
+  if(!p.id)p.id='emp-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);
+  delete p.days;delete p.from;delete p.to;delete p.notes;delete p.dept;delete p.job;
+ });
 }
 function checkboxes(selected){
  const root=$('p3EmployeeDepartments');root.innerHTML='';
@@ -34,35 +43,45 @@ function open(p){
 function close(){editing=null;$('employeeName').value='';$('employeePhone').value='';$('employeeFormWrap').style.display='none';$('showEmployeeForm').style.display='';$('employeeEditBanner').style.display='none';$('saveEmployeeProfile').textContent='Add employee';}
 function render(){
  migrate();const root=$('employeeDirectory');if(!root)return;fillCallinEmployees();const other=$('callinEmployee')?.querySelector('option[value="__other"]');if(other)other.remove();if(typeof renderTasks==='function')renderTasks();
- $('employeeDirectoryCount').textContent=state.employeeDirectory.length+' employee'+(state.employeeDirectory.length===1?'':'s');root.innerHTML='';
- if(!state.employeeDirectory.length){root.innerHTML='<p class="muted">No employee profiles added yet.</p>';return;}
- state.employeeDirectory.slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(p=>{
+ const active=state.employeeDirectory.filter(p=>!p.archivedAt);
+ $('employeeDirectoryCount').textContent=active.length+' employee'+(active.length===1?'':'s');root.innerHTML='';
+ if(!active.length){root.innerHTML='<p class="muted">No active employee profiles added yet.</p>';return;}
+ active.slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(p=>{
   const card=document.createElement('div');card.className='task';card.style.alignItems='flex-start';const details=document.createElement('div');details.style.flex='1';
   const name=document.createElement('strong');name.textContent=p.name;name.style.cssText='font-size:14px;color:var(--ink)';details.append(name);
-  const dept=document.createElement('div');dept.className='small';dept.textContent=(p.departments||[]).join(' · ')||'Department not assigned';details.append(dept);
+  const dept=document.createElement('div');dept.className='small';dept.textContent='Primary: '+(p.primaryDepartment||p.departments?.[0]||'Not assigned')+((p.secondaryDepartments||[]).length?' · Secondary: '+p.secondaryDepartments.join(', '):'');details.append(dept);
   if(p.phone){const a=document.createElement('a');a.className='call-link';a.href=phoneHref(p.phone);a.textContent='☎ '+p.phone;details.append(a);}else{const x=document.createElement('div');x.className='small';x.textContent='No phone number entered';details.append(x);}
   const actions=document.createElement('div');actions.className='emp-actions';const edit=document.createElement('button');edit.className='secondary';edit.type='button';edit.textContent='Edit';edit.onclick=()=>{editing=p.id;open(p);};
-  const del=document.createElement('button');del.className='secondary danger';del.type='button';del.textContent='×';del.setAttribute('aria-label','Permanently delete '+p.name);del.onclick=()=>remove(p.id);
+  const del=document.createElement('button');del.className='secondary danger';del.type='button';del.textContent='Archive';del.setAttribute('aria-label','Archive '+p.name);del.onclick=()=>remove(p.id);
   actions.append(edit,del);card.append(details,actions);root.append(card);
  });
 }
 async function remove(id){
- const p=state.employeeDirectory.find(x=>x.id===id);if(!p||!confirm('Permanently delete '+p.name+'? Future shifts will be removed and unfinished assigned tasks will return to Entire Department.'))return;
- const cutoff=new Date().toISOString().slice(0,10);
- for(const rec of schedules||[]){if(!rec.grid?.rows)continue;let changed=false;
-  rec.grid.rows=rec.grid.rows.filter(row=>{if(norm(displayName(row.name))!==norm(p.name))return true;(rec.grid.dates||[]).filter(d=>d>=cutoff).forEach(d=>{if(row.shifts?.[d]){delete row.shifts[d];changed=true;}});return Object.keys(row.shifts||{}).length>0;});
-  if(changed)await dbPut(rec);
- }
- try{const data=JSON.parse(localStorage.getItem(KEY)||'{}');(data.departments||[]).forEach(d=>(d.tasks||[]).forEach(t=>{if(!t.done&&!t.archived&&norm(t.assignedTo)===norm(p.name)){t.assignedTo='Entire Department';t.assignmentType='department';}}));localStorage.setItem(KEY,JSON.stringify(data));}catch(e){}
- state.employeeDirectory=state.employeeDirectory.filter(x=>x.id!==id);if(editing===id)close();save();render();if(typeof loadSchedules==='function')await loadSchedules();
+ const p=state.employeeDirectory.find(x=>x.id===id);if(!p||p.archivedAt||!confirm('Archive '+p.name+'? Their profile and history will be retained.'))return;
+ p.archivedAt=new Date().toISOString();p.active=false;
+ try{const data=JSON.parse(localStorage.getItem(KEY)||'{}');(data.departments||[]).forEach(d=>(d.tasks||[]).forEach(t=>{if(!t.done&&!t.archived&&norm(t.assignedTo)===norm(p.name)){t.assignedTo='';t.assignmentType='department';}}));localStorage.setItem(KEY,JSON.stringify(data));}catch(e){}
+ if(editing===id)close();save();render();if(typeof loadSchedules==='function')await loadSchedules();
 }
 function saveEmployee(){
  const name=$('employeeName').value.trim(),phone=$('employeePhone').value.trim(),depts=selected();
  if(!name){alert('Enter the employee name.');return;}if(!depts.length){alert('Choose at least one department.');return;}
  migrate();const old=state.employeeDirectory.find(x=>x.id===editing);
- if(old){const previous=old.departments||[];let chosen=depts;if(previous.some(x=>!depts.includes(x))){if(!confirm('Replace the employee’s existing department assignments? Choose Cancel to keep both old and new departments.'))chosen=[...new Set(previous.concat(depts))];}old.name=name;old.phone=phone;old.departments=chosen;}
- else{const match=find(name)||similar(name);if(match){if(confirm('Is '+name+' the same employee as '+match.name+'?')){match.phone=phone||match.phone;match.departments=[...new Set((match.departments||[]).concat(depts))];}else if(confirm('Create a separate profile for '+name+'?'))state.employeeDirectory.push({id:'emp-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),name,phone,departments:depts});}
- else state.employeeDirectory.push({id:'emp-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),name,phone,departments:depts});}
+ if(old){
+  const previous=old.departments||[],primary=depts[0]||old.primaryDepartment||'';
+  if(old.primaryDepartment&&primary!==old.primaryDepartment&&!confirm('Change primary department from '+old.primaryDepartment+' to '+primary+'?')){alert('Primary department was not changed.');return;}
+  old.name=name;old.phone=phone;old.primaryDepartment=primary;old.secondaryDepartments=depts.filter(x=>x!==primary);old.departments=[primary,...old.secondaryDepartments].filter(Boolean);
+ }else{
+  const match=find(name)||similar(name);
+  if(match&&match.archivedAt){
+   if(confirm('Restore archived employee '+match.name+'? Their saved phone number and department assignments will be restored.')){
+    match.archivedAt='';delete match.active;match.name=name;match.phone=phone||match.phone;
+    if(!match.primaryDepartment){match.primaryDepartment=match.departments?.[0]||depts[0]||'';match.secondaryDepartments=(match.departments||[]).filter(x=>x!==match.primaryDepartment);}
+   }
+  }else if(match){
+   if(confirm('Is '+name+' the same employee as '+match.name+'?')){match.phone=phone||match.phone;match.secondaryDepartments=[...new Set([...(match.secondaryDepartments||[]),...depts.filter(x=>x!==match.primaryDepartment)])];match.departments=[match.primaryDepartment,...match.secondaryDepartments].filter(Boolean);}
+   else if(confirm('Create a separate profile for '+name+'?'))state.employeeDirectory.push({id:'emp-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),name,phone,primaryDepartment:depts[0]||'',secondaryDepartments:depts.slice(1),departments:depts});
+  }else state.employeeDirectory.push({id:'emp-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),name,phone,primaryDepartment:depts[0]||'',secondaryDepartments:depts.slice(1),departments:depts});
+ }
  close();save();render();
 }
 function parseCsv(text){
