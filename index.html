@@ -4383,8 +4383,19 @@ footer{position:static!important;left:auto!important;right:auto!important;bottom
    if(!suggestions.length){const note=document.createElement('div');note.className='gsm-voice-task-result';note.textContent='Voice notes saved. I could not confidently identify a task from that wording. Try describing the work to be done, for example “check dairy freshness” or “clean the half-gallon shelves.”';const field=document.getElementById('gsmWalkNotes');if(field)field.insertAdjacentElement('afterend',note);return;}
    let count=0;const created=[];
    suggestions.forEach(title=>{const key=normalizedFinding(title);if((d.tasks||[]).some(t=>!t.done&&!t.archived&&t.source==='Voice Walk: '+(active.date||today())&&normalizedFinding(t.title)===key))return;const assignment=autoAssignWalkTask(d,active.date||today());const task={id:'t'+Date.now()+Math.random().toString(36).slice(2,8),title,done:false,createdAt:new Date().toISOString(),listDate:today(),dueDate:today(),source:'Voice Walk: '+(active.date||today()),priority:'Normal',minutes:0,category:'Walk follow-up',assignedTo:assignment.assignedTo,assignmentType:assignment.assignmentType,walkId:active.id};d.tasks.push(task);created.push(task);count++;});
-   if(count){persist();const result=document.createElement('div');result.className='gsm-voice-task-result';result.innerHTML='<strong>'+count+' task'+(count===1?'':'s')+' created in '+esc(d.name)+' work list.</strong><ul>'+created.map(t=>'<li>'+esc(t.title)+'</li>').join('')+'</ul><div class="small">Ready for you to assign or reassign in the associate work list.</div>';const field=document.getElementById('gsmWalkNotes');if(field)field.insertAdjacentElement('afterend',result);renderDetail();}
-   else{const result=document.createElement('div');result.className='gsm-voice-task-result';result.textContent='These tasks already exist in the department work list; no duplicates were added.';const field=document.getElementById('gsmWalkNotes');if(field)field.insertAdjacentElement('afterend',result);}
+   if(count){persist();renderDetail();}else{persist();}
+   const result=document.createElement('div');result.className='gsm-voice-task-result gsm-voice-task-editor';
+   const refreshEditor=()=>{
+    const voiceTasks=(d.tasks||[]).filter(t=>t.source==='Voice Walk: '+(active.date||today())&&t.walkId===active.id&&!t.done&&!t.archived);
+    result.innerHTML='<strong>'+voiceTasks.length+' voice task'+(voiceTasks.length===1?'':'s')+' · Review and correct before leaving</strong><div class="small">Edit wording, remove a mistaken task, or add anything the recording missed. Changes save automatically.</div>'+
+     voiceTasks.map(t=>'<div class="gsm-voice-task-edit-row"><input type="text" aria-label="Edit task" value="'+esc(t.title)+'" data-voice-task-title="'+esc(t.id)+'"><button type="button" class="secondary" data-voice-task-delete="'+esc(t.id)+'">Remove</button></div>').join('')+
+     '<div class="gsm-voice-task-add-row"><input type="text" aria-label="New task" placeholder="Add a missed task…" id="gsmVoiceAddTask"><button type="button" class="secondary" id="gsmVoiceAddTaskBtn">Add task</button></div><div class="small">Tasks stay in the '+esc(d.name)+' work list and keep their associate assignment.</div>';
+    result.querySelectorAll('[data-voice-task-title]').forEach(input=>input.addEventListener('change',()=>{const task=d.tasks.find(t=>t.id===input.dataset.voiceTaskTitle);if(task&&input.value.trim()){task.title=input.value.trim();persist();}}));
+    result.querySelectorAll('[data-voice-task-delete]').forEach(button=>button.addEventListener('click',()=>{const task=d.tasks.find(t=>t.id===button.dataset.voiceTaskDelete);if(task&&!task.done&&!task.archived){d.tasks=d.tasks.filter(t=>t.id!==task.id);persist();refreshEditor();}}));
+    const addButton=result.querySelector('#gsmVoiceAddTaskBtn'),addInput=result.querySelector('#gsmVoiceAddTask');
+    if(addButton&&addInput)addButton.addEventListener('click',()=>{const title=addInput.value.trim();if(!title)return;const assignment=autoAssignWalkTask(d,active.date||today());d.tasks.push({id:'t'+Date.now()+Math.random().toString(36).slice(2,8),title,done:false,createdAt:new Date().toISOString(),listDate:today(),dueDate:today(),source:'Voice Walk: '+(active.date||today()),priority:'Normal',minutes:0,category:'Walk follow-up',assignedTo:assignment.assignedTo,assignmentType:assignment.assignmentType,walkId:active.id});persist();refreshEditor();});
+   };
+   refreshEditor();const field=document.getElementById('gsmWalkNotes');if(field)field.insertAdjacentElement('afterend',result);
   };
   if(!document._gsmVoiceReviewBound){document._gsmVoiceReviewBound=true;document.addEventListener('gsm:walk-voice-transcript',e=>{const root=document.getElementById('gsmDeptWalkContent');if(root&&root._gsmVoiceReviewHandler)root._gsmVoiceReviewHandler(e);});}
   $('gsmWalkSave').onclick=()=>{active.notes=$('gsmWalkNotes').value;active.score=$('gsmWalkScore').value;persist();};
@@ -5246,6 +5257,13 @@ html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) #st
 .gsm-voice-status{font-size:12px;color:var(--muted);min-width:0}
 .gsm-voice-status[data-state="listening"]{color:var(--green);font-weight:700}
 .gsm-voice-status[data-state="error"]{color:var(--red)}
+</style>
+<style id="gsm-voice-task-editor-style">
+.gsm-voice-task-editor{gap:9px}
+.gsm-voice-task-edit-row,.gsm-voice-task-add-row{display:flex;align-items:center;gap:7px;min-width:0}
+.gsm-voice-task-edit-row input,.gsm-voice-task-add-row input{flex:1;min-width:0;width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);font:inherit}
+.gsm-voice-task-edit-row button,.gsm-voice-task-add-row button{flex:0 0 auto}
+@media(max-width:480px){.gsm-voice-task-edit-row,.gsm-voice-task-add-row{align-items:stretch}.gsm-voice-task-edit-row input,.gsm-voice-task-add-row input{font-size:14px}}
 </style>
 <style id="gsm-voice-task-result-style">.gsm-voice-task-result{margin:10px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);display:grid;gap:7px}.gsm-voice-task-result .small{color:var(--muted);font-size:12px}</style>
 <script id="gsm-voice-notes-v1">
