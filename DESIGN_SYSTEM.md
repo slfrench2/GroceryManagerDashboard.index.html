@@ -104,3 +104,10 @@ Cyberpunk is the first isolated theme addition. It uses a near-black technical i
 - Midnight violet surfaces with electric pink and cyan accents.
 - Retro-futurist glow is reserved for selected navigation and primary actions; text and operational data remain high-contrast.
 - Light mode uses pale lavender surfaces with vivid arcade accents; dark mode carries the full neon palette.
+
+
+## Brutalist — Graphic Poster
+- High-contrast paper-and-ink palette with signal-orange accents.
+- Heavy black rules, square geometry, bold editorial hierarchy, and hard offset shadows on primary actions.
+- Light mode uses warm paper; dark mode uses near-black surfaces and bright, legible type.
+- Avoid soft gradients, rounded cards, glass effects, and decorative glow.
