@@ -1,0 +1,197 @@
+/* Phase 3B — PDF Schedule Management, Daily/Weekly Rosters, Staffing Minimums */
+(function(){
+'use strict';
+const $=id=>document.getElementById(id),SETKEY='gsmPhase3SettingsV1';
+const norm=s=>String(s||'').toLowerCase().replace(/,/g,' ').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+const disp=s=>{const p=String(s||'').split(',');return p.length>1?(p.slice(1).join(' ').trim()+' '+p[0].trim()).replace(/\s+/g,' ').trim():String(s||'').trim();};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const settings=()=>{try{return JSON.parse(localStorage.getItem(SETKEY)||'{}')}catch(e){return {}}};
+const saveSettings=s=>localStorage.setItem(SETKEY,JSON.stringify(s));
+const dayNow=()=>ymd(new Date());
+function departments(){
+ const out=[];
+ try{const d=JSON.parse(localStorage.getItem('gsmDepartmentManagementV1')||'{}');(d.departments||[]).filter(x=>x.active!==false).forEach(x=>{if(x.name&&!out.includes(x.name))out.push(x.name);});}catch(e){}
+ (schedules||[]).forEach(r=>(r.grid?.rows||[]).forEach(x=>{if(x.dept&&!out.includes(x.dept))out.push(x.dept);}));
+ (state.employeeDirectory||[]).forEach(p=>(p.departments||[]).forEach(x=>{if(x&&!out.includes(x))out.push(x);}));
+ return out;
+}
+function employee(name){return (state.employeeDirectory||[]).find(p=>norm(p.name)===norm(disp(name)))||null;}
+function to24(t){const m=String(t||'').match(/(\d{1,2}):(\d{2})\s?([AP]M)/i);if(!m)return '';let h=Number(m[1])%12;if(m[3].toUpperCase()==='PM')h+=12;return String(h).padStart(2,'0')+':'+m[2];}
+function range(t){const m=String(t||'').match(/(\d{1,2}:\d{2}\s?[AP]M)\s*[–-]\s*(\d{1,2}:\d{2}\s?[AP]M)/i);return m?{start:timeToMin(m[1]),end:timeToMin(m[2])}:null;}
+function shiftText(sh){return (sh||[]).map(x=>x.t||x.desc||'').filter(Boolean).join('; ');}
+function parseText(v){const out=[],re=/(\d{1,2}:\d{2}\s?[AP]M)\s*[–-]\s*(\d{1,2}:\d{2}\s?[AP]M)/ig;let m;while((m=re.exec(v))!==null)out.push({t:m[1].replace(/\s/g,'').toUpperCase()+'–'+m[2].replace(/\s/g,'').toUpperCase(),x:false,desc:''});return out;}
+function getRoster(day){
+ const recs=schedules.filter(r=>r.grid?.dates?.includes(day)).sort((a,b)=>String(b.created).localeCompare(String(a.created)));
+ if(!recs.length)return null;const rec=recs[0],order=[],groups={};
+ (rec.grid.rows||[]).forEach(row=>{const sh=row.shifts?.[day];if(!sh?.length)return;if(!groups[row.dept]){groups[row.dept]=[];order.push(row.dept);}groups[row.dept].push({name:row.name,job:row.job||'',shifts:sh,dept:row.dept,row,isCoverage:!!row.isCoverage,coverageFor:row.coverageFor||''});});
+ order.forEach(d=>groups[d].sort((a,b)=>Math.min(...a.shifts.map(x=>x.t?timeToMin(x.t.split('–')[0]):99999))-Math.min(...b.shifts.map(x=>x.t?timeToMin(x.t.split('–')[0]):99999))||disp(a.name).localeCompare(disp(b.name))));
+ return {rec,order,groups};
+}
+function called(name,day){return day===dayNow()&&(state.callIns||[]).find(x=>norm(x.name)===norm(disp(name))&&x.type!=='tardy');}
+function overlap(person,day,roster){
+ const mine=(person.shifts||[]).map(x=>range(x.t)).filter(Boolean);
+ if(!mine.length)return false;
+ return roster.order.some(d=>(roster.groups[d]||[]).some(other=>{
+  if(norm(disp(other.name))!==norm(disp(person.name))||other===person)return false;
+  return (other.shifts||[]).some(s=>{const r=range(s.t);return r&&mine.some(m=>m.start<r.end&&r.start<m.end);});
+ }));
+}
+function working(shifts){
+ const n=new Date().getHours()*60+new Date().getMinutes();
+ return (shifts||[]).some(s=>{const r=range(s.t);return r&&(r.end<r.start?(n>=r.start||n<r.end):(n>=r.start&&n<r.end));});
+}
+function nextArrival(shifts){
+ const n=new Date().getHours()*60+new Date().getMinutes(),v=(shifts||[]).map(s=>range(s.t)?.start).filter(x=>x!==undefined&&x>n).sort((a,b)=>a-b)[0];
+ return v===undefined?'':fmt12(String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0'));
+}
+function p3bRenderRoster(day){
+ const root=$('dailyRoster');if(!root)return false;root.innerHTML='';const r=getRoster(day);if(!r)return false;
+ const total=r.order.reduce((n,d)=>n+r.groups[d].length,0),info=document.createElement('div');info.className='small';info.textContent=total+' scheduled department assignment(s) · '+(r.rec.title||r.rec.fileName||'Weekly PDF');root.append(info);
+ const filter=document.createElement('select');filter.style.margin='8px 0';filter.innerHTML='<option value="">All departments ('+total+')</option>';r.order.forEach(d=>{const o=document.createElement('option');o.value=d;o.textContent=d+' ('+r.groups[d].length+')';filter.append(o);});root.append(filter);
+ const body=document.createElement('div');root.append(body);
+ function draw(){
+  body.innerHTML='';
+  r.order.filter(d=>!filter.value||d===filter.value).forEach(dept=>{
+   const members=r.groups[dept]||[],out=members.filter(p=>called(p.name,day)),cover=members.filter(p=>p.isCoverage).length,active=members.filter(p=>!called(p.name)&&working(p.shifts)).length;
+   const next=members.filter(p=>!called(p.name)&&!p.isCoverage).map(p=>nextArrival(p.shifts)).filter(Boolean).sort((a,b)=>timeToMin(a)-timeToMin(b))[0]||'—';
+   const h=document.createElement('h3');h.style.cssText='background:var(--soft);padding:9px 10px;border-radius:9px;margin:14px 0 7px';h.textContent=dept;body.append(h);
+   const stats=document.createElement('div');stats.className='grid';stats.style.cssText='grid-template-columns:repeat(4,minmax(0,1fr));gap:6px';
+   [['Scheduled',members.filter(p=>!p.isCoverage).length],['Called in',out.length],['Available',members.filter(p=>!p.isCoverage).length-out.length+cover],['Working',active]].forEach(([label,value])=>{const box=document.createElement('div');box.className='metric';const l=document.createElement('div');l.className='muted';l.textContent=label;const v=document.createElement('div');v.className='value';v.textContent=value;box.append(l,v);stats.append(box);});body.append(stats);
+   const nx=document.createElement('div');nx.className='small';nx.style.margin='5px 0 8px';nx.textContent='Next arrival: '+next;body.append(nx);
+   members.forEach(p=>{
+    const card=document.createElement('div');card.className='callin-entry';const top=document.createElement('div');top.className='row';const name=document.createElement('strong');name.textContent=disp(p.name);top.append(name);
+    const ci=called(p.name,day);
+    if(p.isCoverage){const b=document.createElement('span');b.className='pill good';b.textContent='Covering';top.append(b);}
+    else if(ci){const b=document.createElement('span');b.className='pill bad';b.textContent='Called In';top.append(b);card.style.borderLeft='4px solid var(--red)';}
+    else{const b=document.createElement('span');b.className='pill '+(working(p.shifts)?'good':'');b.textContent=working(p.shifts)?'Working now':'Not currently working';top.append(b);}
+    if(overlap(p,day,r)){const b=document.createElement('span');b.className='pill warn';b.textContent='Overlapping shift';top.append(b);}
+    card.append(top);
+    const prof=employee(p.name);if(prof?.phone){const a=document.createElement('a');a.className='call-link';a.href=phoneHref(prof.phone);a.textContent='☎ '+prof.phone;card.append(a);}
+    (p.shifts||[]).forEach(s=>{const line=document.createElement('div');line.className='line';line.textContent=s.t?s.t.replace('–',' – ')+(s.desc?' · '+s.desc:''):s.desc;card.append(line);});
+    const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='Edit shift';edit.onclick=()=>editShift(r.rec,p,day);card.append(edit);
+    body.append(card);
+   });
+   if(out.length){const warn=document.createElement('div');warn.className='pill bad';warn.style.marginTop='7px';warn.textContent=out.length+' call-in(s)';body.append(warn);}
+  });
+ }
+ filter.onchange=draw;draw();return true;
+}
+function editShift(rec,person,day){
+ const row=(rec.grid.rows||[]).find(x=>x===person.row);if(!row)return;
+ const old=shiftText(row.shifts?.[day]);const val=prompt('Edit '+disp(person.name)+' shift on '+day+'. Enter shift(s), separated by semicolons.',old);if(val===null)return;
+ const parsed=val.split(';').flatMap(parseText),applyMore=confirm('Apply this same shift change to the remaining dates in this uploaded schedule? Choose Cancel for this day only.');
+ row.shifts=row.shifts||{};const targets=applyMore?(rec.grid.dates||[]).filter(d=>d>=day):[day];
+ targets.forEach(d=>{if(parsed.length)row.shifts[d]=parsed.map(x=>({...x}));else delete row.shifts[d];});
+ dbPut(rec).then(loadSchedules);
+}
+function p3bWeekly(){
+ const root=$('weeklySchedList');if(!root)return;root.innerHTML='';
+ const ws=weekStartOf(schedDate),days=Array.from({length:7},(_,i)=>{const d=new Date(ws);d.setDate(d.getDate()+i);return ymd(d);}),mins=settings().minimums||{};
+ const depts=departments();if(!depts.length){root.innerHTML='<p class="muted">Import a weekly schedule PDF to see employee shifts by department.</p>';return;}
+ depts.forEach(dept=>{
+  const card=document.createElement('div');card.className='card';card.style.margin='10px 0';const h=document.createElement('h3');h.textContent=dept;card.append(h);
+  days.forEach(day=>{
+   const r=getRoster(day),members=r?.groups?.[dept]||[],minimum=Number(mins[dept]||0),low=minimum>0&&members.filter(x=>!x.isCoverage).length<minimum;
+   const line=document.createElement('div');line.style.cssText='display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)';
+   const date=document.createElement('strong');date.textContent=new Date(day+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+   const count=document.createElement('span');count.textContent=members.filter(x=>!x.isCoverage).length+' scheduled'+(low?' · BELOW MINIMUM '+minimum:'');if(low)count.style.color='var(--red)';
+   line.append(date,count);card.append(line);
+   members.forEach(p=>{const row=document.createElement('div');row.className='small';row.style.padding='4px 0 4px 12px';row.textContent=disp(p.name)+' · '+shiftText(p.shifts)+(p.isCoverage?' · Covering':'');card.append(row);});
+  });root.append(card);
+ });
+}
+function p3bSettings(){
+ const root=$('gsmP3StaffingSettings');if(!root)return;root.innerHTML='';
+ const s=settings(),mins=s.minimums||{},intro=document.createElement('p');intro.className='muted';intro.textContent='Set the minimum number of associates scheduled at any point during the day. Each person is counted once per department.';root.append(intro);
+ departments().forEach(dept=>{const row=document.createElement('div');row.className='grid';row.style.cssText='grid-template-columns:1fr 90px;align-items:center;margin:6px 0';const label=document.createElement('label');label.textContent=dept;const input=document.createElement('input');input.type='number';input.min='0';input.max='99';input.value=String(mins[dept]||0);input.setAttribute('aria-label','Minimum staffing for '+dept);input.onchange=()=>{const v=settings();v.minimums=v.minimums||{};v.minimums[dept]=Math.max(0,Number(input.value)||0);saveSettings(v);p3bWeekly();};row.append(label,input);root.append(row);});
+}
+function trimOverlapping(newRec){
+ const incoming=new Set(newRec.grid?.dates||[]),pending=[];
+ if(!incoming.size)return Promise.resolve();
+ const remove=id=>pending.push(dbDel(id));
+ schedules.slice().forEach(old=>{
+  if(!old.grid?.dates?.length)return;
+  const remaining=old.grid.dates.filter(d=>!incoming.has(d));
+  if(remaining.length===old.grid.dates.length)return;
+  if(!remaining.length){remove(old.id);return;}
+  old.grid.dates=remaining;
+  old.grid.rows=(old.grid.rows||[]).map(row=>{const shifts={};remaining.forEach(d=>{if(row.shifts?.[d])shifts[d]=row.shifts[d];});return {...row,shifts};}).filter(row=>Object.keys(row.shifts||{}).length);
+  pending.push(dbPut(old));
+ });
+ return Promise.all(pending);
+}
+function addEmployeesFromGrid(grid){
+ let added=0,linked=0;
+ (grid?.rows||[]).forEach(row=>{
+  const name=disp(row.name);if(!name)return;
+  let p=employee(name);
+  if(!p){const possible=(state.employeeDirectory||[]).find(x=>{const a=norm(x.name).split(' '),b=norm(name).split(' ');return a.length>1&&b.length>1&&a.every(t=>b.includes(t));});
+   if(possible&&confirm('Schedule name "'+name+'" may be '+possible.name+'. Is this the same employee?'))p=possible;
+  }
+  if(!p&&confirm('Add '+name+' to the employee directory?')){p={id:'emp-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),name,phone:'',departments:[]};state.employeeDirectory.push(p);added++;}
+  if(p&&row.dept&&!(p.departments||[]).includes(row.dept)){p.departments=p.departments||[];p.departments.push(row.dept);linked++;}
+ });
+ return {added,linked};
+}
+function buildReview(rec){
+ const root=$('gsmP3ScheduleReview');root.innerHTML='';root.hidden=false;
+ const grid=rec.grid,rows=grid?.rows||[],dates=grid?.dates||[];
+ const needs=rows.map((r,i)=>({r,i})).filter(x=>!x.r.name||!x.r.dept||!dates.some(d=>(x.r.shifts?.[d]||[]).some(s=>s.t))||(!employee(x.r.name)));
+ const card=document.createElement('div');card.className='card';card.style.border='1px solid var(--line)';
+ const h=document.createElement('h3');h.textContent='Review schedule before saving';card.append(h);
+ const p=document.createElement('p');p.className='muted';p.textContent=grid?rows.length+' employee row(s) across '+dates.length+' date(s). '+needs.length+' row(s) need review.':'The PDF was readable as a document, but no shift rows could be extracted.';card.append(p);
+ const controls=[];
+ needs.forEach(({r,i})=>{
+  const box=document.createElement('div');box.style.cssText='border:1px solid var(--line);border-radius:10px;padding:10px;margin:9px 0';
+  const title=document.createElement('strong');title.textContent='Entry '+(i+1);box.append(title);
+  const name=document.createElement('input');name.value=disp(r.name);name.placeholder='Employee name';name.style.marginTop='8px';
+  const dept=document.createElement('input');dept.value=r.dept||'';dept.placeholder='Department';
+  box.append(name,dept);const shifts={};
+  dates.forEach(day=>{const lab=document.createElement('label');lab.className='small';lab.textContent=day+' shift(s)';const inp=document.createElement('input');inp.value=shiftText(r.shifts?.[day]);inp.placeholder='e.g. 6:00AM-2:00PM';lab.append(inp);box.append(lab);shifts[day]=inp;});
+  controls.push({i,name,dept,shifts});card.append(box);
+ });
+ if(!needs.length){const no=document.createElement('p');no.className='small';no.textContent='No uncertain entries were detected. Any unfamiliar employee profiles will still require your confirmation.';card.append(no);}
+ const summary=document.createElement('div');summary.style.cssText='background:var(--soft);border-radius:10px;padding:10px;margin:10px 0';summary.textContent=dates.length?'Dates covered: '+dates[0]+' through '+dates[dates.length-1]+' · '+rows.length+' employee rows':'No dates detected; the PDF can only be saved for reference.';card.append(summary);
+ const buttons=document.createElement('div');buttons.className='btns';const confirmBtn=document.createElement('button');confirmBtn.className='primary';confirmBtn.textContent='Confirm & Save';const cancel=document.createElement('button');cancel.className='secondary';cancel.textContent='Cancel';buttons.append(confirmBtn,cancel);card.append(buttons);root.append(card);
+ cancel.onclick=()=>{root.hidden=true;root.innerHTML='';$('schedStatus').textContent='Import cancelled. Existing schedule unchanged.';};
+ confirmBtn.onclick=async()=>{
+  controls.forEach(c=>{const row=grid.rows[c.i];row.name=c.name.value.trim();row.dept=c.dept.value.trim();dates.forEach(day=>{const v=c.shifts[day].value.trim(),parsed=parseText(v);row.shifts=row.shifts||{};if(parsed.length)row.shifts[day]=parsed;else if(v==='')delete row.shifts[day];});});
+  if(grid)grid.rows=grid.rows.filter(r=>r.name&&r.dept&&dates.some(d=>(r.shifts?.[d]||[]).length));
+  if(!dates.length&&!confirm('No shift dates were detected. Save this PDF for reference only?'))return;
+  confirmBtn.disabled=true;confirmBtn.textContent='Saving…';
+  try{
+   const people=addEmployeesFromGrid(grid);
+   await trimOverlapping(rec);
+   await dbPut(rec);
+   const prev=weekStartOf(new Date());prev.setDate(prev.getDate()-7);const min=ymd(prev);
+   for(const old of schedules.slice()){const ds=old.grid?.dates||[old.date].filter(Boolean);if(ds.length&&ds.every(d=>d<min))await dbDel(old.id);}
+   save();root.hidden=true;root.innerHTML='';$('schedStatus').textContent='Confirmed and saved. '+(grid?.rows?.length||0)+' employee row(s), '+people.added+' new employee(s), '+people.linked+' department assignment(s) updated.';
+   $('schedFile').value='';$('schedTitle').value='';await loadSchedules();
+  }catch(e){confirmBtn.disabled=false;confirmBtn.textContent='Confirm & Save';$('schedStatus').textContent='Could not save: '+(e.message||'storage error');}
+ };
+}
+async function importPdf(){
+ const f=$('schedFile').files[0],status=$('schedStatus'),btn=$('schedImport');
+ if(!f){status.textContent='Choose a weekly schedule PDF first.';return;}
+ if(f.type!=='application/pdf'&&!/\.pdf$/i.test(f.name)){status.textContent='Only PDF schedules are supported.';return;}
+ if(!$('schedImportDate').value){status.textContent='Choose a date covered by the PDF.';return;}
+ btn.disabled=true;status.textContent='Reading PDF…';
+ try{const parsed=await pdfToImages(f);const rec={id:'p3s-'+Date.now(),kind:'weekly',date:$('schedImportDate').value,title:$('schedTitle').value.trim(),fileName:f.name,pages:parsed.pages,total:parsed.total,grid:parsed.grid||null,pdf:f,created:new Date().toISOString()};buildReview(rec);status.textContent=parsed.grid?'Review uncertain entries and confirm before saving.':'No shifts could be extracted; review the PDF-only save option.';}
+ catch(e){status.textContent='Could not read this PDF. Connect to the internet and try again. '+(e.message||'');}
+ finally{btn.disabled=false;}
+}
+function install(){
+ const input=$('schedFile');if(input)input.accept='application/pdf';
+ const lab=document.querySelector('label[for="schedFile"]');if(lab)lab.textContent='Weekly schedule PDF';
+ const card=$('schedFile')?.closest('.card');const desc=card?.querySelector('p.muted');if(desc)desc.textContent='Upload a weekly schedule PDF. Recognized entries import automatically; only uncertain or missing entries are shown for review.';
+ const type=$('schedKind');if(type){type.value='weekly';type.closest('.grid')?.querySelector('div')?.style.setProperty('display','none');}
+ const dateLabel=$('schedImportDateLabel');if(dateLabel)dateLabel.textContent='Any date covered by the PDF';
+ if(!$('gsmP3ScheduleReview')){const panel=document.createElement('div');panel.id='gsmP3ScheduleReview';panel.hidden=true;$('schedStatus').parentNode.insertBefore(panel,$('schedStatus').nextSibling);}
+ if(!$('gsmP3StaffingSettings')){const c=document.createElement('div');c.className='card';c.innerHTML='<h2>Schedule Settings · Minimum Staffing</h2><div id="gsmP3StaffingSettings"></div>';$('schedule').append(c);}
+ $('schedImport').onclick=importPdf;
+ const oldRoster=renderRoster;renderRoster=p3bRenderRoster;
+ const oldSchedules=renderSchedules;renderSchedules=function(){oldSchedules();p3bWeekly();p3bSettings();};
+ renderSchedules();
+}
+install();
+})();
