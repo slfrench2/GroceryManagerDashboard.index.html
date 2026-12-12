@@ -1,0 +1,173 @@
+/* Grocery Store Manager — centralized design-system layer.
+   Theme files define palette tokens; components consume semantic tokens.
+   Do not add theme-specific component styling here. */
+:root,
+html {
+  --gsm-ds-canvas: var(--bg, #f3f6f3);
+  --gsm-ds-surface: var(--card, #ffffff);
+  --gsm-ds-surface-raised: var(--surface, var(--card, #ffffff));
+  --gsm-ds-surface-subtle: var(--soft, #eef4ef);
+  --gsm-ds-text: var(--ink, #17231b);
+  --gsm-ds-text-muted: var(--muted, #68756d);
+  --gsm-ds-border: var(--line, #e0e8e1);
+  --gsm-ds-accent: var(--gsm-ui-accent, var(--accent, var(--green2, #246443)));
+  --gsm-ds-accent-strong: var(--gsm-ui-accent-2, var(--green2, #246443));
+  --gsm-ds-accent-soft: var(--gsm-ui-accent-soft, var(--soft, #eef4ef));
+  --gsm-ds-on-accent: var(--theme-on-accent, #ffffff);
+  --gsm-ds-success: #18794e;
+  --gsm-ds-success-soft: #e8f5ed;
+  --gsm-ds-warning: #8a5700;
+  --gsm-ds-warning-soft: #fff3d6;
+  --gsm-ds-danger: #b42318;
+  --gsm-ds-danger-soft: #fdecea;
+  --gsm-ds-info: #245b91;
+  --gsm-ds-info-soft: #eaf2fb;
+  --gsm-ds-radius-sm: 8px;
+  --gsm-ds-radius-md: 12px;
+  --gsm-ds-radius-lg: 18px;
+  --gsm-ds-border-width: 1px;
+  --gsm-ds-focus: var(--focus-ring, var(--gsm-ds-accent));
+  --gsm-ds-shadow-card: 0 2px 8px rgb(16 32 22 / 7%);
+  --gsm-ds-space-1: 4px;
+  --gsm-ds-space-2: 8px;
+  --gsm-ds-space-3: 12px;
+  --gsm-ds-space-4: 16px;
+  --gsm-ds-space-5: 20px;
+  --gsm-ds-space-6: 24px;
+}
+html[data-theme="dark"] {
+  --gsm-ds-success: #79d69a;
+  --gsm-ds-success-soft: #193b29;
+  --gsm-ds-warning: #ffd078;
+  --gsm-ds-warning-soft: #453516;
+  --gsm-ds-danger: #ff9b92;
+  --gsm-ds-danger-soft: #482421;
+  --gsm-ds-info: #9bc8f5;
+  --gsm-ds-info-soft: #1d344a;
+  --gsm-ds-shadow-card: 0 5px 18px rgb(0 0 0 / 22%);
+}
+
+/* Shared surfaces */
+.card,
+#storeSnapshot,
+.gsm10-card,
+.gsm-dept-card,
+.gsm-dept-reference-section {
+  color: var(--gsm-ds-text);
+}
+.card,
+#storeSnapshot,
+.gsm10-card {
+  border-color: var(--gsm-ds-border);
+}
+.metric,
+.snapshot-metrics .metric,
+.gsm10-stat,
+.gsm-dept-stat,
+.gsm-dept-stat-link {
+  color: var(--gsm-ds-text);
+  border-color: var(--gsm-ds-border);
+}
+.metric strong,
+.metric b,
+.gsm10-stat strong,
+.gsm-dept-stat strong,
+.gsm-dept-stat-link strong {
+  color: var(--gsm-ds-text);
+}
+.metric small,
+.metric .muted,
+.metric .small,
+.gsm10-stat span,
+.gsm10-stat small,
+.gsm-dept-stat span,
+.gsm-dept-stat small,
+.gsm-dept-stat-link span {
+  color: var(--gsm-ds-text-muted);
+}
+
+/* Shared controls. Primary, destructive and selected states are semantic roles. */
+button,
+.button,
+[role="button"] {
+  border-radius: var(--gsm-ds-radius-md);
+}
+button:focus-visible,
+[role="button"]:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--gsm-ds-focus);
+  outline-offset: 2px;
+}
+button:disabled,
+[role="button"][aria-disabled="true"] {
+  opacity: .58;
+  cursor: not-allowed;
+}
+button.primary,
+button[data-variant="primary"],
+[data-variant="primary"] {
+  background: var(--gsm-ds-accent);
+  border-color: var(--gsm-ds-accent);
+  color: var(--gsm-ds-on-accent);
+}
+button.secondary,
+button[data-variant="secondary"],
+[data-variant="secondary"] {
+  border-color: var(--gsm-ds-border);
+}
+button.danger,
+button[data-variant="danger"],
+[data-variant="danger"] {
+  color: var(--gsm-ds-danger);
+  border-color: var(--gsm-ds-danger);
+}
+.nav button.active,
+.nav-subtabs button.active,
+[aria-pressed="true"] {
+  accent-color: var(--gsm-ds-accent);
+}
+
+/* Inputs always inherit the active theme's readable foreground and surface. */
+input,
+textarea,
+select {
+  color: var(--gsm-ds-text);
+  border-color: var(--gsm-ds-border);
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--gsm-ds-text-muted);
+  opacity: 1;
+}
+
+/* Status colors are functional, not decorative theme accents. */
+.status-success,
+.text-success,
+.gsm-status-success { color: var(--gsm-ds-success); }
+.status-warning,
+.text-warning,
+.gsm-status-warning { color: var(--gsm-ds-warning); }
+.status-danger,
+.text-danger,
+.gsm-status-danger { color: var(--gsm-ds-danger); }
+.status-info,
+.text-info,
+.gsm-status-info { color: var(--gsm-ds-info); }
+.status-success-bg { background: var(--gsm-ds-success-soft); }
+.status-warning-bg { background: var(--gsm-ds-warning-soft); }
+.status-danger-bg { background: var(--gsm-ds-danger-soft); }
+.status-info-bg { background: var(--gsm-ds-info-soft); }
+
+/* Motion and sizing should remain predictable across themes and devices. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
