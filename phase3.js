@@ -68,17 +68,58 @@ function saveEmployee(){
 function parseCsv(text){
  const rows=[];let row=[],v='',q=false;for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'&&q&&text[i+1]==='"'){v+='"';i++;}else if(c==='"')q=!q;else if(c===','&&!q){row.push(v);v='';}else if((c==='\n'||c==='\r')&&!q){if(c==='\r'&&text[i+1]==='\n')i++;row.push(v);if(row.some(x=>x.trim()))rows.push(row);row=[];v='';}else v+=c;}row.push(v);if(row.some(x=>x.trim()))rows.push(row);return rows;
 }
+async function loadSheetJs(){
+ if(window.XLSX)return window.XLSX;
+ await new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';sc.onload=resolve;sc.onerror=()=>reject(new Error('Excel reader unavailable'));document.head.append(sc);});
+ return window.XLSX;
+}
+async function employeeImportRows(file){
+ const ext=(file.name.split('.').pop()||'').toLowerCase();
+ if(ext==='csv')return parseCsv(await file.text());
+ if(ext==='xlsx'||ext==='xls'){
+  const XLSX=await loadSheetJs(),book=XLSX.read(await file.arrayBuffer(),{type:'array'}),sheet=book.Sheets[book.SheetNames[0]];
+  return XLSX.utils.sheet_to_json(sheet,{header:1,defval:'',raw:false});
+ }
+ if(ext==='pdf'||file.type==='application/pdf'){
+  const lib=await loadPdfJs(),pdf=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise,all=[];
+  for(let i=1;i<=Math.min(pdf.numPages,20);i++){
+   const page=await pdf.getPage(i),tc=await page.getTextContent(),items=tc.items.filter(x=>x.str&&x.str.trim()).map(x=>({text:x.str.trim(),x:x.transform[4],y:x.transform[5]})).sort((a,b)=>b.y-a.y||a.x-b.x);
+   const lines=[];items.forEach(it=>{let line=lines.find(x=>Math.abs(x.y-it.y)<4);if(!line){line={y:it.y,parts:[]};lines.push(line);}line.parts.push(it);});
+   lines.sort((a,b)=>b.y-a.y).forEach(line=>{const text=line.parts.sort((a,b)=>a.x-b.x).map(x=>x.text).join(' ').replace(/\s+/g,' ').trim();if(text)all.push([text]);});
+  }
+  return all;
+ }
+ throw new Error('Use a CSV, Excel (.xlsx/.xls), or PDF file.');
+}
 async function importCsv(file){
- const status=$('p3CsvStatus');try{const rows=parseCsv(await file.text());if(rows.length<2){status.textContent='No employee rows found.';return;}
-  const heads=rows.shift().map(x=>x.trim().toLowerCase()),idx=(...k)=>heads.findIndex(x=>k.includes(x)),ni=idx('name','employee','employee name','associate'),di=idx('department','dept','departments'),pi=idx('phone','phone number','mobile');
-  if(ni<0){status.textContent='CSV needs a Name or Employee column.';return;}
-  let added=0,updated=0;
-  rows.forEach(r=>{const name=(r[ni]||'').trim();if(!name)return;const ds=di<0?[]:String(r[di]||'').split(/[;|]/).map(x=>x.trim()).filter(Boolean),phone=pi<0?'':String(r[pi]||'').trim();let p=find(name)||similar(name);
-   if(p){if(confirm(name+' may match '+p.name+'. Update that existing profile?')){p.phone=phone||p.phone;p.departments=[...new Set((p.departments||[]).concat(ds))];updated++;}else if(confirm('Create a separate profile for '+name+'?')){state.employeeDirectory.push({id:'emp-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),name,phone,departments:ds});added++;}}
-   else if(confirm('Add '+name+' to the employee directory?')){state.employeeDirectory.push({id:'emp-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),name,phone,departments:ds});added++;}
+ const status=$('p3CsvStatus');status.textContent='Reading file…';
+ try{
+  const rows=await employeeImportRows(file);if(rows.length<1){status.textContent='No employee rows found.';return;}
+  const first=(rows[0]||[]).map(x=>String(x||'').trim().toLowerCase()),hasHeader=first.some(x=>['name','employee','employee name','associate'].includes(x));
+  const headers=hasHeader?first:[],data=hasHeader?rows.slice(1):rows;
+  const parsed=data.map(row=>{
+   const cells=Array.isArray(row)?row.map(x=>String(x??'').trim()):[String(row||'').trim()];
+   if(headers.length){
+    const ix=(...keys)=>headers.findIndex(h=>keys.includes(h)),ni=ix('name','employee','employee name','associate'),di=ix('department','dept','departments'),pi=ix('phone','phone number','mobile');
+    if(ni>=0)return {name:cells[ni]||'',departments:di<0?[]:String(cells[di]||'').split(/[;|/]/).map(x=>x.trim()).filter(Boolean),phone:pi<0?'':cells[pi]||''};
+   }
+   const raw=cells.join(' ').trim(),phone=(raw.match(/(?:\+?1[\s.-]?)?(?:\(?\d{3}\)?[\s.-]?)\d{3}[\s.-]?\d{4}/)||[])[0]||'',without=phone?raw.replace(phone,' ').trim():raw;
+   const parts=without.split(/\s{2,}|[,;|\t]/).map(x=>x.trim()).filter(Boolean);
+   return {name:parts[0]||'',departments:parts[1]?[parts[1]]:[],phone};
+  }).filter(x=>x.name);
+  if(!parsed.length){status.textContent='No employee names could be identified. Use a Name column in the file.';return;}
+  let added=0,updated=0,skipped=0;
+  parsed.forEach(item=>{
+   const match=find(item.name)||similar(item.name);
+   if(match){
+    if(confirm(item.name+' may match '+match.name+'. Update that existing profile?')){match.phone=item.phone||match.phone;match.departments=[...new Set((match.departments||[]).concat(item.departments))];updated++;}
+    else if(confirm('Create a separate profile for '+item.name+'?')){state.employeeDirectory.push({id:'emp-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),...item});added++;}
+    else skipped++;
+   }else if(confirm('Add '+item.name+' to the employee directory?')){state.employeeDirectory.push({id:'emp-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),...item});added++;}
+   else skipped++;
   });
-  save();render();status.textContent='Added '+added+' employee(s); updated '+updated+' existing profile(s).';$('p3EmployeeCsv').value='';
- }catch(e){status.textContent='Could not read this CSV file.';}
+  save();render();status.textContent='Added '+added+' employee(s); updated '+updated+' existing profile(s); skipped '+skipped+'.';$('p3EmployeeCsv').value='';
+ }catch(e){status.textContent='Could not read this file: '+(e.message||'unsupported format');}
 }
 function install(){
  migrate();
@@ -89,7 +130,7 @@ function install(){
  }
  ['employeeDays','employeeAvailableFrom','employeeAvailableTo','employeeAvailabilityNotes'].forEach(id=>{document.querySelectorAll('[name="'+id+'"],#'+id).forEach(el=>{const wrap=el.closest('.availability-days')||el.closest('.grid')||el.closest('label')||el;wrap.style.display='none';});});
  const oldAvailLabel=document.querySelector('label[for="employeeAvailabilityNotes"]');if(oldAvailLabel)oldAvailLabel.style.display='none';
- if(card&&!$('p3CsvWrap')){const w=document.createElement('div');w.id='p3CsvWrap';w.style.cssText='margin-top:14px;padding-top:12px;border-top:1px solid var(--line)';w.innerHTML='<strong>Import employee list</strong><p class="small muted">CSV columns: Name, Department, Phone. Each new employee and possible name match will be confirmed before saving.</p><input id="p3EmployeeCsv" type="file" accept=".csv,text/csv"><div class="small" id="p3CsvStatus" aria-live="polite"></div>';card.append(w);$('p3EmployeeCsv').addEventListener('change',e=>{if(e.target.files[0])importCsv(e.target.files[0]);});}
+ if(card&&!$('p3CsvWrap')){const w=document.createElement('div');w.id='p3CsvWrap';w.style.cssText='margin-top:14px;padding-top:12px;border-top:1px solid var(--line)';w.innerHTML='<strong>Import employee list</strong><p class="small muted">Supports CSV, Excel (.xlsx/.xls), and text-based PDF lists. Use Name, Department, and Phone columns when available.</p><input id="p3EmployeeCsv" type="file" accept=".csv,.xlsx,.xls,.pdf,text/csv,application/pdf"><div class="small" id="p3CsvStatus" aria-live="polite"></div>';card.append(w);$('p3EmployeeCsv').addEventListener('change',e=>{if(e.target.files[0])importCsv(e.target.files[0]);});}
  $('showEmployeeForm').onclick=()=>{editing=null;open(null);};$('cancelEmployeeEdit').onclick=close;$('saveEmployeeProfile').onclick=saveEmployee;
  if(typeof renderEmployeeDirectory==='function')renderEmployeeDirectory=render;
  render();
