@@ -78,9 +78,9 @@ function p3bRenderRoster(day){
    const section=document.createElement('details');section.open=true;section.style.margin='10px 0';
    const summary=document.createElement('summary');summary.style.cssText='font-weight:800;background:var(--soft);padding:11px;border-radius:9px;cursor:pointer';summary.textContent=dept+' · '+new Set(regular.map(p=>norm(disp(p.name)))).size+' scheduled';section.append(summary);
    const stats=document.createElement('div');stats.className='grid';stats.style.cssText='grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px';
-   const scheduledCount=new Set(regular.map(p=>norm(disp(p.name)))).size;
+   const scheduledCount=new Set(regular.filter(p=>p.shifts.some(sh=>sh.t)).map(p=>norm(disp(p.name)))).size;
    const workingCount=new Set(regular.filter(p=>!called(p.name)&&working(p.shifts.filter(sh=>sh.assignmentType!=='staffing-credit'))).map(p=>norm(disp(p.name)))).size;
-   const availableNames=new Set(regular.filter(p=>p.assignmentType!=='staffing-credit'&&!p.shifts.every(sh=>sh.assignmentType==='staffing-credit')&&!called(p.name)).map(p=>norm(disp(p.name))));coverageNames.forEach(n=>availableNames.add(n));const available=availableNames.size;
+   const availableNames=new Set(regular.filter(p=>p.shifts.some(sh=>sh.t)&&p.assignmentType!=='staffing-credit'&&!p.shifts.every(sh=>sh.assignmentType==='staffing-credit')&&!called(p.name)).map(p=>norm(disp(p.name))));coverageNames.forEach(n=>availableNames.add(n));const available=availableNames.size;
    [['Scheduled',scheduledCount],['Called in',new Set(out.map(p=>norm(disp(p.name)))).size],['Available',available],['Working',workingCount]].forEach(([label,value])=>{const box=document.createElement('div');box.className='metric';const l=document.createElement('div');l.className='muted';l.textContent=label;const v=document.createElement('div');v.className='value';v.textContent=String(value);box.append(l,v);stats.append(box);});section.append(stats);
    const next=regular.filter(p=>!called(p.name)).map(p=>nextArrival(p.shifts.filter(sh=>sh.assignmentType!=='staffing-credit'))).filter(Boolean).sort((a,b)=>timeToMin(a)-timeToMin(b))[0]||'—';
    const nx=document.createElement('div');nx.className='small';nx.style.margin='5px 0 8px';nx.textContent='Next arrival: '+next;section.append(nx);
@@ -129,9 +129,9 @@ function peakStaffing(members,day){
   const name=norm(disp(p.name));if(!name)return;
   const exception=day===dayNow()&&(state.callIns||[]).find(x=>norm(disp(x.name))===name&&x.status!=='resolved'&&(x.type==='no-show'||x.type==='late'||x.type==='sick'||x.type==='personal'||x.type==='emergency'||x.type==='transportation'||x.type==='other'));
   if(exception&&(exception.type!=='late'||!exception.arrived))return;
-  unique.add(name);
   const spans=(p.shifts||[]).map(x=>range(x.t)).filter(Boolean).map(r=>({start:r.start,end:r.end<=r.start?r.end+1440:r.end}));
-  if(spans.length)intervals.set(name,[...(intervals.get(name)||[]),...spans]);
+  if(!spans.length)return;
+  unique.add(name);intervals.set(name,[...(intervals.get(name)||[]),...spans]);
  });
  if(!unique.size)return 0;
  if(!intervals.size)return unique.size;
