@@ -180,6 +180,7 @@ async function importPdf(){
  catch(e){status.textContent='Could not read this PDF. Connect to the internet and try again. '+(e.message||'');}
  finally{btn.disabled=false;}
 }
+async function pruneOldSchedules(){const prev=weekStartOf(new Date());prev.setDate(prev.getDate()-7);const min=ymd(prev);let changed=false;for(const rec of schedules.slice()){const ds=rec.grid?.dates||[rec.date].filter(Boolean);if(ds.length&&ds.every(d=>d<min)){await dbDel(rec.id);changed=true;}}if(changed)await loadSchedules();}
 function install(){
  const input=$('schedFile');if(input)input.accept='application/pdf';
  const lab=document.querySelector('label[for="schedFile"]');if(lab)lab.textContent='Weekly schedule PDF';
@@ -191,7 +192,7 @@ function install(){
  $('schedImport').onclick=importPdf;
  const oldRoster=renderRoster;renderRoster=p3bRenderRoster;
  const oldSchedules=renderSchedules;renderSchedules=function(){oldSchedules();p3bWeekly();p3bSettings();};
- renderSchedules();
+ renderSchedules();pruneOldSchedules();
 }
 install();
 })();
