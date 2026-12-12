@@ -12,8 +12,9 @@ function rosterForDay(date){
  const rec=recs[0],order=[],groups={};
  (rec.grid.rows||[]).forEach(row=>{
   const shifts=row.shifts?.[date];if(!shifts?.length)return;
-  const byDept=new Map();shifts.forEach(sh=>{const dept=sh.dept||row.dept||'Unassigned';if(!byDept.has(dept))byDept.set(dept,[]);byDept.get(dept).push(sh);});
+  const byDept=new Map(),homeRefs=[];shifts.forEach(sh=>{const dept=sh.dept||row.dept||'Unassigned';if(!byDept.has(dept))byDept.set(dept,[]);byDept.get(dept).push(sh);if(row.dept&&dept!==row.dept)homeRefs.push(sh);});
   byDept.forEach((items,dept)=>{if(!groups[dept]){groups[dept]=[];order.push(dept);}groups[dept].push({name:row.name,job:row.job||'',shifts:items,dept,isCoverage:!!row.isCoverage,row,assignmentType:items.every(x=>x.assignmentType==='staffing-credit')?'staffing-credit':'working'});});
+  if(homeRefs.length&&row.dept){if(!groups[row.dept]){groups[row.dept]=[];order.push(row.dept);}groups[row.dept].push({name:row.name,job:row.job||'',shifts:homeRefs.map(sh=>({...sh,sourceDept:sh.dept,dept:row.dept,assignmentType:'working'})),dept:row.dept,isCoverage:false,row,isHomeReference:true,assignmentType:'working'});}
  });
  const prevDate=new Date(date+'T12:00:00');prevDate.setDate(prevDate.getDate()-1);const prevKey=ymd(prevDate);
  const prevRec=schedules.filter(x=>x.grid?.dates?.includes(prevKey)).sort((a,b)=>String(b.created).localeCompare(String(a.created)))[0];
