@@ -25,6 +25,8 @@ assert(/\.metric[\s\S]*?color:\s*var\(--gsm-ds-text\)\s*!important/.test(css), "
 assert(/\.metric[\s\S]*?color:\s*var\(--gsm-ds-text-muted\)\s*!important/.test(css), "Metric secondary-text contract is missing.");
 
 
+assert(css.includes(".task-item") && css.includes(".callin-entry") && css.includes(".department-status-row"), "Shared task, attendance, and department component rules are missing.");
+
 const contrastCases = [
   ["store light", "#5d6a61", "#eef4ef"],
   ["store dark", "#9bafa1", "#1d2b22"],
