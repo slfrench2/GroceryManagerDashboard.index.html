@@ -1513,6 +1513,112 @@ html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) #gs
  color:#f7f5fb!important;opacity:1!important;text-shadow:none!important;
 }
 </style>
+
+<style id="gsm-dashboard-wide-text-contrast">
+/* Dashboard-wide contrast correction: semantic text must never inherit a dark accent
+   on a dark surface. Preserve accent colors for icons, borders and active indicators. */
+html[data-theme="dark"]{
+  --gsm-readable-ink:#f4f5f8;
+  --gsm-readable-muted:#c0c2cf;
+}
+html[data-theme="dark"] .metric .value,
+html[data-theme="dark"] .snapshot-metrics .value,
+html[data-theme="dark"] .gsm-dept-stat strong,
+html[data-theme="dark"] .gsm-dept-stat-link strong,
+html[data-theme="dark"] .gsm-dept-card strong,
+html[data-theme="dark"] .reference-section-title h2,
+html[data-theme="dark"] .section-title,
+html[data-theme="dark"] .gsm-dept-reference-section h2,
+html[data-theme="dark"] .gsm-dept-reference-section h3,
+html[data-theme="dark"] #departmentManagement h2,
+html[data-theme="dark"] #departmentManagement h3,
+html[data-theme="dark"] #gsmDepartmentDetail h2,
+html[data-theme="dark"] #gsmDepartmentDetail h3,
+html[data-theme="dark"] .home-dashboard-main .section-kicker,
+html[data-theme="dark"] .home-dashboard-main .section-symbol,
+html[data-theme="dark"] #workspaceAlertCenter h2,
+html[data-theme="dark"] #workspaceActivityCard h2{
+  color:var(--gsm-readable-ink)!important;
+  -webkit-text-fill-color:var(--gsm-readable-ink)!important;
+  text-shadow:none!important;
+}
+html[data-theme="dark"] .metric .muted,
+html[data-theme="dark"] .snapshot-metrics .metric .muted,
+html[data-theme="dark"] .gsm-dept-stat-link span,
+html[data-theme="dark"] .gsm-dept-card .muted,
+html[data-theme="dark"] #departmentManagement .muted,
+html[data-theme="dark"] #gsmDepartmentDetail .muted,
+html[data-theme="dark"] #gsmDepartmentDetail small,
+html[data-theme="dark"] .home-dashboard-main .muted,
+html[data-theme="dark"] .workspace-alert-row,
+html[data-theme="dark"] .workspace-activity{
+  color:var(--gsm-readable-muted)!important;
+  -webkit-text-fill-color:var(--gsm-readable-muted)!important;
+}
+/* Light themes: dark text on the themed pale cards; avoid legacy dark metric tiles. */
+html[data-theme="light"] .home-dashboard-main .metric,
+html[data-theme="light"] #storeSnapshot .snapshot-metrics .metric,
+html[data-theme="light"] #departmentManagement .gsm-dept-stat,
+html[data-theme="light"] #departmentManagement .gsm-dept-card,
+html[data-theme="light"] #departmentManagement .gsm-dept-stat-link{
+  background:linear-gradient(145deg,var(--theme-surface,var(--soft,#f3f7f3)),var(--theme-card,var(--card,#fff)))!important;
+  color:var(--ink)!important;
+  border-color:var(--line)!important;
+}
+html[data-theme="light"] .home-dashboard-main .metric .value,
+html[data-theme="light"] #storeSnapshot .snapshot-metrics .value,
+html[data-theme="light"] #departmentManagement .gsm-dept-stat strong,
+html[data-theme="light"] #departmentManagement .gsm-dept-stat-link strong,
+html[data-theme="light"] #departmentManagement .gsm-dept-card strong{
+  color:var(--ink)!important;
+  -webkit-text-fill-color:var(--ink)!important;
+  text-shadow:none!important;
+}
+html[data-theme="light"] .home-dashboard-main .metric .muted,
+html[data-theme="light"] #storeSnapshot .snapshot-metrics .metric .muted,
+html[data-theme="light"] #departmentManagement .gsm-dept-stat-link span,
+html[data-theme="light"] #departmentManagement .gsm-dept-card .muted{
+  color:var(--muted)!important;
+  -webkit-text-fill-color:var(--muted)!important;
+}
+/* Shared empty-state / informational panels use the active palette, not legacy charcoal. */
+html[data-theme="light"] .gsm-dept-reference-section,
+html[data-theme="light"] #departmentManagement .gsm-dept-reference-section,
+html[data-theme="light"] .workspace-alert-row,
+html[data-theme="light"] .workspace-activity{
+  background:var(--theme-surface,var(--soft,#f3f7f3))!important;
+  color:var(--ink)!important;
+  border-color:var(--line)!important;
+}
+html[data-theme="light"] .gsm-dept-reference-section *,
+html[data-theme="light"] #departmentManagement .gsm-dept-reference-section *,
+html[data-theme="light"] .workspace-alert-row *,
+html[data-theme="light"] .workspace-activity *{
+  color:var(--ink)!important;
+  -webkit-text-fill-color:var(--ink)!important;
+}
+html[data-theme="dark"] .gsm-dept-reference-section,
+html[data-theme="dark"] #departmentManagement .gsm-dept-reference-section,
+html[data-theme="dark"] .workspace-alert-row,
+html[data-theme="dark"] .workspace-activity{
+  color:var(--gsm-readable-ink)!important;
+}
+html[data-theme="dark"] .gsm-dept-reference-section *,
+html[data-theme="dark"] #departmentManagement .gsm-dept-reference-section *,
+html[data-theme="dark"] .workspace-alert-row *,
+html[data-theme="dark"] .workspace-activity *{
+  color:var(--gsm-readable-ink)!important;
+  -webkit-text-fill-color:var(--gsm-readable-ink)!important;
+}
+/* Do not override the deliberate foreground/background pairing on action buttons. */
+html[data-theme="dark"] button.primary,
+html[data-theme="light"] button.primary,
+html[data-theme="dark"] .nav button.active,
+html[data-theme="light"] .nav button.active{
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
+</style>
+
 </head>
 <body>
 <header class="manager-header"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M5 9h8l6 34h31l7-24H17M23 50a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm25 0a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM21 25h34M23 34h29" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="brand-copy"><h1>Grocery Store Manager</h1><div class="brand-subtitle">Store Operations Dashboard</div><div class="header-meta"><span id="todayDate"></span><span id="currentTime"></span></div></div><button type="button" class="gsm-help-button" id="gsmQuickHelp" aria-label="Help and quick answers" title="Help">?</button><span class="store-status" title="Dashboard ready" aria-label="Dashboard ready"></span></header>
