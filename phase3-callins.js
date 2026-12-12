@@ -45,11 +45,11 @@ function ensureHistory(){
 function snapshot(){
  const list=$('.gsm-daily-snapshot-list');if(!list)return;
  const items=(state.callIns||[]).filter(x=>x.status!=='resolved');
- let b=$('gsmP3SnapshotCallins');
- if(!items.length){b?.remove();return;}
- if(!b){b=document.createElement('button');b.id='gsmP3SnapshotCallins';b.type='button';b.onclick=()=>goTab('callins');b.innerHTML='<span class="gsm-daily-icon">☎</span><span><strong>Attendance Exceptions</strong><small id="gsmP3SnapshotCallinDetail"></small></span><span>›</span>';list.append(b);}
- const detail=$('gsmP3SnapshotCallinDetail'),uncovered=items.filter(x=>x.type!=='late'&&!x.replacementName).length;
- if(detail)detail.textContent=items.length+' exception(s) · '+uncovered+' needing coverage';
+ let box=$('gsmP3SnapshotCallins');
+ if(!items.length){box?.remove();return;}
+ if(!box){box=document.createElement('details');box.id='gsmP3SnapshotCallins';box.style.cssText='padding:10px;border:1px solid var(--line);border-radius:10px;margin:6px 0';const summary=document.createElement('summary');summary.style.cssText='font-weight:700;cursor:pointer';summary.id='gsmP3SnapshotCallinSummary';box.append(summary);const content=document.createElement('div');content.id='gsmP3SnapshotCallinDetail';content.style.marginTop='8px';box.append(content);list.append(box);}
+ const summary=$('gsmP3SnapshotCallinSummary');if(summary)summary.textContent='Attendance Exceptions · '+items.length;
+ const detail=$('gsmP3SnapshotCallinDetail');if(detail){detail.innerHTML='';items.forEach(x=>{const btn=document.createElement('button');btn.type='button';btn.className='secondary';btn.style.cssText='display:block;width:100%;text-align:left;margin:4px 0';btn.textContent=x.name+' · '+(CALLIN_LABEL[x.type]||x.type);btn.onclick=()=>goTab('callins');detail.append(btn);});}
 }
 function coverageCard(root,entry){
  if(root.querySelector('[data-p3-coverage="'+entry.id+'"]'))return;const box=document.createElement('div');box.className='callin-entry';box.dataset.p3Coverage=entry.id;box.style.borderLeft='4px solid var(--green)';
