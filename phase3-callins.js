@@ -129,7 +129,7 @@ function directButtons(){
  renderCoverageOnRoster();
 }
 function setupForm(){
- fillCallinEmployees=function(){const sel=$('callinEmployee');if(!sel)return;const prev=sel.value;sel.innerHTML='';const add=(v,t)=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.append(o);};add('','Select an employee…');(state.employeeDirectory||[]).slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(p=>add('emp:'+p.id,p.name));sel.value=[...sel.options].some(o=>o.value===prev)?prev:'';};
+ fillCallinEmployees=function(){const sel=$('callinEmployee');if(!sel)return;const prev=sel.value;sel.innerHTML='';const add=(v,t)=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.append(o);};add('','Select an employee…');(state.employeeDirectory||[]).filter(p=>!p.archivedAt).slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(p=>add('emp:'+p.id,p.name));sel.value=[...sel.options].some(o=>o.value===prev)?prev:'';};
  if($('callinName'))$('callinName').style.display='none';
  const type=$('callinType');if(type){type.innerHTML='<option value="sick">Call-In · Sick</option><option value="personal">Call-In · Personal</option><option value="emergency">Call-In · Emergency</option><option value="transportation">Call-In · Transportation</option><option value="other">Call-In · Other</option><option value="late">Late Arrival</option><option value="no-show">No-Show</option>';const label=document.querySelector('label[for="callinType"]');if(label)label.textContent='Reason';}
  const notesLabel=document.querySelector('label[for="callinReason"]');if(notesLabel)notesLabel.textContent='Manager notes (optional)';
