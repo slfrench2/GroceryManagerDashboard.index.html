@@ -3979,7 +3979,7 @@ footer{position:static!important;left:auto!important;right:auto!important;bottom
   criteria.forEach((_,i)=>$('gsmWalkItem'+i).onchange=e=>{active.items[i]=e.target.checked;persist();renderWalkEditor(d);});
   $('gsmWalkScore').onchange=e=>{active.score=e.target.value;persist();};$('gsmWalkNotes').oninput=e=>{active.notes=e.target.value;saveOnly();};$('gsmWalkPhotos').onchange=async e=>{for(const file of Array.from(e.target.files||[])){if(!file.type.startsWith('image/'))continue;try{const dataUrl=await compressPhoto(file);active.photos=active.photos||[];active.photos.push({data:dataUrl,caption:'',addedAt:new Date().toISOString()});}catch(err){alert('Could not process one of the selected photos.');}}persist();renderWalkEditor(d);};root.querySelectorAll('[data-photo-caption]').forEach(inp=>inp.onchange=()=>{active.photos[Number(inp.dataset.photoCaption)].caption=inp.value;saveOnly();});root.querySelectorAll('[data-photo-remove]').forEach(btn=>btn.onclick=()=>{active.photos.splice(Number(btn.dataset.photoRemove),1);persist();renderWalkEditor(d);});
   $('gsmWalkSave').onclick=()=>{active.notes=$('gsmWalkNotes').value;active.score=$('gsmWalkScore').value;persist();};
-  $('gsmWalkComplete').onclick=()=>{active.notes=$('gsmWalkNotes').value;active.score=$('gsmWalkScore').value;if(active.deep&&!active.score){alert('Choose an overall score before completing the Deep Inspection.');return;}const flagged=criteria.filter((_,i)=>active.items[i]);if(flagged.length&&!confirm('You marked '+flagged.length+' categories as needing attention. Create issues from these findings now?')){if(!confirm('Complete this inspection without creating issues from the flagged findings?'))return;}else flagged.forEach(title=>{const note=prompt('Issue details for: '+title,title);if(note!==null)d.issues.push({id:'i'+Date.now()+Math.random(),title,description:note,priority:/sanitation|cleanliness/i.test(title)?'Critical':/stock|out/i.test(title)?'High':'Normal',status:'Open',createdAt:new Date().toISOString(),source:active.deep?'Deep Inspection':'Quick Walk',inspectionId:active.id,photos:active.photos||[]});});if(!active.deep&&flagged.length)createQuickWalkTaskDrafts(d,active,flagged);active.completed=true;active.completedAt=new Date().toISOString();if(active.deep){const weeks=Number(active.score)<=2?1:Number(active.score)===3?2:Number(active.score)===4?4:6;const next=new Date();next.setDate(next.getDate()+weeks*7);d.nextDeepDue=next.toISOString().slice(0,10);active.nextRecommendedDate=d.nextDeepDue;}persist();renderDetail();};
+  $('gsmWalkComplete').onclick=()=>{active.notes=$('gsmWalkNotes').value;active.score=$('gsmWalkScore').value;if(active.deep&&!active.score){alert('Choose an overall score before completing the Deep Inspection.');return;}const flagged=criteria.filter((_,i)=>active.items[i]);if(flagged.length)recordWalkFindings(d,active,flagged);active.completed=true;active.completedAt=new Date().toISOString();if(active.deep){const weeks=Number(active.score)<=2?1:Number(active.score)===3?2:Number(active.score)===4?4:6;const next=new Date();next.setDate(next.getDate()+weeks*7);d.nextDeepDue=next.toISOString().slice(0,10);active.nextRecommendedDate=d.nextDeepDue;}persist();renderDetail();};
  }
  function saveOnly(){try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){alert('Storage is full. Remove some saved photos or export a backup before continuing.');}}
   function compressPhoto(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=reject;reader.onload=()=>{const img=new Image();img.onerror=reject;img.onload=()=>{const max=1200,scale=Math.min(1,max/Math.max(img.width,img.height)),canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);resolve(canvas.toDataURL('image/jpeg',0.78));};img.src=reader.result;};reader.readAsDataURL(file);});}
@@ -4008,22 +4008,53 @@ footer{position:static!important;left:auto!important;right:auto!important;bottom
    }).map(person=>person.name);
   }catch(e){console.warn('Could not read scheduled department associates',e);return [];}
  }
- function createQuickWalkTaskDrafts(d,walk,flagged){
-  if(walk.taskDraftsGenerated)return;
-  const date=walk.date||today(),scheduled=scheduledAssociatesForDepartment(d,date),drafts=[];
-  const add=(title,category,priority)=>drafts.push({id:'qwd'+Date.now()+Math.random().toString(36).slice(2,7),title,category,priority,assignedTo:scheduled.length===1?scheduled[0]:'',selected:true});
-  flagged.forEach(item=>{
-   const key=String(item).toLowerCase();
-   if(key.includes('low stock')||key.includes('out-of-stock'))add('Fill low-stock and empty shelf sections; report any items that cannot be replenished.','Stocking','High');
-   else if(key.includes('freshness')||key.includes('rotation')||key.includes('product quality'))add('Check product freshness and rotation; remove poor-quality products and report concerns.','Freshness','High');
-   else if(key.includes('cleanliness')||key.includes('sanitation'))add('Report the cleanliness or sanitation concern to the manager.','Reporting','High');
-   else if(key.includes('pricing'))add('Report the pricing or signing discrepancy to the manager.','Reporting','Normal');
-   else if(key.includes('shelf conditioning')||key.includes('facing'))add('Stock merchandise in the identified areas and report any shelf or placement issue to the manager.','Stocking','Normal');
-   else if(key.includes('displays')||key.includes('endcaps'))add('Report the display or endcap concern to the manager; do not change product placement.','Reporting','Normal');
-  });
-  walk.taskDrafts=drafts;walk.taskDraftsGenerated=true;
-  if(drafts.length)saveOnly();
+ function findingSeverity(title){
+  const k=String(title||'').toLowerCase();
+  if(k.includes('cleanliness')||k.includes('sanitation')||k.includes('food safety'))return 'Critical';
+  if(k.includes('low stock')||k.includes('out-of-stock')||k.includes('freshness')||k.includes('rotation')||k.includes('product quality')||k.includes('in-stock')||k.includes('replenishment'))return 'High';
+  if(k.includes('overall department readiness'))return 'Low';
+  return 'Medium';
  }
+ function findingTaskDetails(title){
+  const k=String(title||'').toLowerCase();
+  if(k.includes('low stock')||k.includes('out-of-stock')||k.includes('in-stock')||k.includes('replenishment'))return {title:'Fill low-stock and empty shelf sections; report any items that cannot be replenished.',category:'Stocking'};
+  if(k.includes('freshness')||k.includes('rotation')||k.includes('product quality'))return {title:'Check product freshness and rotation; remove poor-quality products and report concerns.',category:'Freshness'};
+  if(k.includes('cleanliness')||k.includes('sanitation')||k.includes('food safety'))return {title:'Address the cleanliness or sanitation concern and report completion to the manager.',category:'Reporting'};
+  return {title:'Review the walk finding and report the condition to the manager.',category:'Reporting'};
+ }
+ function normalizedFinding(title){return String(title||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();}
+ function recordWalkFindings(d,walk,flagged){
+  const date=walk.date||today(),scheduled=scheduledAssociatesForDepartment(d,date);
+  flagged.forEach(title=>{
+   const severity=findingSeverity(title),key=normalizedFinding(title);
+   let issue=d.issues.find(x=>x.status!=='Resolved'&&(x.findingKey===key||(x.source==='Quick Walk'&&normalizedFinding(x.title)===key)));
+   if(issue){
+    issue.occurrenceDates=Array.isArray(issue.occurrenceDates)?issue.occurrenceDates:[String(issue.createdAt||date).slice(0,10)];
+    if(!issue.occurrenceDates.includes(date))issue.occurrenceDates.push(date);
+    issue.lastSeenDate=date;issue.occurrenceCount=issue.occurrenceDates.length;issue.recurring=issue.occurrenceCount>1;issue.severity=severity;issue.priority=severity;
+    issue.inspectionIds=Array.isArray(issue.inspectionIds)?issue.inspectionIds:[];if(!issue.inspectionIds.includes(walk.id))issue.inspectionIds.push(walk.id);
+    if(!issue.photos?.length)issue.photos=walk.photos||[];
+   }else{
+    issue={id:'i'+Date.now()+Math.random().toString(36).slice(2,7),title:String(title),description:'Identified during '+(walk.deep?'Deep Inspection':'Quick Walk')+' on '+date+'.',priority:severity,severity,status:'Open',createdAt:new Date().toISOString(),source:'Quick Walk',inspectionId:walk.id,inspectionIds:[walk.id],findingKey:key,occurrenceDates:[date],lastSeenDate:date,occurrenceCount:1,photos:walk.photos||[]};
+    d.issues.push(issue);
+   }
+   issue.findingKey=key;
+   if(severity==='Critical'||severity==='High'){
+    let task=d.tasks.find(t=>t.walkIssueId===issue.id&&!t.done&&!t.archived);
+    if(!task){
+     const detail=findingTaskDetails(title);
+     task={id:'t'+Date.now()+Math.random().toString(36).slice(2,7),title:detail.title,done:false,createdAt:new Date().toISOString(),listDate:today(),source:'Quick Walk: '+date,priority:'High',minutes:0,category:detail.category,assignedTo:scheduled.length===1?scheduled[0]:'',walkIssueId:issue.id,issueId:issue.id,walkId:walk.id,findingKey:key,findingSeverity:severity,walkDate:date,occurrenceDates:[date]};
+     d.tasks.push(task);
+    }else{
+     task.occurrenceDates=Array.isArray(task.occurrenceDates)?task.occurrenceDates:[task.walkDate||date];
+     if(!task.occurrenceDates.includes(date))task.occurrenceDates.push(date);
+     task.lastSeenDate=date;task.walkId=walk.id;
+    }
+    issue.walkTaskId=task.id;issue.taskStatus=task.done?'Completed':'Open';
+   }else if(!issue.walkTaskId){issue.taskStatus='No task needed';}
+  });
+ }
+
  function renderTaskList(d){
   refreshRecurringSuggestions(d);
   const root=$('gsmDeptTasks');if(!root)return;
