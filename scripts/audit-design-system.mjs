@@ -54,7 +54,8 @@ const primaryContrastCases = [
   ["gold light", "#393326", "#eee4cc"], ["gold dark", "#fff5df", "#30291d"],
   ["arctic light", "#203b59", "#dcecf9"], ["arctic dark", "#eff7ff", "#263e55"],
 ];
-\nfunction luminance(hex) {
+
+function luminance(hex) {
   const values = hex.slice(1).match(/../g).map(value => parseInt(value, 16) / 255);
   const linear = values.map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4);
   return .2126 * linear[0] + .7152 * linear[1] + .0722 * linear[2];
