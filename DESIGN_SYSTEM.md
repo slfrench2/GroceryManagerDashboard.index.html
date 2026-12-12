@@ -80,6 +80,9 @@ Before release, visually inspect every template in both modes at phone and deskt
 
 A static audit is not a substitute for browser rendering. Do not mark a visual QA item passed until it has been viewed at the relevant viewport and theme.
 
+## Legacy migration status
+The dashboard began with a large set of inline styles and theme-specific overrides. This foundation pass centralizes the shared component families most likely to produce inconsistent contrast (metrics, nested/empty panels, tasks, schedules, attendance, department status, menus, and closeout) and removes the known contradictory metric rules. It does not claim every historical color literal has been migrated: theme palette definitions, status colors, chart/report colors, and older feature-specific declarations remain in the legacy HTML. Do not bulk-replace these values. Migrate remaining feature styles by component family, preserving functional status and report/print styling, and remove superseded overrides as each family is converted.
+
 ## Change protocol
 1. Change the theme palette tokens, not individual component selectors.
 2. Preview the change across all eight templates and both modes.
