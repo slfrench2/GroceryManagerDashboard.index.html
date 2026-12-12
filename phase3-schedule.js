@@ -31,8 +31,9 @@ function called(name,day){return day===dayNow()&&(state.callIns||[]).find(x=>nor
 function overlap(person,day,roster){
  const mine=(person.shifts||[]).map(x=>range(x.t)).filter(Boolean);
  if(!mine.length)return false;
+ for(let i=0;i<mine.length;i++)for(let j=i+1;j<mine.length;j++)if(mine[i].start<mine[j].end&&mine[j].start<mine[i].end)return true;
  return roster.order.some(d=>(roster.groups[d]||[]).some(other=>{
-  if(other.row===person.row||norm(disp(other.name))!==norm(disp(person.name))||other.dept===person.dept)return false;
+  if(other.row===person.row||norm(disp(other.name))!==norm(disp(person.name)))return false;
   return (other.shifts||[]).some(sh=>{const r=range(sh.t);return r&&mine.some(m=>m.start<r.end&&r.start<m.end);});
  }));
 }
