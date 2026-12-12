@@ -1,0 +1,150 @@
+/* Phase 3C — Call-In Log, Replacement Suggestions, Coverage, Reporting */
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const norm=s=>String(s||'').toLowerCase().replace(/,/g,' ').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+const disp=s=>{const p=String(s||'').split(',');return p.length>1?(p.slice(1).join(' ').trim()+' '+p[0].trim()).replace(/\s+/g,' ').trim():String(s||'').trim();};
+const today=()=>ymd(new Date());
+function emp(name){return (state.employeeDirectory||[]).find(p=>norm(p.name)===norm(disp(name)))||null;}
+function shiftStart(sh){const m=String(sh||'').match(/(\d{1,2}):(\d{2})\s?([AP]M)/i);if(!m)return '';let h=Number(m[1])%12;if(m[3].toUpperCase()==='PM')h+=12;return String(h).padStart(2,'0')+':'+m[2];}
+function roster(){return rosterFor(today());}
+function currentCallin(name){return (state.callIns||[]).find(x=>norm(x.name)===norm(disp(name))&&x.type!=='tardy');}
+function candidates(entry){
+ const r=roster(),scheduled=new Map();
+ if(r)r.order.forEach(d=>(r.groups[d]||[]).forEach(p=>scheduled.set(norm(disp(p.name)),{p,dept:d})));
+ const start=entry.sched?timeToMin(entry.sched):99999,out=[];
+ (state.employeeDirectory||[]).forEach(p=>{
+  if(norm(p.name)===norm(entry.name)||currentCallin(p.name)||!(p.departments||[]).includes(entry.dept))return;
+  const found=scheduled.get(norm(p.name));
+  if(!found){out.push({name:p.name,label:'Not scheduled'});return;}
+  const other=minStart(found.p);
+  if(other<start)out.push({name:p.name,label:'Scheduled earlier · possible extension'});
+  else if(other>start)out.push({name:p.name,label:'Scheduled later · possible earlier start'});
+ });
+ return out;
+}
+function reassignTasks(entry){
+ try{
+  const key='gsmDepartmentManagementV1',data=JSON.parse(localStorage.getItem(key)||'{}');let changed=0;
+  (data.departments||[]).forEach(d=>(d.tasks||[]).forEach(t=>{
+   const assigned=norm(t.assignedTo||''),due=String(t.dueDate||t.listDate||t.createdAt||'').slice(0,10);
+   if(!t.done&&!t.archived&&assigned===norm(entry.name)&&(!due||due===today())){t.assignedTo='Entire Department';t.assignmentType='department';t.reassignedAfterCallIn=true;changed++;}
+  }));
+  if(changed)localStorage.setItem(key,JSON.stringify(data));
+ }catch(e){}
+}
+function ensureHistory(){
+ state.callInHistory=Array.isArray(state.callInHistory)?state.callInHistory:[];
+ const cutoff=new Date();cutoff.setDate(cutoff.getDate()-90);const key=ymd(cutoff);
+ state.callInHistory=state.callInHistory.filter(x=>String(x.date||'')>=key);
+}
+function snapshot(){
+ let list=$('.gsm-daily-snapshot-list');if(!list)return;
+ let b=$('gsmP3SnapshotCallins');
+ if(!b){b=document.createElement('button');b.id='gsmP3SnapshotCallins';b.type='button';b.onclick=()=>goTab('callins');b.innerHTML='<span class="gsm-daily-icon">☎</span><span><strong>Employee Call-Ins</strong><small id="gsmP3SnapshotCallinDetail">View today’s call-ins</small></span><span>›</span>';list.append(b);}
+ const items=state.callIns||[],by={};items.forEach(x=>{const d=x.dept||'Unassigned';by[d]=(by[d]||0)+1;});
+ const detail=$('gsmP3SnapshotCallinDetail');if(detail)detail.textContent=items.length?items.length+' today · '+Object.keys(by).map(d=>d+' '+by[d]).join(', '):'No call-ins today';
+}
+function coverageCard(root,entry){
+ const box=document.createElement('div');box.className='callin-entry';box.style.borderLeft='4px solid var(--green)';
+ const strong=document.createElement('strong');strong.textContent=entry.replacementName+' · Covering';box.append(strong);
+ const line=document.createElement('div');line.className='line';line.textContent='Covering '+entry.name+(entry.sched?' · '+fmt12(entry.sched)+' shift':'');box.append(line);root.append(box);
+}
+function renderCoverageOnRoster(){
+ const root=$('dailyRoster');if(!root||!root.children.length)return;
+ (state.callIns||[]).filter(x=>x.replacementName&&!x.coverageUpdated).forEach(entry=>{
+  const heads=[...root.querySelectorAll('h3')],head=heads.find(h=>h.textContent===entry.dept);
+  if(head)coverageCard(root,entry);
+ });
+}
+function renderCallins(){
+ const root=$('callinList');if(!root)return;
+ fillCallinEmployees();const list=state.callIns||[];
+ $('callinAbsent').textContent=String(list.length);$('callinNcns').textContent='0';$('callinTardy').textContent='0';$('callinCount').textContent=list.length+' today';
+ const tab=document.querySelector('.nav button[data-tab="callins"]');if(tab)tab.textContent='Call-ins'+(list.length?' ('+list.length+')':'');
+ root.innerHTML='';
+ if(!list.length){root.innerHTML='<p class="muted">No call-ins logged today.</p>';snapshot();return;}
+ list.forEach(entry=>{
+  const card=document.createElement('div');card.className='callin-entry';const top=document.createElement('div');top.className='row';
+  const name=document.createElement('strong');name.textContent=entry.name;top.append(name);
+  const badge=document.createElement('span');badge.className='pill bad';badge.textContent=CALLIN_LABEL[entry.type]||entry.type;top.append(badge);
+  const del=document.createElement('button');del.type='button';del.className='secondary danger';del.textContent='×';del.onclick=()=>{if(!confirm('Delete this call-in record?'))return;state.callIns=state.callIns.filter(x=>x.id!==entry.id);save();renderCallins();renderSchedules();};top.append(del);card.append(top);
+  const meta=document.createElement('div');meta.className='line';meta.textContent=(entry.dept||'Department not specified')+' · Scheduled '+(entry.sched?fmt12(entry.sched):'shift unavailable')+' · Reported '+(entry.time||entry.logged||'');card.append(meta);
+  if(entry.replacementName){const c=document.createElement('div');c.className='line';c.innerHTML='Covering: <strong>'+String(entry.replacementName).replace(/[&<>"']/g,'')+'</strong>'+(entry.coverageUpdated?' · Schedule updated':'');card.append(c);}
+  else{
+   const options=candidates(entry);
+   if(options.length){
+    const label=document.createElement('label');label.textContent='Suggested replacement';const select=document.createElement('select');select.innerHTML='<option value="">Choose an associate…</option>';
+    options.forEach(x=>{const o=document.createElement('option');o.value=x.name;o.textContent=x.name+' · '+x.label;select.append(o);});label.append(select);card.append(label);
+    const assign=document.createElement('button');assign.type='button';assign.className='secondary';assign.textContent='Assign replacement';assign.onclick=async()=>{
+     if(!select.value){alert('Choose a replacement first.');return;}
+     entry.replacementName=select.value;
+     entry.coverageUpdated=confirm('Update '+select.value+"'s schedule to cover this shift?");
+     if(entry.coverageUpdated){
+      const rec=roster()?.rec,original=(rec?.grid?.rows||[]).find(x=>norm(disp(x.name))===norm(entry.name)&&x.dept===entry.dept),shift=original?.shifts?.[today()]?.[0];
+      if(rec&&shift){rec.grid.rows.push({name:select.value,dept:entry.dept,job:'',shifts:{[today()]:[{t:shift.t,x:false,desc:'Covering for '+entry.name}]},isCoverage:true,coverageFor:entry.name});await dbPut(rec);}
+     }
+     save();renderCallins();await loadSchedules();renderCoverageOnRoster();snapshot();
+    };card.append(assign);
+   }else{const empty=document.createElement('div');empty.className='small muted';empty.textContent='No potential replacement found in this department.';card.append(empty);}
+  }
+  root.append(card);
+ });
+ snapshot();
+}
+function addCallin(){
+ const v=$('callinEmployee').value,p=(state.employeeDirectory||[]).find(x=>'emp:'+x.id===v);
+ const name=p?.name||$('callinName').value.trim();if(!name){alert('Select an employee.');return;}
+ const type=$('callinType').value,dept=$('callinDept').value.trim(),entry={id:'p3ci-'+Date.now(),name,type,dept,sched:$('callinSched').value,arrived:'',reason:CALLIN_LABEL[type]||type,coverage:'',logged:fmtDateTime(new Date()),date:today(),time:new Date().toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}),replacementName:'',coverageUpdated:false};
+ state.callIns=state.callIns||[];state.callIns.push(entry);reassignTasks(entry);
+ $('callinEmployee').value='';$('callinName').value='';$('callinDept').value='';$('callinSched').value='';
+ save();renderCallins();renderSchedules();snapshot();
+}
+function fillFromEmployee(){
+ const v=$('callinEmployee').value,p=(state.employeeDirectory||[]).find(x=>'emp:'+x.id===v);if(!p)return;
+ let found=null;const r=roster();r?.order.forEach(d=>(r.groups[d]||[]).forEach(x=>{if(norm(disp(x.name))===norm(p.name))found={...x,dept:d};}));
+ if(found){$('callinDept').value=found.dept;$('callinSched').value=shiftStart(found.shifts?.[0]?.t)||'';}
+}
+function directButtons(){
+ const root=$('dailyRoster');if(!root)return;
+ root.querySelectorAll('.callin-entry').forEach(card=>{
+  if(card.querySelector('[data-p3-report-callin]'))return;
+  const name=card.querySelector('strong')?.textContent?.trim();if(!name||name.includes('Covering'))return;
+  if((state.callIns||[]).some(x=>norm(x.name)===norm(name)))return;
+  const dept=card.previousElementSibling?.textContent?.split(' · ')[0]||'';
+  const shift=card.querySelector('.line')?.textContent||'';
+  const btn=document.createElement('button');btn.type='button';btn.className='secondary';btn.dataset.p3ReportCallin='1';btn.textContent='Report Call-In';
+  btn.onclick=()=>{goTab('callins');const p=emp(name);if(p)$('callinEmployee').value='emp:'+p.id;$('callinDept').value=dept;$('callinSched').value=shiftStart(shift);};
+  card.append(btn);
+ });
+ renderCoverageOnRoster();
+}
+function setupForm(){
+ const type=$('callinType');if(type){type.innerHTML='<option value="sick">Sick</option><option value="personal">Personal</option><option value="emergency">Emergency</option><option value="late">Late arrival</option><option value="transportation">Transportation</option><option value="other">Other</option>';const label=document.querySelector('label[for="callinType"]');if(label)label.textContent='Reason';}
+ ['callinReason','callinCoverage','callinArrived'].forEach(id=>{const el=$(id);if(el){el.style.display='none';const label=document.querySelector('label[for="'+id+'"]');if(label)label.style.display='none';}});
+ const deptLabel=document.querySelector('label[for="callinDept"]');if(deptLabel)deptLabel.textContent='Department';
+ const schedLabel=document.querySelector('label[for="callinSched"]');if(schedLabel)schedLabel.textContent='Scheduled shift start';
+ $('addCallin').onclick=addCallin;$('callinEmployee').addEventListener('change',fillFromEmployee);
+}
+function patchReport(){
+ if(!$('copyReport'))return;
+ $('copyReport').onclick=()=>{
+  const by={};(state.callIns||[]).forEach(x=>{const d=x.dept||'Unassigned';by[d]=(by[d]||0)+1;});
+  const breakdown=Object.entries(by).map(([d,n])=>d+': '+n).join(', ')||'None';
+  const text='DAILY GROCERY STORE MANAGER REPORT\nDate: '+new Date().toLocaleDateString()+'\nSales goal: '+money(state.goal)+'\nActual sales: '+money(state.sales)+'\nGoal achievement: '+$('achievement').textContent+'\nLabor: '+(state.labor||'—')+'%\nShrink / spoilage: '+money(state.shrink)+'\nOut of stocks: '+(state.outs||'—')+'\nCustomer complaints: '+(state.complaints||'—')+'\nConference call: '+(state.calltime||'Not set')+' — '+(state.calltopic||'')+'\nCall-ins: '+(state.callIns||[]).length+'\nCall-ins by department: '+breakdown+'\nNotes: '+(state.reportnotes||state.notes||'—');
+  navigator.clipboard?.writeText(text).then(()=>alert('Daily report copied.')).catch(()=>prompt('Copy your report:',text));
+ };
+}
+function install(){
+ ensureHistory();CALLIN_LABEL.sick='Sick';CALLIN_LABEL.personal='Personal';CALLIN_LABEL.emergency='Emergency';CALLIN_LABEL.late='Late arrival';CALLIN_LABEL.transportation='Transportation';CALLIN_LABEL.other='Other';
+ if(state.callInsDate!==today()){state.callInsDate=today();state.callIns=[];}
+ state.callIns=(state.callIns||[]).map(x=>({...x,date:x.date||today(),time:x.time||x.logged||''}));
+ setupForm();patchReport();
+ if(typeof renderCallIns==='function')renderCallIns=renderCallins;
+ if(typeof renderStoreSnapshot==='function'){const old=renderStoreSnapshot;renderStoreSnapshot=function(){old();snapshot();};}
+ renderCallins();snapshot();
+ const observer=new MutationObserver(()=>directButtons());if($('dailyRoster'))observer.observe($('dailyRoster'),{childList:true,subtree:true});directButtons();
+ save();
+}
+install();
+})();
