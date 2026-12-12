@@ -4589,7 +4589,7 @@ footer{position:static!important;left:auto!important;right:auto!important;bottom
  console.error('Department Management failed during startup:',error);
  const root=document.getElementById('gsmDepartmentCards');
  if(root&&!root.children.length)root.innerHTML='<p class="muted">Department Management could not finish starting. Your saved data is preserved. Tap a department to view the startup diagnostic.</p>';
-};
+})();
 </script>
 <script id="gsmDepartmentStartupRecovery">
 /* Independent department-list recovery: runs even if the main management module fails. */
