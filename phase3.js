@@ -42,8 +42,9 @@ function render(){
   const dept=document.createElement('div');dept.className='small';dept.textContent=(p.departments||[]).join(' · ')||'Department not assigned';details.append(dept);
   if(p.phone){const a=document.createElement('a');a.className='call-link';a.href=phoneHref(p.phone);a.textContent='☎ '+p.phone;details.append(a);}else{const x=document.createElement('div');x.className='small';x.textContent='No phone number entered';details.append(x);}
   const actions=document.createElement('div');actions.className='emp-actions';const edit=document.createElement('button');edit.className='secondary';edit.type='button';edit.textContent='Edit';edit.onclick=()=>{editing=p.id;open(p);};
+  const call=document.createElement('button');call.className='secondary';call.type='button';call.textContent='Report Call-In';call.onclick=()=>{goTab('callins');const sel=$('callinEmployee');if(sel){sel.value='emp:'+p.id;sel.dispatchEvent(new Event('change'));}};
   const del=document.createElement('button');del.className='secondary danger';del.type='button';del.textContent='×';del.setAttribute('aria-label','Permanently delete '+p.name);del.onclick=()=>remove(p.id);
-  actions.append(edit,del);card.append(details,actions);root.append(card);
+  actions.append(edit,call,del);card.append(details,actions);root.append(card);
  });
 }
 async function remove(id){
