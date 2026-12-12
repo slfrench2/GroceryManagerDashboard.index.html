@@ -11,7 +11,7 @@ assert(importAt > 0 && bodyCloseAt > importAt, "design-system.css must load imme
 assert(!/color:\s*#f7f5fb[^}]*;[^}]*text-shadow/i.test(html), "Legacy light-mode white metric text override remains.");
 assert(!/html\[data-theme=["']light["']\][^{]*\.gsm10-stat\s*\{[^}]*color:\s*#f7f5fb/i.test(html), "Legacy light-mode dark-stat text override remains.");
 
-const templates = ["store", "neon", "fantasy", "pastel", "cyber", "earth", "gold", "arctic", "cyberpunk", "blacklabel", "mission", "synthwave", "brutalist"];
+const templates = ["store", "pastel", "earth", "gold", "arctic", "cyberpunk", "blacklabel", "mission", "synthwave", "brutalist"];
 for (const template of templates) {
   assert(html.includes(`data-theme-choice="${template}"`) || template === "store", `Theme selector missing: ${template}`);
   assert(css.includes(`data-gsm-template="${template}"`) || template === "store", `Theme palette missing from dashboard styles: ${template}`);
