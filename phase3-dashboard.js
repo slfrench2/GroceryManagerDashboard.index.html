@@ -47,11 +47,11 @@ function staffingWarnings(){
 }
 function installSnapshot(){
  const list=$('.gsm-daily-snapshot-list');if(!list)return;
- let button=$('gsmP3StaffingAlerts');
- if(!button){button=document.createElement('button');button.id='gsmP3StaffingAlerts';button.type='button';button.onclick=()=>goTab('schedule');button.innerHTML='<span class="gsm-daily-icon">⚑</span><span><strong>Staffing Coverage</strong><small id="gsmP3StaffingAlertDetail">Review department coverage</small></span><span>›</span>';list.append(button);}
- const warns=staffingWarnings(),uncovered=(state.callIns||[]).filter(x=>x.type!=='late'&&x.type!=='tardy'&&!x.replacementName&&x.status!=='resolved').length,detail=$('gsmP3StaffingAlertDetail');
- if(detail)detail.textContent=warns.length?warns.map(x=>x.dept+' '+x.count+'/'+x.min).join(' · '):'All departments meet minimum staffing';
- button.classList.toggle('warn',warns.length>0||uncovered>0);
+ const warns=staffingWarnings();let button=$('gsmP3StaffingAlerts');
+ if(!warns.length){button?.remove();return;}
+ if(!button){button=document.createElement('button');button.id='gsmP3StaffingAlerts';button.type='button';button.onclick=()=>goTab('schedule');button.innerHTML='<span class="gsm-daily-icon">⚑</span><span><strong>Staffing Coverage</strong><small id="gsmP3StaffingAlertDetail"></small></span><span>›</span>';list.append(button);}
+ const detail=$('gsmP3StaffingAlertDetail');if(detail)detail.textContent=warns.map(x=>x.dept+' '+x.count+'/'+x.min).join(' · ');
+ button.classList.add('warn');
 }
 function installEmployeeCallinButtons(){
  const root=$('employeeDirectory');if(!root)return;
