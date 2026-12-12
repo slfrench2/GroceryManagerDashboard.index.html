@@ -570,3 +570,70 @@ html[data-gsm-template="gold"] .gsm-theme-choice.selected {
 .preview-gold i:nth-child(1){background:linear-gradient(135deg,#ffdf8a,#b77b25)!important}
 .preview-gold i:nth-child(2){background:#4a3215!important}
 .preview-gold i:nth-child(3){background:#e8bd5e!important}
+
+
+/* Mission Control — Operations Center. A technical command surface with
+   graphite panels, signal-blue navigation and clear operational status colors. */
+html[data-gsm-template="mission"] {
+  --bg:#e9eef4; --card:#f8fafc; --ink:#182b40; --muted:#52677d; --line:#c3d0dd;
+  --accent:#1769aa; --green:#16805d; --green2:#0d684a; --red:#c34444; --amber:#a96b16;
+  --theme-card:#f8fafc; --theme-control:#e1e9f1; --theme-input:#fff; --theme-surface:#edf2f7;
+  --theme-header:#172b40; --theme-header2:#244d70; --theme-header-ink:#f4f8fc; --theme-header-muted:#c3d6e8;
+  --theme-on-accent:#fff; --theme-accent2:#48a0df; --focus-ring:#1678c8;
+  --gsm-ui-accent:#1769aa; --gsm-ui-accent-2:#48a0df; --gsm-ui-accent-soft:#dcebf8;
+  --gsm-ds-radius-sm:4px; --gsm-ds-radius-md:7px; --gsm-ds-radius-lg:10px;
+  --gsm-ds-shadow-card:0 3px 12px rgb(24 43 64 / 8%);
+}
+html[data-theme="dark"][data-gsm-template="mission"] {
+  color-scheme:dark;
+  --bg:#101923; --card:#182432; --ink:#edf4fb; --muted:#b0c1d1; --line:#34495e;
+  --theme-card:#182432; --theme-control:#263747; --theme-input:#111c27; --theme-surface:#1d2c3b;
+  --theme-header:#0b1520; --theme-header2:#183b59; --theme-header-ink:#f4f8fc; --theme-header-muted:#bdd2e5;
+  --accent:#55aaf0; --green:#45c49a; --green2:#70d9b4; --red:#ff7777; --amber:#efb65b;
+  --theme-on-accent:#071522; --theme-accent2:#73bdff; --focus-ring:#8acaff;
+  --gsm-ui-accent:#55aaf0; --gsm-ui-accent-2:#73bdff; --gsm-ui-accent-soft:#1d3b55;
+  --gsm-ds-text:#edf4fb; --gsm-ds-text-muted:#b0c1d1; --gsm-ds-border:#34495e;
+  --gsm-ds-accent:#55aaf0; --gsm-ds-accent-strong:#73bdff; --gsm-ds-accent-soft:#1d3b55;
+  --gsm-ds-on-accent:#071522; --gsm-ds-focus:#8acaff; --gsm-ds-surface:#182432;
+  --gsm-ds-surface-raised:#203142; --gsm-ds-surface-subtle:#1d2c3b; --gsm-ds-control:#263747; --gsm-ds-input:#111c27;
+  --gsm-ds-radius-sm:4px; --gsm-ds-radius-md:7px; --gsm-ds-radius-lg:10px;
+  --gsm-ds-shadow-card:0 5px 18px rgb(0 0 0 / 24%);
+}
+html[data-gsm-template="mission"] :is(.card,#storeSnapshot,.gsm10-card,.gsm-dept-card,.gsm-dept-reference-section) {
+  border:1px solid var(--line);
+  border-top:3px solid var(--theme-accent2);
+  border-radius:7px;
+  box-shadow:var(--gsm-ds-shadow-card);
+}
+html[data-gsm-template="mission"] :is(.section-kicker,.page-context-kicker) {
+  color:var(--theme-accent2);
+  letter-spacing:.11em;
+  text-transform:uppercase;
+  font-weight:800;
+}
+html[data-gsm-template="mission"] :is(.nav button,.nav-subtabs button) {
+  border-radius:5px;
+  font-weight:700;
+}
+html[data-gsm-template="mission"] :is(.nav button.active,.nav-subtabs button.active) {
+  background:var(--gsm-ui-accent-soft);
+  border:1px solid var(--theme-accent2);
+  color:var(--gsm-ds-text);
+  box-shadow:inset 3px 0 0 var(--theme-accent2);
+}
+html[data-gsm-template="mission"] :is(.metric,.snapshot-metrics .metric,.gsm10-stat,.gsm-dept-stat) {
+  border-left:3px solid var(--theme-accent2)!important;
+}
+html[data-gsm-template="mission"] :is(button.primary,button[data-variant="primary"],[data-variant="primary"]) {
+  background:var(--gsm-ui-accent);
+  color:#fff;
+  border:1px solid var(--theme-accent2);
+}
+html[data-gsm-template="mission"] .gsm-theme-choice.selected {
+  border-color:var(--theme-accent2);
+  box-shadow:0 0 0 1px var(--theme-accent2);
+}
+.preview-mission{background:linear-gradient(135deg,#101923,#24577e)!important}
+.preview-mission i:nth-child(1){background:#55aaf0!important}
+.preview-mission i:nth-child(2){background:#1d2c3b!important}
+.preview-mission i:nth-child(3){background:#45c49a!important}
