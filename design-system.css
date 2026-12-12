@@ -317,3 +317,11 @@ html[data-gsm-template="brutalist"] .card,html[data-gsm-template="brutalist"] #s
 html[data-gsm-template="brutalist"] button { border-radius:2px!important;font-weight:850; }
 html[data-gsm-template="holographic"] .card,html[data-gsm-template="holographic"] #storeSnapshot { border-radius:20px;backdrop-filter:blur(14px);box-shadow:0 8px 28px rgb(66 74 140 / 13%); }
 html[data-gsm-template="holographic"] .nav button.active { border-image:linear-gradient(110deg,#a36be8,#59cbd0,#d17bbf) 1; }
+
+/* Accurate miniature previews for the six new theme identities. */
+.preview-cyberpunk{background:linear-gradient(130deg,#090711,#321344)!important}.preview-cyberpunk i:nth-child(1){background:#ff3ca6!important}.preview-cyberpunk i:nth-child(2){background:#42f5e8!important}.preview-cyberpunk i:nth-child(3){background:#9c5bd1!important}
+.preview-blacklabel{background:linear-gradient(130deg,#100f0d,#40341d)!important}.preview-blacklabel i{background:#d8b45e!important}
+.preview-mission{background:linear-gradient(130deg,#101b19,#344c3d)!important}.preview-mission i:nth-child(1){background:#e4a943!important}.preview-mission i:nth-child(2){background:#75d49a!important}.preview-mission i:nth-child(3){background:#e46f4b!important}
+.preview-synthwave{background:linear-gradient(130deg,#160d2b,#54205d)!important}.preview-synthwave i:nth-child(1){background:#ff6cba!important}.preview-synthwave i:nth-child(2){background:#ffad58!important}.preview-synthwave i:nth-child(3){background:#64e8dc!important}
+.preview-brutalist{background:linear-gradient(130deg,#171717,#34322c)!important}.preview-brutalist i:nth-child(1){background:#d8f000!important}.preview-brutalist i:nth-child(2){background:#e45b32!important}.preview-brutalist i:nth-child(3){background:#f8f6ed!important}
+.preview-holographic{background:linear-gradient(130deg,#30245e,#356c83,#b04ca5)!important}.preview-holographic i:nth-child(1){background:#d7b7ff!important}.preview-holographic i:nth-child(2){background:#66e4dc!important}.preview-holographic i:nth-child(3){background:#f0a8e5!important}
