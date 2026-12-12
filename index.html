@@ -4412,7 +4412,137 @@ footer{position:static!important;left:auto!important;right:auto!important;bottom
   const active=data.departments.filter(d=>d.active);
   $('gsmWalkOverview').innerHTML=active.map(d=>'<div class="gsm-dept-row"><strong>'+esc(d.name)+'</strong><span class="muted"> · '+(todayWalk(d)?.completed?'Complete':todayWalk(d)?'In progress':'Not started')+'</span></div>').join('');
   $('gsmIssueOverview').innerHTML=active.flatMap(d=>openIssues(d).map(x=>'<div class="gsm-dept-row"><strong>'+esc(d.name)+' — '+esc(x.title)+'</strong> '+badge(x.priority,x.priority==='Critical'?'red':x.priority==='High'?'yellow':'green')+'</div>')).join('')||'<p class="muted">No open department issues.</p>';
-  $('gsmWorkOverview').innerHTML=active.map(d=>'<div class="gsm-dept-row"><strong>'+esc(d.name)+'</strong><span class="muted"> · '+pendingTasks(d).length+' unfinished of '+(d.tasks.length+d.managerTasks.length)+' tasks</span></div>').join('');$('gsmWorkOverview').insertAdjacentHTML('beforeend','<button type="button" class="secondary" id="gsmPrintCombinedWork">Print Combined Manager Work-List Summary</button>');$('gsmPrintCombinedWork').onclick=()=>{const win=window.open('','_blank');if(!win){alert('Allow pop-ups to print the combined summary.');return;}const blocks=active.map(d=>'<h2>'+esc(d.name)+'</h2><h3>Associate Assignments</h3><ul>'+activeWorkTasks(d).filter(t=>d.tasks.includes(t)&&!t.done).map(t=>'<li>'+esc(t.title)+' — '+esc(t.priority||'Normal')+(t.minutes?' ('+t.minutes+' min)':'')+'</li>').join('')+'</ul><h3>Manager Responsibilities</h3><ul>'+activeWorkTasks(d).filter(t=>d.managerTasks.includes(t)&&!t.done).map(t=>'<li>'+esc(t.title)+' — '+esc(t.priority||'Normal')+'</li>').join('')+'</ul>').join('');win.document.write('<html><head><title>Combined Manager Work-List Summary</title><style>body{font:14px Arial;padding:28px}h2{border-bottom:2px solid #333;padding-bottom:5px}li{padding:5px 0}</style></head><body><h1>Combined Manager Work-List Summary</h1><p>'+today()+'</p>'+blocks+'</body></html>');win.document.close();win.print();};
+  $('gsmWorkOverview').innerHTML=active.map(d=>'<div class="gsm-dept-row"><strong>'+esc(d.name)+'</strong><span class="muted"> · '+pendingTasks(d).length+' unfinished of '+(d.tasks.length+d.managerTasks.length)+' tasks</span></div>').join('');$('gsmWorkOverview').insertAdjacentHTML('beforeend','<button type="button" class="secondary" id="gsmPrintCombinedWork">Print Combined Manager Work-List Summary</button>');$('gsmPrintCombinedWork').onclick=()=>{const win=window.open('','_blank');if(!win){alert('Allow pop-ups to print the combined summary.');return;}const blocks=active.map(d=>'<h2>'+esc(d.name)+'</h2><h3>Associate Assignments</h3><ul>'+activeWorkTasks(d).filter(t=>d.tasks.includes(t)&&!t.done).map(t=>'<li>'+esc(t.title)+' — '+esc(t.priority||'Normal')+(t.minutes?' ('+t.minutes+' min)':'')+'</li>').join('')+'</ul><h3>Manager Responsibilities</h3><ul>'+activeWorkTasks(d).filter(t=>d.managerTasks.includes(t)&&!t.done).map(t=>'<li>'+esc(t.title)+' — '+esc(t.priority||'Normal')+'</li>').join('')+'</ul>').join('');win.document.write('<html><head><title>Combined Manager Work-List Summary</title><style>body{font:14px Arial;padding:28px}h2{border-bottom:2px solid #333;padding-bottom:5px}li{padding:5px 0}</style></head><body><h1>Combined Manager Work-List Summary</h1><p>'+today()+'</p>'+blocks+'
+<!-- Store Snapshot visual consistency pass -->
+<style id="store-snapshot-visual-consistency">
+/* Match Store Snapshot to the shared Store Operations / department card system. */
+#storeSnapshot{
+  background:var(--card)!important;
+  border:1px solid var(--line)!important;
+  border-radius:21px!important;
+  box-shadow:0 8px 24px #0005!important;
+}
+#storeSnapshot>.reference-section-title{
+  display:flex;align-items:center;gap:13px;min-width:0;
+}
+#storeSnapshot>.reference-section-title>.section-symbol{
+  flex:0 0 48px;
+  background:#153b27!important;
+  color:#47e77a!important;
+  border:1px solid color-mix(in srgb,#47e77a 20%,var(--line))!important;
+}
+#storeSnapshot #snapshotDate{
+  margin-left:auto;white-space:nowrap;
+  border:1px solid color-mix(in srgb,#35e56d 28%,var(--line));
+  background:color-mix(in srgb,#35e56d 14%,var(--soft));
+  color:#75e99a;
+  padding:7px 12px;border-radius:999px;font-size:12px;font-weight:750;
+}
+#storeSnapshot .gsm-home-collapse{
+  flex:0 0 auto;min-height:40px;padding:8px 13px;
+  border:1px solid var(--gsm-button-border,var(--line))!important;
+  border-radius:12px!important;
+  background:var(--soft)!important;color:var(--ink)!important;
+  box-shadow:none!important;font:700 13px/1.2 inherit;
+}
+#storeSnapshot .gsm-home-collapse:hover{
+  border-color:var(--gsm-button-accent,var(--gsm-ui-accent))!important;
+}
+#storeSnapshot .snapshot-metrics{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-auto-rows:minmax(142px,1fr);align-items:stretch;gap:12px;
+}
+#storeSnapshot .snapshot-metrics>.snapshot-action{
+  box-sizing:border-box;position:relative;display:flex!important;
+  flex-direction:column;align-items:flex-start;justify-content:center;
+  gap:6px;width:100%;height:100%;min-width:0;min-height:142px;
+  padding:16px 13px 15px 72px!important;
+  border:1px solid var(--gsm-button-border,var(--line))!important;
+  border-radius:14px!important;background:var(--soft)!important;
+  color:var(--ink)!important;box-shadow:none!important;
+  text-align:left!important;overflow:hidden;
+  transition:border-color .15s ease,background .15s ease;
+}
+#storeSnapshot .snapshot-metrics>.snapshot-action:hover{
+  border-color:var(--gsm-button-accent,var(--gsm-ui-accent))!important;
+  background:color-mix(in srgb,var(--gsm-button-accent,var(--gsm-ui-accent)) 7%,var(--soft))!important;
+}
+#storeSnapshot .snapshot-metrics>.snapshot-action:focus-visible{
+  outline:2px solid var(--gsm-button-accent,var(--gsm-ui-accent));outline-offset:3px;
+}
+#storeSnapshot .snapshot-metrics>.snapshot-action:before{
+  content:"";display:block!important;position:absolute;left:15px;top:50%;
+  transform:translateY(-50%);width:42px;height:42px;border-radius:13px;
+  background:color-mix(in srgb,#35e56d 15%,var(--soft))!important;
+  border:1px solid color-mix(in srgb,#35e56d 22%,var(--line));
+}
+#storeSnapshot .snapshot-metrics>.snapshot-action:after{
+  position:absolute;left:27px;top:50%;transform:translateY(-50%);
+  color:#65e88d!important;font-size:24px!important;font-weight:850!important;
+}
+#storeSnapshot .snapshot-metrics>.snapshot-action:nth-child(1):after{content:"♟";left:27px}
+#storeSnapshot .snapshot-metrics>.snapshot-action:nth-child(2):after{content:"✓";left:27px}
+#storeSnapshot .snapshot-metrics>.snapshot-action:nth-child(3):after{content:"!";left:31px}
+#storeSnapshot .snapshot-metrics>.snapshot-action:nth-child(4):after{content:"▤";left:27px}
+#storeSnapshot .snapshot-metrics>.snapshot-action>.muted{
+  display:block;min-width:0;width:100%;margin:0;
+  color:var(--muted)!important;font-size:13px;line-height:1.3;
+  font-weight:650;overflow-wrap:anywhere;
+}
+#storeSnapshot .snapshot-metrics>.snapshot-action>.value{
+  display:block;margin:0!important;color:var(--ink)!important;
+  font-size:clamp(25px,4vw,34px);font-weight:850;line-height:1.12;
+}
+#storeSnapshot .snapshot-action-hint{
+  display:block;float:none;margin-top:3px;font-size:11px;
+  line-height:1.25;font-weight:650;opacity:.72;white-space:normal;
+}
+#storeSnapshot .snapshot-metrics>.snapshot-checklist{
+  justify-content:center!important;gap:6px!important;
+  padding-top:15px!important;padding-bottom:13px!important;
+}
+#storeSnapshot .snapshot-metrics>.snapshot-checklist>.muted{min-height:0}
+#storeSnapshot .snapshot-metrics>.snapshot-checklist>.value{font-size:clamp(24px,3.5vw,32px)}
+#storeSnapshot .snapshot-metrics>.snapshot-checklist .snapshot-progress{
+  position:relative;left:auto;right:auto;bottom:auto;display:block;
+  width:100%;height:8px;margin:3px 0 0;border-radius:99px;
+  background:var(--line);overflow:hidden;
+}
+#storeSnapshot .snapshot-metrics>.snapshot-checklist .snapshot-progress>span{
+  display:block;height:100%;border-radius:inherit;background:#35d96b;
+}
+#storeSnapshot .snapshot-metrics>.snapshot-checklist .snapshot-sales-foot{
+  position:static;display:flex;justify-content:flex-end;width:100%;
+  margin:0;color:var(--muted);font-size:11px;line-height:1.2;
+}
+@media(max-width:600px){
+  #storeSnapshot{padding:16px!important}
+  #storeSnapshot>.reference-section-title{gap:10px;flex-wrap:wrap}
+  #storeSnapshot>.reference-section-title>.section-symbol{flex-basis:42px;width:42px;height:42px}
+  #storeSnapshot>.reference-section-title h2{font-size:22px}
+  #storeSnapshot #snapshotDate{margin-left:auto;padding:6px 10px;font-size:11px}
+  #storeSnapshot .gsm-home-collapse{min-height:36px;padding:7px 10px;font-size:12px}
+  #storeSnapshot .snapshot-metrics{gap:10px;grid-auto-rows:minmax(142px,1fr)}
+  #storeSnapshot .snapshot-metrics>.snapshot-action{
+    min-height:142px;padding:14px 10px 13px 62px!important;border-radius:14px!important;
+  }
+  #storeSnapshot .snapshot-metrics>.snapshot-action:before{
+    left:11px;width:38px;height:38px;
+  }
+  #storeSnapshot .snapshot-metrics>.snapshot-action:after{left:22px}
+  #storeSnapshot .snapshot-metrics>.snapshot-action:nth-child(3):after{left:26px}
+  #storeSnapshot .snapshot-metrics>.snapshot-action>.muted{font-size:12px}
+  #storeSnapshot .snapshot-action-hint{font-size:10px}
+  #storeSnapshot .snapshot-metrics>.snapshot-action>.value{font-size:27px}
+  #storeSnapshot .snapshot-metrics>.snapshot-checklist{padding-left:62px!important}
+}
+@media(min-width:900px){
+  #storeSnapshot .snapshot-metrics{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(142px,1fr)}
+  #storeSnapshot .snapshot-metrics>.snapshot-action{min-height:142px}
+}
+</style>
+
+</body></html>');win.document.close();win.print();};
   const scores=active.flatMap(d=>d.deepInspections.filter(x=>x.completed&&x.score).map(x=>({name:d.name,score:Number(x.score),date:x.date})));
   $('gsmPerformanceOverview').innerHTML='<p class="muted">Completed deep inspections recorded: '+scores.length+'. Recent report summaries are calculated from saved department records on this device.</p>'+scores.slice(-12).reverse().map(x=>'<div class="gsm-dept-row"><strong>'+esc(x.name)+'</strong> · Score '+x.score+'/5 <span class="muted">'+esc(x.date)+'</span></div>').join('')+'<button type="button" class="secondary" id="gsmPrintWeekly">Print Performance Summary</button>';
   $('gsmPrintWeekly').onclick=()=>{const rows=active.map(d=>d.name+': '+openIssues(d).length+' open issues; '+pendingTasks(d).length+' unfinished tasks; '+d.deepInspections.filter(x=>x.completed).length+' deep inspections').join('\n');const w=window.open('','_blank');if(!w){alert('Allow pop-ups to print the summary.');return;}w.document.write('<title>Department Performance Summary</title><pre style="font:14px system-ui;white-space:pre-wrap">'+esc('DEPARTMENT PERFORMANCE SUMMARY\n'+today()+'\n\n'+rows)+'</pre>');w.document.close();w.print();};
