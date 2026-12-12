@@ -43,7 +43,7 @@ function snapshot(){
  let b=$('gsmP3SnapshotCallins');
  if(!b){b=document.createElement('button');b.id='gsmP3SnapshotCallins';b.type='button';b.onclick=()=>goTab('callins');b.innerHTML='<span class="gsm-daily-icon">☎</span><span><strong>Employee Call-Ins</strong><small id="gsmP3SnapshotCallinDetail">View today’s call-ins</small></span><span>›</span>';list.append(b);}
  const items=state.callIns||[],by={};items.forEach(x=>{const d=x.dept||'Unassigned';by[d]=(by[d]||0)+1;});
- const detail=$('gsmP3SnapshotCallinDetail');if(detail)detail.textContent=items.length?items.length+' today · '+Object.keys(by).map(d=>d+' '+by[d]).join(', '):'No call-ins today';
+ const detail=$('gsmP3SnapshotCallinDetail'),uncovered=items.filter(x=>x.type!=='late'&&!x.replacementName).length;if(detail)detail.textContent=items.length?items.length+' today · '+uncovered+' uncovered':'No call-ins today';
 }
 function coverageCard(root,entry){
  if(root.querySelector('[data-p3-coverage="'+entry.id+'"]'))return;const box=document.createElement('div');box.className='callin-entry';box.dataset.p3Coverage=entry.id;box.style.borderLeft='4px solid var(--green)';
@@ -63,6 +63,7 @@ function renderCallins(){
  $('callinAbsent').textContent=String(list.filter(x=>x.type!=='late').length);$('callinNcns').textContent='0';$('callinTardy').textContent=String(list.filter(x=>x.type==='late').length);$('callinCount').textContent=list.length+' today';
  const tab=document.querySelector('.nav button[data-tab="callins"]');if(tab)tab.textContent='Call-ins'+(list.length?' ('+list.length+')':'');
  root.innerHTML='';
+ const uncovered=list.filter(x=>x.type!=='late'&&!x.replacementName).length;if(uncovered){const alert=document.createElement('div');alert.className='pill bad';alert.style.marginBottom='10px';alert.textContent=uncovered+' call-in(s) still need coverage';root.append(alert);}
  if(!list.length){root.innerHTML='<p class="muted">No call-ins logged today.</p>';snapshot();return;}
  list.forEach(entry=>{
   const card=document.createElement('div');card.className='callin-entry';const top=document.createElement('div');top.className='row';
