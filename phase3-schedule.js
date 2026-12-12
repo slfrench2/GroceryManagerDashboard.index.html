@@ -89,7 +89,8 @@ function p3bRenderRoster(day){
     const top=document.createElement('div');top.className='row';const name=document.createElement('strong');name.textContent=disp(p.name);top.append(name);
     if(p.isHomeReference){const home=document.createElement('span');home.className='pill';home.textContent='Home department';top.append(home);}
     const ci=(state.callIns||[]).find(x=>day===dayNow()&&norm(x.name)===norm(disp(p.name)));
-    if(p.isCoverage){const badge=document.createElement('span');badge.className='pill good';badge.textContent='Covering';top.append(badge);}
+    if(p.isHomeReference){const badge=document.createElement('span');badge.className='pill';badge.textContent='Staffing reference only';top.append(badge);}
+    else if(p.isCoverage){const badge=document.createElement('span');badge.className='pill good';badge.textContent='Covering';top.append(badge);}
     else if(ci){const badge=document.createElement('span');badge.className='pill '+(ci.type==='late'?'warn':'bad');badge.textContent=ci.type==='late'?'Late Arrival':ci.type==='no-show'?'No-Show':'Called In';top.append(badge);card.style.borderLeft='4px solid '+(ci.type==='late'?'var(--amber)':'var(--red)');}
     else{const badge=document.createElement('span');badge.className='pill '+(working(p.shifts)?'good':'');badge.textContent=working(p.shifts)?'Working now':'Not currently working';top.append(badge);}
     if(overlap(p,day,r)){const badge=document.createElement('span');badge.className='pill warn';badge.textContent='Overlapping shift';top.append(badge);}
@@ -97,7 +98,7 @@ function p3bRenderRoster(day){
     const prof=employee(p.name);if(prof?.phone){const phone=document.createElement('a');phone.className='call-link';phone.href=phoneHref(prof.phone);phone.textContent='☎ '+prof.phone;card.append(phone);}
     (p.shifts||[]).forEach((sh,si)=>{
      const line=document.createElement('div');line.className='line';
-     const label=p.isHomeReference?'Home department reference':(sh.t?sh.t.replace('–',' – '):({PHOLH:'Paid Time Off',Off:'Off','No Pay':'No Pay'}[sh.desc]||sh.desc||'Schedule entry'));
+     const label=p.isHomeReference?'Home department reference':(sh.t?sh.t.replace('–',' – '):({PHOLH:'Paid Time Off',OFF:'Off','NO PAY':'No Pay'}[String(sh.desc||'').toUpperCase()]||sh.desc||'Schedule entry'));
      line.textContent=label+(sh.jobDesc?' · '+sh.jobDesc:'');
      if(sh.assignmentType==='staffing-credit'){const credit=document.createElement('span');credit.className='pill warn';credit.textContent='Staffing Credit';line.append(' ',credit);}
      else if(sh.crossDepartment){const workingBadge=document.createElement('span');workingBadge.className='pill good';workingBadge.textContent='Working';line.append(' ',workingBadge);}
