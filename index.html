@@ -4307,6 +4307,7 @@ footer{position:static!important;left:auto!important;right:auto!important;bottom
   $('gsmDeptTopSummary').parentElement.querySelectorAll('[data-deep-dept]').forEach(b=>b.onclick=()=>openDepartment(b.dataset.deepDept));
  }
  function openDepartment(id){selected=id;renderDetail();$('gsmDepartmentDetail').hidden=false;$('gsmDepartmentDetail').scrollIntoView({behavior:'smooth',block:'start'});}
+ window.GSMOpenDepartment=openDepartment;
  function renderDetail(){
   const d=dept(selected),root=$('gsmDepartmentDetail');if(!d){root.hidden=true;return;}root.hidden=false;
   const w=todayWalk(d),issues=openIssues(d),tasks=[...d.tasks,...d.managerTasks];
@@ -4615,8 +4616,8 @@ footer{position:static!important;left:auto!important;right:auto!important;bottom
   }).join('');
   root.querySelectorAll('[data-recovery-dept]').forEach(card=>card.addEventListener('click',()=>{
    const id=card.getAttribute('data-recovery-dept');
-   const detail=document.getElementById('gsmDepartmentDetail');
-   if(detail){detail.hidden=false;detail.innerHTML='<div class="card"><h3>'+esc(active.find(d=>String(d.id)===id)?.name||'Department')+'</h3><p class="muted">The department list has been restored, but the full detail module did not finish loading. Refresh the dashboard to retry its normal controls.</p></div>';}
+   if(typeof window.GSMOpenDepartment==='function'){window.GSMOpenDepartment(id);return;}
+   console.warn('Full Department Management module is not ready; preserving the existing detail panel.');
   }));
   console.warn('Department Management recovery renderer activated; main module did not populate the department list.');
  }
