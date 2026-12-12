@@ -1722,7 +1722,21 @@ function parseSchedulePage(rawItems,carry){
     else if(list.length&&list[list.length-1].t){list[list.length-1].desc=(list[list.length-1].desc+' '+l.str).trim();}
     else list.push({t:'',x:false,desc:l.str});
    });
-   list.forEach(s=>{if(s.t&&s.desc){s.desc=s.desc.indexOf('/')>-1?s.desc.slice(s.desc.indexOf('/')+1).trim():s.desc;}});
+   list.forEach(s=>{
+    if(s.t&&s.desc){
+     const raw=s.desc.trim(),m=raw.match(/^([^/]+)\s*\/\s*(.+)$/);
+     if(m){s.dept=m[1].trim();s.jobDesc=m[2].trim();s.crossDepartment=s.dept.toLowerCase()!==dept.toLowerCase();s.assignmentType=s.crossDepartment?'staffing-credit':'working';}
+     else{
+      s.jobDesc=raw;
+      const paid=raw.match(/^PHOLH(?:\s+([\d.]+))?/i),off=/\bOFF\b/i.test(raw),nopay=raw.match(/\bNO\s*PAY\b(?:\s+([\d.]+))?/i);
+      if(paid||off||nopay){
+       const labels=[];if(paid)labels.push('Paid Time Off');if(off)labels.push('Off');if(nopay)labels.push('No Pay');
+       const hours=(paid?.[1]||nopay?.[1]||'');s.nonWorkingLabel=labels.join(' · ')+(hours?' ('+hours+' hours)':'');
+       s.desc=labels.join(' / ');s.assignmentType='non-working';
+      }
+     }
+    }
+   });
    if(list.length){shifts[h.key]=list;any.push(h.key);}
   });
   if(any.length)rows.push({dept,name:tidyName(b.name),job,shifts});
@@ -4183,4 +4197,8 @@ function install(){
 const observer=new MutationObserver(install);observer.observe(document.body,{childList:true,subtree:true});install();setInterval(install,1200);
 })();
 </script>
+<script src="phase3.js"></script>
+<script src="phase3-schedule.js"></script>
+<script src="phase3-callins.js"></script>
+<script src="phase3-dashboard.js"></script>
 </body></html>
