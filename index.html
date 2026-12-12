@@ -4995,4 +4995,27 @@ html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) #st
  border-color:var(--line)!important;
 }
 </style>
+
+<style id="gsm-home-button-contrast">
+/* High-contrast Home shortcut in desktop navigation and mobile toolbar. */
+.section-nav>.home-nav-button,
+.mobile-home-button{
+ background:linear-gradient(135deg,var(--accent,#287b4b),var(--gsm-ui-accent-2,var(--accent,#287b4b)))!important;
+ color:#fff!important;
+ border:1px solid var(--accent,#287b4b)!important;
+ text-shadow:none!important;
+ box-shadow:0 2px 9px rgba(0,0,0,.16)!important;
+}
+.home-nav-icon,
+.mobile-home-button span{
+ background:rgba(0,0,0,.18)!important;
+ color:#fff!important;
+}
+.home-nav-copy strong,.home-nav-copy small{color:#fff!important}
+.section-nav>.home-nav-button:focus-visible,
+.mobile-home-button:focus-visible{
+ outline:3px solid var(--focus-ring,#287b4b)!important;
+ outline-offset:3px;
+}
+</style>
 </body></html>
