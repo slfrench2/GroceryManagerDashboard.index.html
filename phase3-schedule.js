@@ -107,6 +107,7 @@ function p3bRenderRoster(day){
     const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='Edit shift';edit.onclick=()=>editShift(r.rec,p,day);card.append(edit);
     section.append(card);
    });
+   const coverCount=new Set(out.filter(p=>coverageEntries.some(x=>norm(disp(x.name))===norm(disp(p.name))&&x.replacementName)).map(p=>norm(disp(p.name)))).size;
    const uncovered=Math.max(0,new Set(out.map(p=>norm(disp(p.name)))).size-coverCount);
    if(uncovered){const warn=document.createElement('div');warn.className='pill bad';warn.style.marginTop='7px';warn.textContent=uncovered+' uncovered call-in(s)';section.append(warn);}
    else if(out.length){const ok=document.createElement('div');ok.className='pill good';ok.style.marginTop='7px';ok.textContent='All call-ins covered';section.append(ok);}
