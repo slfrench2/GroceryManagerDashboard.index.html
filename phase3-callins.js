@@ -68,8 +68,8 @@ function renderCallins(){
   const card=document.createElement('div');card.className='callin-entry';const top=document.createElement('div');top.className='row';
   const name=document.createElement('strong');name.textContent=entry.name;top.append(name);
   const badge=document.createElement('span');badge.className='pill bad';badge.textContent=CALLIN_LABEL[entry.type]||entry.type;top.append(badge);
-  const del=document.createElement('button');del.type='button';del.className='secondary danger';del.textContent='×';del.onclick=()=>{if(!confirm('Delete this call-in record?'))return;state.callIns=state.callIns.filter(x=>x.id!==entry.id);save();renderCallins();renderSchedules();};top.append(del);card.append(top);
-  const meta=document.createElement('div');meta.className='line';meta.textContent=(entry.dept||'Department not specified')+' · Scheduled '+(entry.sched?fmt12(entry.sched):'shift unavailable')+' · Reported '+(entry.time||entry.logged||'');card.append(meta);
+  const del=document.createElement('button');del.type='button';del.className='secondary danger';del.textContent='×';del.onclick=()=>{if(!confirm('Delete this call-in record?'))return;state.callIns=state.callIns.filter(x=>x.id!==entry.id);save();renderCallins();renderSchedules();if(typeof renderStoreSnapshot==='function')renderStoreSnapshot();};top.append(del);card.append(top);
+  const meta=document.createElement('div');meta.className='line';meta.textContent=(entry.dept||'Department not specified')+' · Scheduled '+(entry.scheduledShift|| (entry.sched?fmt12(entry.sched):'shift unavailable'))+' · Reported '+(entry.time||entry.logged||'');card.append(meta);
   if(entry.replacementName){const c=document.createElement('div');c.className='line';c.innerHTML='Covering: <strong>'+String(entry.replacementName).replace(/[&<>"']/g,'')+'</strong>'+(entry.coverageUpdated?' · Schedule updated':'');card.append(c);}
   else{
    const options=candidates(entry);
@@ -82,9 +82,9 @@ function renderCallins(){
      entry.coverageUpdated=confirm('Update '+select.value+"'s schedule to cover this shift?");
      if(entry.coverageUpdated){
       const rec=roster()?.rec,original=(rec?.grid?.rows||[]).find(x=>norm(disp(x.name))===norm(entry.name)&&x.dept===entry.dept),shift=original?.shifts?.[today()]?.[0];
-      if(rec&&shift){rec.grid.rows.push({name:select.value,dept:entry.dept,job:'',shifts:{[today()]:[{t:shift.t,x:false,desc:'Covering for '+entry.name}]},isCoverage:true,coverageFor:entry.name});await dbPut(rec);}
+      if(rec&&shift){rec.grid.rows.push({name:select.value,dept:entry.dept,job:'',shifts:{[today()]:[{t:shift.t,x:false,desc:'Covering for '+entry.name}]},isCoverage:true,coverageFor:entry.name});await dbPut(rec);}else{entry.coverageUpdated=false;alert('The original shift time was not available, so the replacement is recorded without changing the schedule.');}
      }
-     save();renderCallins();await loadSchedules();renderCoverageOnRoster();snapshot();
+     save();renderCallins();await loadSchedules();renderCoverageOnRoster();snapshot();if(typeof renderStoreSnapshot==='function')renderStoreSnapshot();
     };card.append(assign);
    }else{const empty=document.createElement('div');empty.className='small muted';empty.textContent='No potential replacement found in this department.';card.append(empty);}
   }
@@ -95,10 +95,10 @@ function renderCallins(){
 function addCallin(){
  const v=$('callinEmployee').value,p=(state.employeeDirectory||[]).find(x=>'emp:'+x.id===v);
  const name=p?.name||$('callinName').value.trim();if(!name){alert('Select an employee.');return;}
- const type=$('callinType').value,dept=$('callinDept').value.trim(),entry={id:'p3ci-'+Date.now(),name,type,dept,sched:$('callinSched').value,arrived:'',reason:CALLIN_LABEL[type]||type,coverage:'',logged:fmtDateTime(new Date()),date:today(),time:new Date().toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}),replacementName:'',coverageUpdated:false};
+ const type=$('callinType').value,dept=$('callinDept').value.trim(),r=roster(),person=(r?.groups?.[dept]||[]).find(x=>norm(x.name)===norm(name)),scheduledShift=(person?.shifts||[]).map(x=>x.t).filter(Boolean).join('; '),entry={id:'p3ci-'+Date.now(),name,type,dept,sched:$('callinSched').value,scheduledShift,arrived:'',reason:CALLIN_LABEL[type]||type,coverage:'',logged:fmtDateTime(new Date()),date:today(),time:new Date().toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}),replacementName:'',coverageUpdated:false};
  state.callIns=state.callIns||[];state.callIns.push(entry);reassignTasks(entry);
  $('callinEmployee').value='';$('callinName').value='';$('callinDept').value='';$('callinSched').value='';
- save();renderCallins();renderSchedules();snapshot();
+ save();renderCallins();renderSchedules();snapshot();if(typeof renderStoreSnapshot==='function')renderStoreSnapshot();
 }
 function fillFromEmployee(){
  const v=$('callinEmployee').value,p=(state.employeeDirectory||[]).find(x=>'emp:'+x.id===v);if(!p)return;
@@ -133,6 +133,7 @@ function patchReport(){
  $('copyReport').onclick=()=>{
   const by={};(state.callIns||[]).forEach(x=>{const d=x.dept||'Unassigned';by[d]=(by[d]||0)+1;});
   const breakdown=Object.entries(by).map(([d,n])=>d+': '+n).join(', ')||'None';
+  callInText=function(){const xs=state.callIns||[];return 'CALL-INS — '+new Date().toLocaleDateString()+(xs.length?'\n'+xs.map(x=>'• '+x.name+' — '+(CALLIN_LABEL[x.type]||x.type)+(x.dept?' ('+x.dept+')':'')+(x.scheduledShift?' · '+x.scheduledShift:'')+(x.replacementName?' · Covering: '+x.replacementName:'')).join('\n'):'\nNone logged.');};
   const text='DAILY GROCERY STORE MANAGER REPORT\nDate: '+new Date().toLocaleDateString()+'\nSales goal: '+money(state.goal)+'\nActual sales: '+money(state.sales)+'\nGoal achievement: '+$('achievement').textContent+'\nLabor: '+(state.labor||'—')+'%\nShrink / spoilage: '+money(state.shrink)+'\nOut of stocks: '+(state.outs||'—')+'\nCustomer complaints: '+(state.complaints||'—')+'\nConference call: '+(state.calltime||'Not set')+' — '+(state.calltopic||'')+'\nCall-ins: '+(state.callIns||[]).length+'\nCall-ins by department: '+breakdown+'\nNotes: '+(state.reportnotes||state.notes||'—');
   navigator.clipboard?.writeText(text).then(()=>alert('Daily report copied.')).catch(()=>prompt('Copy your report:',text));
  };
