@@ -43,11 +43,13 @@ function ensureHistory(){
  state.callInHistory=state.callInHistory.filter(x=>String(x.date||'')>=key);
 }
 function snapshot(){
- let list=$('.gsm-daily-snapshot-list');if(!list)return;
+ const list=$('.gsm-daily-snapshot-list');if(!list)return;
+ const items=(state.callIns||[]).filter(x=>x.status!=='resolved');
  let b=$('gsmP3SnapshotCallins');
- if(!b){b=document.createElement('button');b.id='gsmP3SnapshotCallins';b.type='button';b.onclick=()=>goTab('callins');b.innerHTML='<span class="gsm-daily-icon">☎</span><span><strong>Employee Call-Ins</strong><small id="gsmP3SnapshotCallinDetail">View today’s call-ins</small></span><span>›</span>';list.append(b);}
- const items=state.callIns||[],by={};items.forEach(x=>{const d=x.dept||'Unassigned';by[d]=(by[d]||0)+1;});
- const detail=$('gsmP3SnapshotCallinDetail'),uncovered=items.filter(x=>x.type!=='late'&&!x.replacementName&&x.status!=='resolved').length;if(detail)detail.textContent=items.length?items.length+' today · '+uncovered+' uncovered':'No call-ins today';
+ if(!items.length){b?.remove();return;}
+ if(!b){b=document.createElement('button');b.id='gsmP3SnapshotCallins';b.type='button';b.onclick=()=>goTab('callins');b.innerHTML='<span class="gsm-daily-icon">☎</span><span><strong>Attendance Exceptions</strong><small id="gsmP3SnapshotCallinDetail"></small></span><span>›</span>';list.append(b);}
+ const detail=$('gsmP3SnapshotCallinDetail'),uncovered=items.filter(x=>x.type!=='late'&&!x.replacementName).length;
+ if(detail)detail.textContent=items.length+' exception(s) · '+uncovered+' needing coverage';
 }
 function coverageCard(root,entry){
  if(root.querySelector('[data-p3-coverage="'+entry.id+'"]'))return;const box=document.createElement('div');box.className='callin-entry';box.dataset.p3Coverage=entry.id;box.style.borderLeft='4px solid var(--green)';
@@ -135,6 +137,7 @@ function setupForm(){
  const arrivedLabel=document.querySelector('label[for="callinArrived"]');if(arrivedLabel)arrivedLabel.textContent='Actual arrival time';
  const arrivedWrap=$('callinArrived')?.closest('div');const toggleArrived=()=>{if(arrivedWrap)arrivedWrap.style.display=type.value==='late'?'':'none';};
  if(type){type.addEventListener('change',toggleArrived);toggleArrived();}
+ if($('callinArrived')&&!$('p3MarkArrivedNow')){const btn=document.createElement('button');btn.id='p3MarkArrivedNow';btn.type='button';btn.className='secondary';btn.textContent='Mark Arrived Now';btn.onclick=()=>{const d=new Date();$('callinArrived').value=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};$('callinArrived').insertAdjacentElement('afterend',btn);}
  if(!$('p3ExpectedReturnDate')){const wrap=document.createElement('div');wrap.style.margin='8px 0';const label=document.createElement('label');label.htmlFor='p3ExpectedReturnDate';label.textContent='Expected return date (optional)';const input=document.createElement('input');input.type='date';input.id='p3ExpectedReturnDate';wrap.append(label,input);$('callinCoverage').insertAdjacentElement('afterend',wrap);}
  const deptLabel=document.querySelector('label[for="callinDept"]');if(deptLabel)deptLabel.textContent='Department';
  const schedLabel=document.querySelector('label[for="callinSched"]');if(schedLabel)schedLabel.textContent='Scheduled shift start';
