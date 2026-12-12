@@ -24,6 +24,7 @@ function staffingWarnings(){
  const mins=settings().minimums||{},warnings=[],start=new Date();
  for(let i=0;i<7;i++){
   const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i),key=ymd(d),r=rosterForDay(key);
+  if(!r)continue;
   Object.entries(mins).forEach(([dept,min])=>{
    min=Number(min)||0;if(!min)return;
    const members=r?.groups?.[dept]||[],count=new Set(members.filter(p=>!p.isCoverage).map(p=>norm(disp(p.name)))).size;
