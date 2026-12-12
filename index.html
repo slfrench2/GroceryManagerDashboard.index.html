@@ -5266,6 +5266,54 @@ html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) #st
 @media(max-width:480px){.gsm-voice-task-edit-row,.gsm-voice-task-add-row{align-items:stretch}.gsm-voice-task-edit-row input,.gsm-voice-task-add-row input{font-size:14px}}
 </style>
 <style id="gsm-voice-task-result-style">.gsm-voice-task-result{margin:10px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);display:grid;gap:7px}.gsm-voice-task-result .small{color:var(--muted);font-size:12px}</style>
+<style id="gsm-department-theme-contrast-pass">
+/* Department Management theme contrast: keep component colors tied to the active palette. */
+html[data-gsm-template]:not([data-gsm-template="store"]) #departmentManagement{color:var(--ink)!important}
+html[data-gsm-template]:not([data-gsm-template="store"]) #departmentManagement .gsm-dept-stat,
+html[data-gsm-template]:not([data-gsm-template="store"]) #departmentManagement .gsm-dept-card,
+html[data-gsm-template]:not([data-gsm-template="store"]) #departmentManagement .gsm-dept-stat-link,
+html[data-gsm-template]:not([data-gsm-template="store"]) #departmentManagement #gsmDepartmentDetail .card,
+html[data-gsm-template]:not([data-gsm-template="store"]) #departmentManagement .gsm-dept-reference-section{background:var(--theme-surface)!important;color:var(--ink)!important;border-color:var(--line)!important}
+html[data-gsm-template]:not([data-gsm-template="store"]) #departmentManagement .gsm-dept-stat-link strong,
+html[data-gsm-template]:not([data-gsm-template="store"]) #departmentManagement .gsm-dept-card strong,
+html[data-gsm-template]:not([data-gsm-template="store"]) #departmentManagement h3,
+html[data-gsm-template]:not([data-gsm-template="store"]) #departmentManagement #gsmDepartmentDetail h2,
+html[data-gsm-template]:not([data-gsm-template="store"]) #departmentManagement #gsmDepartmentDetail h3{color:var(--ink)!important}
+html[data-gsm-template]:not([data-gsm-template="store"]) #departmentManagement .gsm-dept-stat-link span,
+html[data-gsm-template]:not([data-gsm-template="store"]) #departmentManagement .gsm-dept-card .muted,
+html[data-gsm-template]:not([data-gsm-template="store"]) #departmentManagement #gsmDepartmentDetail .muted,
+html[data-gsm-template]:not([data-gsm-template="store"]) #departmentManagement #gsmDepartmentDetail small{color:var(--muted)!important}
+html[data-gsm-template]:not([data-gsm-template="store"]) #departmentManagement .gsm-dept-filters button,
+html[data-gsm-template]:not([data-gsm-template="store"]) #departmentManagement .gsm-dept-actions button,
+html[data-gsm-template]:not([data-gsm-template="store"]) #departmentManagement #gsmDepartmentDetail button.secondary,
+html[data-gsm-template]:not([data-gsm-template="store"]) #departmentManagement #gsmDepartmentDetail .gsm-home-collapse{background:var(--theme-control)!important;color:var(--ink)!important;border:1px solid var(--line)!important;text-shadow:none!important}
+html[data-gsm-template]:not([data-gsm-template="store"]) #departmentManagement .gsm-dept-filters button.active,
+html[data-gsm-template]:not([data-gsm-template="store"]) #departmentManagement .gsm-dept-actions button.primary,
+html[data-gsm-template]:not([data-gsm-template="store"]) #departmentManagement #gsmDepartmentDetail button.primary{background:var(--gsm-ui-accent)!important;border-color:var(--gsm-ui-accent)!important;color:#fff!important}
+html[data-gsm-template]:not([data-gsm-template="store"]) #departmentManagement .gsm-dept-card:hover,
+html[data-gsm-template]:not([data-gsm-template="store"]) #departmentManagement .gsm-dept-stat-link:hover{border-color:var(--gsm-ui-accent)!important}
+html[data-gsm-template]:not([data-gsm-template="store"]) #departmentManagement .gsm-dept-card:focus-visible,
+html[data-gsm-template]:not([data-gsm-template="store"]) #departmentManagement .gsm-dept-stat-link:focus-visible,
+html[data-gsm-template]:not([data-gsm-template="store"]) #departmentManagement button:focus-visible{outline:2px solid var(--focus-ring)!important;outline-offset:2px}
+html[data-gsm-template]:not([data-gsm-template="store"]) #departmentManagement input,
+html[data-gsm-template]:not([data-gsm-template="store"]) #departmentManagement select,
+html[data-gsm-template]:not([data-gsm-template="store"]) #departmentManagement textarea{background:var(--theme-input)!important;color:var(--ink)!important;border-color:var(--line)!important}
+html[data-gsm-template]:not([data-gsm-template="store"]) #departmentManagement .gsm-dept-row,
+html[data-gsm-template]:not([data-gsm-template="store"]) #departmentManagement .gsm-dept-check,
+html[data-gsm-template]:not([data-gsm-template="store"]) #departmentManagement .gsm-dept-reference-section{border-color:var(--line)!important}
+html[data-gsm-template]:not([data-gsm-template="store"]) #departmentManagement .gsm-dept-badge{background:var(--theme-control)!important;color:var(--ink)!important;border:1px solid var(--line)}
+html[data-gsm-template]:not([data-gsm-template="store"]) #departmentManagement .gsm-dept-badge.red{color:#c62828!important;background:#fdeaea!important;border-color:#efb5b5!important}
+html[data-gsm-template]:not([data-gsm-template="store"]) #departmentManagement .gsm-dept-badge.yellow{color:#805500!important;background:#fff3cf!important;border-color:#e8d18b!important}
+html[data-gsm-template]:not([data-gsm-template="store"]) #departmentManagement .gsm-dept-badge.green{color:#176b38!important;background:#e4f5e9!important;border-color:#a9d9b7!important}
+html[data-theme="dark"][data-gsm-template]:not([data-gsm-template="store"]) #departmentManagement .gsm-dept-badge.red{color:#ffb9b9!important;background:#492326!important;border-color:#85434a!important}
+html[data-theme="dark"][data-gsm-template]:not([data-gsm-template="store"]) #departmentManagement .gsm-dept-badge.yellow{color:#ffe09a!important;background:#493a1d!important;border-color:#82652c!important}
+html[data-theme="dark"][data-gsm-template]:not([data-gsm-template="store"]) #departmentManagement .gsm-dept-badge.green{color:#a9efbd!important;background:#1d402b!important;border-color:#39764d!important}
+html[data-gsm-template]:not([data-gsm-template="store"]) #departmentManagement .gsm-dept-progress{background:var(--line)!important}
+html[data-gsm-template]:not([data-gsm-template="store"]) #departmentManagement .gsm-dept-progress span{background:linear-gradient(90deg,var(--gsm-ui-accent),var(--gsm-ui-accent-2))!important}
+html[data-theme="light"][data-gsm-template="neon"] #departmentManagement .gsm-dept-stat,
+html[data-theme="light"][data-gsm-template="neon"] #departmentManagement .gsm-dept-card,
+html[data-theme="light"][data-gsm-template="neon"] #departmentManagement .gsm-dept-stat-link{box-shadow:0 1px 4px rgba(57,28,70,.07)!important}
+</style>
 <script id="gsm-voice-notes-v1">
 (function(){
  if(window.__gsmVoiceNotesV1)return;window.__gsmVoiceNotesV1=true;
