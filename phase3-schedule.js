@@ -102,7 +102,7 @@ function peakStaffing(members){
  (members||[]).filter(p=>!p.isCoverage).forEach(p=>{
   const name=norm(disp(p.name));if(!name)return;unique.add(name);
   const spans=(p.shifts||[]).map(x=>range(x.t)).filter(Boolean).map(r=>({start:r.start,end:r.end<=r.start?r.end+1440:r.end}));
-  if(spans.length)intervals.set(name,spans);
+  if(spans.length)intervals.set(name,[...(intervals.get(name)||[]),...spans]);
  });
  if(!unique.size)return 0;
  if(!intervals.size)return unique.size;
