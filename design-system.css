@@ -332,3 +332,126 @@ html[data-gsm-template="cyberpunk"] .gsm-theme-choice.selected {
 .preview-cyberpunk i:nth-child(1){background:#ff3aa8!important}
 .preview-cyberpunk i:nth-child(2){background:#39f4e5!important}
 .preview-cyberpunk i:nth-child(3){background:#f5e642!important}
+
+
+/* Cyberpunk — Neon Underground: high-contrast reference pass.
+   The dark palette is intentionally near-black; neon is reserved for edges,
+   active states, data accents and calls to action. */
+html[data-gsm-template="cyberpunk"],
+html[data-theme="dark"][data-gsm-template="cyberpunk"] {
+  --bg:#03040a;
+  --card:#090d18;
+  --ink:#f7f5ff;
+  --muted:#b9bdd6;
+  --line:#292344;
+  --accent:#ff2bd6;
+  --green:#22e6ff;
+  --green2:#00cfff;
+  --red:#ff477e;
+  --amber:#f9ed38;
+  --theme-card:#090d18;
+  --theme-control:#101528;
+  --theme-input:#070a13;
+  --theme-surface:#0d1221;
+  --theme-header:#03040a;
+  --theme-header2:#100b28;
+  --theme-header-ink:#fbfaff;
+  --theme-header-muted:#c7c0e8;
+  --theme-on-accent:#080311;
+  --theme-accent2:#22e6ff;
+  --gsm-ui-accent:#ff2bd6;
+  --gsm-ui-accent-2:#22e6ff;
+  --gsm-ui-accent-soft:#21102f;
+  --gsm-ui-icon:#22e6ff;
+  --focus-ring:#f9ed38;
+  --gsm-ds-radius-sm:2px;
+  --gsm-ds-radius-md:3px;
+  --gsm-ds-radius-lg:4px;
+  --gsm-ds-shadow-card:0 0 0 1px rgb(34 230 255 / 10%),0 8px 26px rgb(0 0 0 / 65%);
+}
+html[data-theme="dark"][data-gsm-template="cyberpunk"] {
+  color-scheme:dark;
+  --gsm-ds-text:#f7f5ff;
+  --gsm-ds-text-muted:#b9bdd6;
+  --gsm-ds-border:#292344;
+  --gsm-ds-accent:#ff2bd6;
+  --gsm-ds-accent-strong:#22e6ff;
+  --gsm-ds-accent-soft:#21102f;
+  --gsm-ds-on-accent:#080311;
+  --gsm-ds-focus:#f9ed38;
+  --gsm-ds-surface:#090d18;
+  --gsm-ds-surface-raised:#0d1221;
+  --gsm-ds-surface-subtle:#0b1020;
+  --gsm-ds-control:#101528;
+  --gsm-ds-input:#070a13;
+  --gsm-ds-shadow-card:0 0 0 1px rgb(34 230 255 / 10%),0 8px 26px rgb(0 0 0 / 65%);
+}
+/* A true black/navy canvas with crisp, angular panel geometry. */
+html[data-theme="dark"][data-gsm-template="cyberpunk"] body,
+html[data-theme="dark"][data-gsm-template="cyberpunk"] main,
+html[data-theme="dark"][data-gsm-template="cyberpunk"] .app,
+html[data-theme="dark"][data-gsm-template="cyberpunk"] .main,
+html[data-theme="dark"][data-gsm-template="cyberpunk"] .content {
+  background-color:#03040a !important;
+}
+html[data-theme="dark"][data-gsm-template="cyberpunk"] :is(.card,#storeSnapshot,.gsm10-card,.gsm-dept-card,.gsm-dept-reference-section,.metric,.snapshot-row,.task-item,.sched-entry,.coaching-record,.callin-entry,.event-item,.department-status-row,.workspace-alert-row,.workspace-activity) {
+  background:#090d18 !important;
+  color:#f7f5ff !important;
+  border:1px solid #292344 !important;
+  border-radius:3px !important;
+  box-shadow:inset 3px 0 0 #ff2bd6,0 0 0 1px rgb(34 230 255 / 8%),0 8px 24px rgb(0 0 0 / 55%) !important;
+}
+html[data-theme="dark"][data-gsm-template="cyberpunk"] :is(.card h1,.card h2,.card h3,.card h4,.gsm10-card h2,.gsm-dept-card h2,.metric strong,.metric .value) {
+  color:#fbfaff !important;
+  -webkit-text-fill-color:#fbfaff !important;
+}
+html[data-theme="dark"][data-gsm-template="cyberpunk"] :is(.card p,.card small,.card .muted,.gsm10-card small,.gsm-dept-card p,.metric small) {
+  color:#b9bdd6 !important;
+  -webkit-text-fill-color:#b9bdd6 !important;
+}
+html[data-theme="dark"][data-gsm-template="cyberpunk"] :is(.nav button,.nav-subtabs button,.gsm-home-collapse,.gsm-dept-actions button,.gsm-dept-filters button,button.secondary) {
+  background:#0b1020 !important;
+  color:#d9d7f1 !important;
+  border:1px solid #352953 !important;
+  border-radius:2px !important;
+}
+html[data-theme="dark"][data-gsm-template="cyberpunk"] :is(button.primary,button[data-variant="primary"],[data-variant="primary"]) {
+  background:#ff2bd6 !important;
+  color:#09020e !important;
+  border:1px solid #ff8be9 !important;
+  box-shadow:0 0 14px rgb(255 43 214 / 35%) !important;
+}
+html[data-theme="dark"][data-gsm-template="cyberpunk"] :is(.nav button.active,.nav-subtabs button.active,.nav-group.has-active-page > summary) {
+  background:#11132b !important;
+  color:#22e6ff !important;
+  border:1px solid #22e6ff !important;
+  box-shadow:inset 3px 0 0 #ff2bd6,0 0 16px rgb(34 230 255 / 24%) !important;
+}
+html[data-theme="dark"][data-gsm-template="cyberpunk"] :is(.section-kicker,.page-context-kicker,.section-symbol,.group-icon) {
+  color:#22e6ff !important;
+}
+html[data-theme="dark"][data-gsm-template="cyberpunk"] :is(input,textarea,select,.gsm-select-trigger,.gsm-select-menu,.gsm-dt-dialog) {
+  background:#070a13 !important;
+  color:#f7f5ff !important;
+  border:1px solid #42305e !important;
+  border-radius:2px !important;
+}
+html[data-theme="dark"][data-gsm-template="cyberpunk"] :is(input,textarea,select):focus {
+  border-color:#22e6ff !important;
+  box-shadow:0 0 0 2px rgb(34 230 255 / 22%) !important;
+}
+html[data-theme="dark"][data-gsm-template="cyberpunk"] a { color:#22e6ff; }
+html[data-theme="dark"][data-gsm-template="cyberpunk"] :is(.gsm-theme-choice.selected,.gsm-theme-choice:hover) {
+  border-color:#22e6ff !important;
+  box-shadow:0 0 0 1px #22e6ff,0 0 20px rgb(34 230 255 / 24%) !important;
+}
+html[data-theme="dark"][data-gsm-template="cyberpunk"] :is(.metric,.snapshot-metrics .metric) {
+  background:#0c1020 !important;
+  border:1px solid #382653 !important;
+  box-shadow:inset 0 0 18px rgb(117 48 255 / 10%) !important;
+}
+html[data-theme="dark"][data-gsm-template="cyberpunk"] :is(.metric .value,.snapshot-metrics .value) {
+  color:#22e6ff !important;
+  -webkit-text-fill-color:#22e6ff !important;
+  text-shadow:0 0 12px rgb(34 230 255 / 28%) !important;
+}
