@@ -7,13 +7,13 @@ const displayName=s=>{const p=String(s||'').split(',');return p.length>1?(p.slic
 function departments(){
  const out=[];
  try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');(d.departments||[]).filter(x=>x.active!==false).forEach(x=>{if(x.name&&!out.includes(x.name))out.push(x.name);});}catch(e){}
- (window.schedules||[]).forEach(r=>(r.grid?.rows||[]).forEach(x=>{if(x.dept&&!out.includes(x.dept))out.push(x.dept);}));
+ (schedules||[]).forEach(r=>(r.grid?.rows||[]).forEach(x=>{if(x.dept&&!out.includes(x.dept))out.push(x.dept);}));
  (state.employeeDirectory||[]).forEach(p=>(p.departments||[p.dept]).filter(Boolean).forEach(x=>{if(!out.includes(x))out.push(x);}));
  return out;
 }
 function migrate(){
  state.employeeDirectory=Array.isArray(state.employeeDirectory)?state.employeeDirectory:[];
- state.employeeDirectory.forEach(p=>{if(!Array.isArray(p.departments))p.departments=p.dept?[p.dept]:[];p.departments=[...new Set(p.departments.map(x=>String(x||'').trim()).filter(Boolean))];if(!p.id)p.id='emp-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);delete p.days;delete p.from;delete p.to;delete p.notes;});
+ state.employeeDirectory.forEach(p=>{if(!Array.isArray(p.departments))p.departments=p.dept?[p.dept]:[];p.departments=[...new Set(p.departments.map(x=>String(x||'').trim()).filter(Boolean))];if(!p.id)p.id='emp-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);delete p.days;delete p.from;delete p.to;delete p.notes;delete p.dept;delete p.job;});
 }
 function checkboxes(selected){
  const root=$('p3EmployeeDepartments');root.innerHTML='';
@@ -88,6 +88,7 @@ function install(){
   $('employeePhone').insertAdjacentElement('afterend',label);label.insertAdjacentElement('afterend',box);
  }
  ['employeeDays','employeeAvailableFrom','employeeAvailableTo','employeeAvailabilityNotes'].forEach(id=>{document.querySelectorAll('[name="'+id+'"],#'+id).forEach(el=>{const wrap=el.closest('.availability-days')||el.closest('.grid')||el.closest('label')||el;wrap.style.display='none';});});
+ const oldAvailLabel=document.querySelector('label[for="employeeAvailabilityNotes"]');if(oldAvailLabel)oldAvailLabel.style.display='none';
  if(card&&!$('p3CsvWrap')){const w=document.createElement('div');w.id='p3CsvWrap';w.style.cssText='margin-top:14px;padding-top:12px;border-top:1px solid var(--line)';w.innerHTML='<strong>Import employee list</strong><p class="small muted">CSV columns: Name, Department, Phone. Each new employee and possible name match will be confirmed before saving.</p><input id="p3EmployeeCsv" type="file" accept=".csv,text/csv"><div class="small" id="p3CsvStatus" aria-live="polite"></div>';card.append(w);$('p3EmployeeCsv').addEventListener('change',e=>{if(e.target.files[0])importCsv(e.target.files[0]);});}
  $('showEmployeeForm').onclick=()=>{editing=null;open(null);};$('cancelEmployeeEdit').onclick=close;$('saveEmployeeProfile').onclick=saveEmployee;
  if(typeof renderEmployeeDirectory==='function')renderEmployeeDirectory=render;
