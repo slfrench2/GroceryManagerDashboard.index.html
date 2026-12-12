@@ -12,8 +12,8 @@ function rosterForDay(date){
  const rec=recs[0],order=[],groups={};
  (rec.grid.rows||[]).forEach(row=>{
   const shifts=row.shifts?.[date];if(!shifts?.length)return;
-  if(!groups[row.dept]){groups[row.dept]=[];order.push(row.dept);}
-  groups[row.dept].push({name:row.name,job:row.job||'',shifts,dept:row.dept,isCoverage:!!row.isCoverage,row});
+  const byDept=new Map();shifts.forEach(sh=>{const dept=sh.dept||row.dept||'Unassigned';if(!byDept.has(dept))byDept.set(dept,[]);byDept.get(dept).push(sh);});
+  byDept.forEach((items,dept)=>{if(!groups[dept]){groups[dept]=[];order.push(dept);}groups[dept].push({name:row.name,job:row.job||'',shifts:items,dept,isCoverage:!!row.isCoverage,row,assignmentType:items.every(x=>x.assignmentType==='staffing-credit')?'staffing-credit':'working'});});
  });
  return {rec,order,groups};
 }
