@@ -731,6 +731,18 @@ html[data-theme="dark"] select option:checked{background:#2c8753!important;color
 .gsm-deep-schedule{margin:10px 0 14px;padding:13px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}.gsm-deep-schedule>.row{margin-bottom:8px}.gsm-deep-schedule-row{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:10px 11px;margin-top:7px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);text-align:left;cursor:pointer}.gsm-deep-schedule-row span:first-child{display:grid;gap:2px}.gsm-deep-schedule-row small{color:var(--muted);font-size:12px}.gsm-deep-date{font-size:12px;font-weight:800;white-space:nowrap}.gsm-deep-schedule-row.soon,.gsm-deep-due.soon{border-color:#d6a13b;color:#a96a00}.gsm-deep-schedule-row.overdue,.gsm-deep-due.overdue{border-color:#d75b61;color:#c52c36}.gsm-deep-due{display:block;font-size:11px;font-weight:800;color:var(--muted);margin-top:3px}.gsm-deep-due.soon{color:#b77912}.gsm-deep-due.overdue{color:#d33b46}[data-theme="dark"] .gsm-deep-schedule-row.soon,[data-theme="dark"] .gsm-deep-due.soon{color:#f3c15a}[data-theme="dark"] .gsm-deep-schedule-row.overdue,[data-theme="dark"] .gsm-deep-due.overdue{color:#ff8189}.gsm-walk-calendar{margin-top:12px;padding:13px;border:1px solid var(--line);border-radius:13px;background:var(--soft)}.gsm-walk-calendar>.row{margin-bottom:6px}.gsm-walk-calendar-history{margin-top:14px}.gsm-walk-calendar-history>strong{display:block;margin-bottom:5px}.gsm-walk-waiver{padding:11px;margin-top:10px;border:1px solid #d6a13b;border-radius:10px;background:var(--card)}.gsm-walk-waiver p{margin:5px 0}.gsm-walk-calendar input[type=date]{max-width:100%}[data-theme="dark"] .gsm-walk-waiver{border-color:#806326}
 /* Phase 2 associate work-list interface */
 .gsm-p2-modal{position:fixed;inset:0;z-index:10060;background:#0009;display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto}.gsm-p2-dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:18px;width:min(860px,100%);max-height:94dvh;overflow:auto}.gsm-p2-dialog.narrow{width:min(620px,100%)}.gsm-p2-dialog .row{display:flex;justify-content:space-between;align-items:center;gap:8px}.gsm-p2-dialog label{display:block;margin:9px 0 5px}.gsm-p2-dialog input:not([type=checkbox]),.gsm-p2-dialog textarea,.gsm-p2-dialog select{width:100%;min-height:42px;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}.gsm-p2-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gsm-p2-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}.gsm-p2-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:12px 0}.gsm-p2-summary>div{background:var(--soft);border-radius:9px;padding:9px;text-align:center}.gsm-p2-summary strong{display:block;font-size:1.2rem}.gsm-p2-summary small,.gsm-p2-task small,.gsm-p2-review-row small,.gsm-p2-history-row small{display:block;color:var(--muted);font-size:.78rem}.gsm-p2-bar{height:7px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0}.gsm-p2-bar span{display:block;height:100%;background:var(--green2)}.gsm-p2-dept{border:1px solid var(--line);border-radius:11px;padding:11px;margin:10px 0}.gsm-p2-dept-toggle{background:none;border:0;color:var(--ink);text-align:left;width:100%;padding:4px}.gsm-p2-dept-toggle span{display:block;color:var(--muted);font-size:.82rem}.gsm-p2-task,.gsm-p2-review-row,.gsm-p2-history-row{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:9px 0;border-top:1px solid var(--line)}.gsm-p2-task label,.gsm-p2-history-row{display:flex;align-items:center;gap:9px;flex:1;margin:0}.gsm-p2-task label input,.gsm-p2-history-row input{width:18px;height:18px}.gsm-p2-overdue{color:var(--red)}.gsm-p2-review-row{align-items:flex-start}.gsm-p2-dept.collapsed .gsm-p2-dept-tasks{display:none}@media(max-width:600px){.gsm-p2-modal{padding:0;align-items:stretch}.gsm-p2-dialog{width:100%;min-height:100dvh;max-height:100dvh;border-radius:0;padding:16px}.gsm-p2-grid{grid-template-columns:1fr}.gsm-p2-summary{gap:4px}.gsm-p2-summary>div{padding:7px 2px}.gsm-p2-summary strong{font-size:1rem}}
+
+.gsm-roster-controls{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;margin:10px 0}
+.gsm-roster-controls select,.gsm-roster-controls input{width:100%;min-width:0;min-height:44px}
+.gsm-working-toggle{width:100%;min-height:44px}
+.gsm-roster-dept{font-weight:800;background:var(--soft);padding:9px 11px;border-radius:9px;margin-top:12px}
+.gsm-roster-person,.gsm-week-person{margin-top:7px}
+.gsm-week-day{padding:10px 0;border-bottom:1px solid var(--line)}
+.gsm-week-day h3{font-size:15px;margin:5px 0 9px}
+.gsm-week-source{margin-top:12px;padding:10px;border:1px solid var(--line);border-radius:10px}
+.gsm-week-source summary{cursor:pointer;font-weight:700}
+[hidden]{display:none!important}
+@media(min-width:600px){.gsm-roster-controls{grid-template-columns:minmax(180px,1fr) minmax(220px,1.4fr) auto}.gsm-working-toggle{width:auto}}
 </style>
 <style id="desktop-snapshot-icon-spacing-fix">
 /* Keep the decorative Snapshot icons in their own left gutter on desktop. */
@@ -1751,6 +1763,8 @@ function parseScheduleTextPages(pages){
 /*PARSER-END*/
 
 let schedDeptFilter='';
+let schedSearchText='';
+let schedCurrentlyWorking=false;
 function phoneForName(n){
  const parts=String(n).split(','),last=(parts[0]||'').trim().toLowerCase(),first=((parts[1]||'').trim().split(/\s+/)[0]||'').toLowerCase();
  if(!last||!first)return '';
@@ -1873,6 +1887,12 @@ function callinForName(n,dayKey){
  const hits=(state.callIns||[]).filter(e=>{const w=String(e.name).toLowerCase().split(/[\s,-]+/).filter(Boolean);return w.includes(first)&&last.every(x=>w.includes(x));});
  return hits.find(e=>e.type!=='tardy')||hits[0]||null;
 }
+function shiftIsCurrentlyWorking(sh){
+ const m=String(sh&&sh.t||'').match(/(\d{1,2}:\d{2}\s?[AP]M)\s*[–-]\s*(\d{1,2}:\d{2}\s?[AP]M)/i);
+ if(!m)return false;
+ const now=new Date(),cur=now.getHours()*60+now.getMinutes(),a=timeToMin(m[1]),b=timeToMin(m[2]);
+ return b<a?(cur>=a||cur<b):(cur>=a&&cur<b);
+}
 function renderRoster(dayKey){
  const root=$('dailyRoster');if(!root)return false;root.innerHTML='';
  const r=rosterFor(dayKey);if(!r)return false;
@@ -1883,41 +1903,71 @@ function renderRoster(dayKey){
  if(outCount){const ci=document.createElement('div');ci.style.marginBottom='8px';const pl=document.createElement('span');pl.className='pill bad';pl.textContent=outCount+' called in today';ci.append(pl);root.append(ci);}
  if(!total){const p=document.createElement('p');p.className='muted';p.textContent='No one is scheduled on this day in the imported schedule.';root.append(p);callinGapNote(root,dayKey,matchedCallIns);return true;}
  if(!r.order.includes(schedDeptFilter))schedDeptFilter='';
- const sel=document.createElement('select');
+ const controls=document.createElement('div');controls.className='gsm-roster-controls';
+ const sel=document.createElement('select');sel.setAttribute('aria-label','Filter by department');
  const o0=document.createElement('option');o0.value='';o0.textContent='All departments ('+total+')';sel.append(o0);
  r.order.forEach(d=>{const o=document.createElement('option');o.value=d;o.textContent=d+' ('+r.groups[d].length+')';sel.append(o);});
- sel.value=schedDeptFilter;sel.onchange=()=>{schedDeptFilter=sel.value;renderRoster(dayKey);};root.append(sel);
+ sel.value=schedDeptFilter;sel.onchange=()=>{schedDeptFilter=sel.value;renderRoster(dayKey);};controls.append(sel);
+ const search=document.createElement('input');search.type='search';search.placeholder='Search associate or department';search.setAttribute('aria-label','Search schedule');search.value=schedSearchText;controls.append(search);
+ const working=document.createElement('button');working.type='button';working.className='secondary gsm-working-toggle';working.textContent=schedCurrentlyWorking?'Show everyone':'Currently Working';working.setAttribute('aria-pressed',String(schedCurrentlyWorking));working.onclick=()=>{schedCurrentlyWorking=!schedCurrentlyWorking;renderRoster(dayKey);};controls.append(working);
+ root.append(controls);
+ const list=document.createElement('div');list.className='gsm-roster-list';root.append(list);
+ const sections=[];
  r.order.filter(d=>!schedDeptFilter||d===schedDeptFilter).forEach(d=>{
-  const h=document.createElement('div');h.style.cssText='font-weight:800;background:var(--soft);padding:7px 10px;border-radius:8px;margin-top:12px';h.textContent=d+' · '+r.groups[d].length;root.append(h);
-  r.groups[d].forEach(pp=>{
-   const card=document.createElement('div');card.className='callin-entry';
+  const members=r.groups[d].filter(pp=>!schedCurrentlyWorking||pp.shifts.some(shiftIsCurrentlyWorking));
+  const h=document.createElement('div');h.className='gsm-roster-dept';h.textContent=d+' · '+members.length;list.append(h);
+  const cards=[];
+  members.forEach(pp=>{
+   const card=document.createElement('div');card.className='callin-entry gsm-roster-person';card.dataset.search=(pp.name+' '+d+' '+(pp.job||'')).toLowerCase();
    const nm=document.createElement('strong');nm.style.fontSize='14px';nm.textContent=pp.name;card.append(nm);
    const ci=callinForName(pp.name,dayKey);
    if(ci){
     const b=document.createElement('span');b.className='pill '+(ci.type==='tardy'?'warn':'bad');b.style.marginLeft='8px';
-    const lm=lateMinutes(ci);
-    b.textContent=(CALLIN_LABEL[ci.type]||'Called in')+(ci.type==='tardy'&&lm?' · '+lm+' min late':'');card.append(b);
+    const lm=lateMinutes(ci);b.textContent=(CALLIN_LABEL[ci.type]||'Called in')+(ci.type==='tardy'&&lm?' · '+lm+' min late':'');card.append(b);
     if(ci.type!=='tardy'){card.style.background='#fdf3f2';card.style.borderLeft='4px solid #b42318';card.style.paddingLeft='8px';}
    }
-   const ph=phoneForName(pp.name),href=ph?phoneHref(ph):'';
-   if(href){const a=document.createElement('a');a.className='call-link';a.href=href;a.textContent='  📞 '+ph;a.setAttribute('aria-label','Call '+pp.name);card.append(a);}
    if(pp.job){const j=document.createElement('div');j.className='line';j.textContent=pp.job;card.append(j);}
-   pp.shifts.forEach(sh=>{
-    const l=document.createElement('div');l.style.cssText='font-size:13px;margin-top:3px';
-    l.textContent=sh.t?(sh.t.replace('–',' – ')+(sh.desc?' · '+sh.desc+(sh.x?' (other dept)':''):'')):sh.desc;
-    card.append(l);
-   });
-   if(ci){
-    const bits=[];if(ci.reason)bits.push('Reason: '+ci.reason);if(ci.coverage)bits.push('Coverage / follow-up: '+ci.coverage);if(ci.type==='tardy'&&ci.arrived)bits.push('Arrived '+fmt12(ci.arrived));
-    bits.forEach(t=>{const d=document.createElement('div');d.className='line';d.style.color='#b42318';d.textContent=t;card.append(d);});
-   }
-   root.append(card);
+   pp.shifts.forEach(sh=>{const l=document.createElement('div');l.style.cssText='font-size:13px;margin-top:3px';l.textContent=sh.t?(sh.t.replace('–',' – ')+(sh.desc?' · '+sh.desc+(sh.x?' (other dept)':''):'')):sh.desc;card.append(l);});
+   if(ci){const bits=[];if(ci.reason)bits.push('Reason: '+ci.reason);if(ci.coverage)bits.push('Coverage / follow-up: '+ci.coverage);if(ci.type==='tardy'&&ci.arrived)bits.push('Arrived '+fmt12(ci.arrived));bits.forEach(t=>{const d=document.createElement('div');d.className='line';d.style.color='#b42318';d.textContent=t;card.append(d);});}
+   list.append(card);cards.push(card);
   });
+  sections.push({header:h,cards});
  });
+ const applySearch=()=>{const q=search.value.trim().toLowerCase();sections.forEach(sec=>{let n=0;sec.cards.forEach(card=>{const show=!q||card.dataset.search.includes(q);card.hidden=!show;if(show)n++;});sec.header.hidden=n===0;sec.header.textContent=sec.header.textContent.split(' · ')[0]+' · '+n;});};
+ search.oninput=applySearch;applySearch();
+ if(schedCurrentlyWorking&&!sections.some(sec=>sec.cards.length)){const p=document.createElement('p');p.className='muted';p.textContent='No associates are currently within their scheduled shift times.';list.append(p);}
  callinGapNote(root,dayKey,matchedCallIns);
  return true;
 }
-
+function renderWeeklyRoster(root,weekStart,weekEnd){
+ root.innerHTML='';
+ const startKey=ymd(weekStart),endKey=ymd(weekEnd);
+ const records=(schedules||[]).filter(rec=>rec.grid&&Array.isArray(rec.grid.dates)&&rec.grid.dates.some(d=>d>=startKey&&d<=endKey));
+ if(!records.length){const p=document.createElement('p');p.className='muted';p.textContent='No readable weekly shift details found. Import a text-based weekly PDF to show names and shift times here.';root.append(p);return;}
+ for(let offset=0;offset<7;offset++){
+  const date=new Date(weekStart.getFullYear(),weekStart.getMonth(),weekStart.getDate()+offset),key=ymd(date);
+  const dayRecords=records.filter(rec=>rec.grid.dates.includes(key));
+  if(!dayRecords.length)continue;
+  const dayBox=document.createElement('div');dayBox.className='gsm-week-day';
+  const heading=document.createElement('h3');heading.textContent=date.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});dayBox.append(heading);
+  const seen=new Set(),groups={};
+  dayRecords.forEach(rec=>rec.grid.rows.forEach(row=>{
+   const shifts=row.shifts&&row.shifts[key];if(!shifts||!shifts.length)return;
+   const dept=row.dept||'Other';groups[dept]=groups[dept]||[];
+   shifts.forEach(sh=>{const k=[row.name,dept,sh.t||'',sh.desc||''].join('|');if(seen.has(k))return;seen.add(k);groups[dept].push({name:row.name,job:row.job,shift:sh});});
+  }));
+  Object.keys(groups).sort().forEach(dept=>{
+   const dh=document.createElement('div');dh.className='gsm-roster-dept';dh.textContent=dept+' · '+groups[dept].length;dayBox.append(dh);
+   groups[dept].sort((a,b)=>timeToMin((a.shift.t||'').split(/[–-]/)[0])-timeToMin((b.shift.t||'').split(/[–-]/)[0])||a.name.localeCompare(b.name)).forEach(person=>{
+    const row=document.createElement('div');row.className='callin-entry gsm-week-person';
+    const name=document.createElement('strong');name.textContent=person.name;row.append(name);
+    if(person.job){const job=document.createElement('div');job.className='line';job.textContent=person.job;row.append(job);}
+    const shift=document.createElement('div');shift.className='line';shift.textContent=person.shift.t||person.shift.desc||'Shift time unavailable';row.append(shift);dayBox.append(row);
+   });
+  });
+  root.append(dayBox);
+ }
+}
 function renderSchedules(){
  if(!$('dailySchedList'))return;
  $('weekStart').value=String(Number(state.weekStart)||0);
@@ -1934,8 +1984,8 @@ function renderSchedules(){
  const hasRoster=renderRoster(day);
  if(!daily.length&&!hasRoster){const unread=weekly.some(r=>r.pdf&&r.grid===undefined);const p=document.createElement('p');p.className='muted';p.textContent=unread?'No daily schedule for this day yet. Tap "Read daily shifts" on the weekly schedule below to split it into days.':(weekly.length?'No shifts could be read for this day. See the weekly schedule below.':'No daily schedule imported for this day. Use "Import a schedule" below.');dRoot.append(p);}
  daily.forEach(r=>dRoot.append(schedEntry(r)));
- if(!weekly.length){const p=document.createElement('p');p.className='muted';p.textContent='No weekly schedule imported for this week.';wRoot.append(p);}
- weekly.forEach(r=>wRoot.append(schedEntry(r)));
+ renderWeeklyRoster(wRoot,ws,we);
+ weekly.forEach(r=>{const note=document.createElement('details');note.className='gsm-week-source';const summary=document.createElement('summary');summary.textContent='View original imported schedule · '+(r.title||r.fileName||'PDF');note.append(summary);note.append(schedEntry(r));wRoot.append(note);});
 }
 function shiftSchedDay(n){schedDate=new Date(schedDate.getFullYear(),schedDate.getMonth(),schedDate.getDate()+n);renderSchedules();}
 $('schedPrev').onclick=()=>shiftSchedDay(-1);$('schedNext').onclick=()=>shiftSchedDay(1);
