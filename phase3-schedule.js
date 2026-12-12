@@ -167,7 +167,7 @@ function p3bWeekly(){
    const line=document.createElement('button');line.type='button';line.className='secondary';line.style.cssText='display:flex;justify-content:space-between;gap:8px;width:100%;padding:9px;margin:4px 0;text-align:left';
    const date=document.createElement('strong');date.textContent=new Date(day+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
    const count=document.createElement('span');count.textContent=peak+' working'+(minimum?' / '+minimum+' minimum':'')+(credit?' · '+credit+' credit':'');if(low)count.style.color='var(--red)';
-   line.append(date,count);line.onclick=()=>{schedDate=parseYmd(day);const dateInput=$('schedDate');if(dateInput)dateInput.value=day;goTab('schedule');if(typeof renderSchedules==='function')renderSchedules();};card.append(line);
+   line.append(date,count);line.onclick=()=>{schedDate=parseYmd(day);const dateInput=$('schedDate');if(dateInput)dateInput.value=day;window.__p3KeepScheduleDate=true;goTab('schedule');if(typeof renderSchedules==='function')renderSchedules();};card.append(line);
    if(low){const warn=document.createElement('div');warn.className='small';warn.style.color='var(--red)';warn.textContent='Below minimum physical coverage';card.append(warn);}
   });
   root.append(card);
@@ -281,6 +281,9 @@ async function importPdf(){
 }
 async function pruneOldSchedules(){const prev=weekStartOf(new Date());prev.setDate(prev.getDate()-7);const min=ymd(prev);let changed=false;for(const rec of schedules.slice()){const ds=rec.grid?.dates||[rec.date].filter(Boolean);if(ds.length&&ds.every(d=>d<min)){await dbDel(rec.id);changed=true;}}if(changed)await loadSchedules();}
 function install(){
+ if(!window.__p3ScheduleGoTabWrapped&&typeof goTab==='function'){
+  const originalGoTab=goTab;goTab=function(id){if(id==='schedule'){if(window.__p3KeepScheduleDate)window.__p3KeepScheduleDate=false;else{schedDate=parseYmd(dayNow());if($('schedDate'))$('schedDate').value=dayNow();}}return originalGoTab(id);};window.__p3ScheduleGoTabWrapped=true;
+ }
  const input=$('schedFile');if(input)input.accept='application/pdf,image/*,.pdf,.png,.jpg,.jpeg,.webp';
  const lab=document.querySelector('label[for="schedFile"]');if(lab)lab.textContent='PDF or image schedule';
  const card=$('schedFile')?.closest('.card');const desc=card?.querySelector('p.muted');if(desc)desc.textContent='Upload a weekly PDF or a photo/screenshot. PDFs with selectable text can populate the daily and weekly roster after review; photos and scanned PDFs are saved as viewable references.';
