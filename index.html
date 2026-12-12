@@ -961,6 +961,121 @@ button:focus-visible{
   button{transition:none!important}
 }
 </style>
+
+<style id="dashboard-four-area-visual-refinement">
+/* Shared visual language: green accent, calm neutral surfaces, consistent cards. */
+:root{
+ --gsm-ui-accent:#2c8753;
+ --gsm-ui-accent-soft:#eaf4ed;
+ --gsm-ui-radius:14px;
+}
+[data-theme="dark"]{
+ --gsm-ui-accent-soft:#1e3527;
+}
+.manager-header{
+ background:linear-gradient(115deg,#123524 0%,#1d5739 68%,#2c8753 100%)!important;
+ border-bottom:1px solid color-mix(in srgb,var(--line) 75%,transparent)!important;
+ box-shadow:0 3px 14px #102b1c20!important;
+}
+.brand-mark{color:#8bd6a4!important}
+.store-status{background:#62c987!important;box-shadow:0 0 0 4px #62c98722!important}
+.header-meta{color:#d2e6d8!important}
+.section-nav{gap:9px!important}
+.nav-group{
+ background:var(--card)!important;
+ border:1px solid var(--line)!important;
+ border-radius:14px!important;
+ box-shadow:0 2px 8px #173d2b0b!important;
+}
+.nav-group summary{color:var(--ink)!important}
+.group-icon{background:var(--soft)!important;color:var(--green2)!important;border:1px solid var(--line)!important}
+.group-copy strong{color:var(--ink)!important}
+.group-copy small,.group-chevron{color:var(--muted)!important}
+.nav-group[open]{border-color:var(--gsm-ui-accent)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--gsm-ui-accent) 18%,transparent)!important}
+.nav-subtabs{background:transparent!important}
+.nav-subtabs button{
+ background:var(--soft)!important;color:var(--ink)!important;
+ border:1px solid var(--line)!important;border-radius:10px!important;
+}
+.nav-subtabs button.active{
+ background:var(--gsm-ui-accent-soft)!important;
+ border-color:var(--gsm-ui-accent)!important;color:var(--green2)!important;
+ box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gsm-ui-accent) 12%,transparent)!important;
+}
+[data-theme="dark"] .nav-subtabs button.active{color:#a9e0ba!important}
+.quick-actions{
+ background:var(--card)!important;border:1px solid var(--line)!important;
+ border-radius:var(--gsm-ui-radius)!important;box-shadow:none!important;
+}
+.quick-action{
+ background:var(--soft)!important;border:1px solid var(--line)!important;
+ border-radius:12px!important;color:var(--ink)!important;box-shadow:none!important;
+}
+.quick-action>span{background:var(--gsm-ui-accent-soft)!important;color:var(--gsm-ui-accent)!important}
+.quick-action:hover{background:var(--gsm-ui-accent-soft)!important;border-color:var(--gsm-ui-accent)!important;transform:translateY(-1px)}
+[data-theme="dark"] .quick-action{background:var(--soft)!important;color:var(--ink)!important}
+.callbox,.teamsbox{
+ background:var(--soft)!important;color:var(--ink)!important;
+ border:1px solid var(--line)!important;border-left:4px solid var(--amber)!important;
+ border-radius:12px!important;box-shadow:none!important;
+}
+.teamsbox{border-left-color:var(--gsm-ui-accent)!important}
+.meeting-link{color:var(--muted)!important}
+a.call-link{color:var(--gsm-ui-accent)!important}
+[data-theme="dark"] .callbox,[data-theme="dark"] .teamsbox,
+[data-theme="dark"] .warnbox{background:var(--soft)!important;color:var(--ink)!important}
+[data-theme="dark"] .editing-banner{background:#3b3019!important;border-color:#8a6426!important;color:#f1d49a!important}
+.gsm-p2-modal{
+ background:#101812b8!important;backdrop-filter:blur(5px)!important;
+}
+.gsm-p2-dialog{
+ background:var(--card)!important;color:var(--ink)!important;
+ border:1px solid var(--line)!important;border-radius:18px!important;
+ box-shadow:0 18px 55px #0005!important;
+}
+.gsm-p2-dialog h2,.gsm-p2-dialog h3{color:var(--ink)!important}
+.gsm-p2-summary>div,.gsm-p2-dept,.gsm-p2-task,.gsm-p2-history-row,.gsm-p2-review-row{
+ background:var(--soft)!important;border:1px solid var(--line)!important;
+ border-radius:12px!important;
+}
+.gsm-p2-dept-toggle{
+ background:var(--soft)!important;color:var(--ink)!important;
+ border:1px solid var(--line)!important;border-radius:11px!important;
+}
+.gsm-p2-bar{background:var(--line)!important;border-radius:99px!important;overflow:hidden}
+.gsm-p2-bar span{background:var(--gsm-ui-accent)!important}
+.gsm-p2-overdue{color:var(--red)!important}
+.gsm-p2-actions{gap:8px!important}
+.gsm-p2-dialog input,.gsm-p2-dialog select,.gsm-p2-dialog textarea{
+ background:var(--card)!important;color:var(--ink)!important;border-color:var(--line)!important;
+}
+.gsm-dept-card,.gsm-dept-home-card,.gsm-walk-calendar,.gsm-walk-calendar-history,
+.gsm-walk-waiver,.gsm-roster-dept{
+ border-color:var(--line)!important;border-radius:14px!important;
+}
+.gsm-dept-badge{border-radius:999px!important}
+.gsm-walk-calendar-history,.gsm-walk-waiver{background:var(--soft)!important}
+.gsm-dept-filters button.active{background:var(--gsm-ui-accent-soft)!important;border-color:var(--gsm-ui-accent)!important;color:var(--green2)!important}
+[data-theme="dark"] .gsm-dept-filters button.active{color:#a9e0ba!important}
+.gsm-mobile-dock,.mobile-dock{
+ background:var(--card)!important;border-top:1px solid var(--line)!important;
+ box-shadow:0 -5px 18px #102b1c18!important;
+}
+.gsm-mobile-dock button,.mobile-dock button{color:var(--muted)!important}
+.gsm-mobile-dock button.active,.mobile-dock button.dock-active{
+ color:var(--gsm-ui-accent)!important;background:var(--gsm-ui-accent-soft)!important;
+ border-radius:10px!important;
+}
+@media(max-width:700px){
+ .nav-group summary{min-height:66px!important}
+ .nav-subtabs button{min-height:42px!important}
+ .gsm-p2-dialog{width:min(96vw,760px)!important;max-height:88dvh!important;overflow:auto!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .quick-action:hover{transform:none!important}
+}
+</style>
+
 </head>
 <body>
 <header class="manager-header"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M5 9h8l6 34h31l7-24H17M23 50a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm25 0a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM21 25h34M23 34h29" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="brand-copy"><h1>Grocery Store Manager</h1><div class="brand-subtitle">Store Operations Dashboard</div><div class="header-meta"><span id="todayDate"></span><span id="currentTime"></span></div></div><button type="button" class="gsm-help-button" id="gsmQuickHelp" aria-label="Help and quick answers" title="Help">?</button><span class="store-status" title="Dashboard ready" aria-label="Dashboard ready"></span></header>
