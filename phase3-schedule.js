@@ -52,10 +52,10 @@ function p3bRenderRoster(day){
  function draw(){
   body.innerHTML='';
   r.order.filter(d=>!filter.value||d===filter.value).forEach(dept=>{
-   const members=r.groups[dept]||[],out=members.filter(p=>called(p.name,day)),cover=members.filter(p=>p.isCoverage).length,active=members.filter(p=>!called(p.name)&&working(p.shifts)).length;
+   const members=r.groups[dept]||[],out=members.filter(p=>called(p.name,day)),cover=(state.callIns||[]).filter(x=>x.dept===dept&&x.replacementName).length,active=members.filter(p=>!called(p.name)&&working(p.shifts)).length;
    const next=members.filter(p=>!called(p.name)&&!p.isCoverage).map(p=>nextArrival(p.shifts)).filter(Boolean).sort((a,b)=>timeToMin(a)-timeToMin(b))[0]||'—';
    const h=document.createElement('h3');h.style.cssText='background:var(--soft);padding:9px 10px;border-radius:9px;margin:14px 0 7px';h.textContent=dept;body.append(h);
-   const stats=document.createElement('div');stats.className='grid';stats.style.cssText='grid-template-columns:repeat(4,minmax(0,1fr));gap:6px';
+   const stats=document.createElement('div');stats.className='grid';stats.style.cssText='grid-template-columns:repeat(2,minmax(0,1fr));gap:6px';
    [['Scheduled',members.filter(p=>!p.isCoverage).length],['Called in',out.length],['Available',members.filter(p=>!p.isCoverage).length-out.length+cover],['Working',active]].forEach(([label,value])=>{const box=document.createElement('div');box.className='metric';const l=document.createElement('div');l.className='muted';l.textContent=label;const v=document.createElement('div');v.className='value';v.textContent=value;box.append(l,v);stats.append(box);});body.append(stats);
    const nx=document.createElement('div');nx.className='small';nx.style.margin='5px 0 8px';nx.textContent='Next arrival: '+next;body.append(nx);
    members.forEach(p=>{
@@ -71,7 +71,7 @@ function p3bRenderRoster(day){
     const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='Edit shift';edit.onclick=()=>editShift(r.rec,p,day);card.append(edit);
     body.append(card);
    });
-   if(out.length){const warn=document.createElement('div');warn.className='pill bad';warn.style.marginTop='7px';warn.textContent=out.length+' call-in(s)';body.append(warn);}
+   const uncovered=Math.max(0,out.length-cover);if(uncovered){const warn=document.createElement('div');warn.className='pill bad';warn.style.marginTop='7px';warn.textContent=uncovered+' uncovered call-in(s)';body.append(warn);}else if(out.length){const ok=document.createElement('div');ok.className='pill good';ok.style.marginTop='7px';ok.textContent='All call-ins covered';body.append(ok);}
   });
  }
  filter.onchange=draw;draw();return true;
@@ -94,7 +94,7 @@ function p3bWeekly(){
    const r=getRoster(day),members=r?.groups?.[dept]||[],minimum=Number(mins[dept]||0),low=minimum>0&&members.filter(x=>!x.isCoverage).length<minimum;
    const line=document.createElement('div');line.style.cssText='display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)';
    const date=document.createElement('strong');date.textContent=new Date(day+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
-   const count=document.createElement('span');count.textContent=members.filter(x=>!x.isCoverage).length+' scheduled'+(low?' · BELOW MINIMUM '+minimum:'');if(low)count.style.color='var(--red)';
+   const count=document.createElement('span');count.textContent=scheduledCount+' scheduled'+(low?' · BELOW MINIMUM '+minimum:'');if(low)count.style.color='var(--red)';
    line.append(date,count);card.append(line);
    members.forEach(p=>{const row=document.createElement('div');row.className='small';row.style.padding='4px 0 4px 12px';row.textContent=disp(p.name)+' · '+shiftText(p.shifts)+(p.isCoverage?' · Covering':'');card.append(row);});
   });root.append(card);
