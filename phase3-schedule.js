@@ -115,7 +115,7 @@ function p3bWeekly(){
 function p3bSettings(){
  const root=$('gsmP3StaffingSettings');if(!root)return;root.innerHTML='';
  const s=settings(),mins=s.minimums||{},intro=document.createElement('p');intro.className='muted';intro.textContent='Set the minimum number of associates scheduled at any point during the day. Each person is counted once per department.';root.append(intro);
- departments().forEach(dept=>{const row=document.createElement('div');row.className='grid';row.style.cssText='grid-template-columns:1fr 90px;align-items:center;margin:6px 0';const label=document.createElement('label');label.textContent=dept;const input=document.createElement('input');input.type='number';input.min='0';input.max='99';input.value=String(mins[dept]||0);input.setAttribute('aria-label','Minimum staffing for '+dept);input.onchange=()=>{const v=settings();v.minimums=v.minimums||{};v.minimums[dept]=Math.max(0,Number(input.value)||0);saveSettings(v);p3bWeekly();};row.append(label,input);root.append(row);});
+ departments().forEach(dept=>{const row=document.createElement('div');row.className='grid';row.style.cssText='grid-template-columns:1fr 90px;align-items:center;margin:6px 0';const label=document.createElement('label');label.textContent=dept;const input=document.createElement('input');input.type='number';input.min='0';input.max='99';input.value=String(mins[dept]||0);input.setAttribute('aria-label','Minimum staffing for '+dept);input.onchange=()=>{const v=settings();v.minimums=v.minimums||{};v.minimums[dept]=Math.max(0,Number(input.value)||0);saveSettings(v);p3bWeekly();updateStaffingSnapshot();};row.append(label,input);root.append(row);});
 }
 
 function updateStaffingSnapshot(){
