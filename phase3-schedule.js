@@ -267,7 +267,7 @@ async function importPdf(){
  const f=$('schedFile').files[0],status=$('schedStatus'),btn=$('schedImport'),kind=$('schedKind').value||'daily';
  if(!f){status.textContent='Choose a PDF or a photo of the schedule first.';return;}
  if(!$('schedImportDate').value){status.textContent=kind==='weekly'?'Choose any date covered by the PDF.':'Choose the schedule date.';return;}
- const isPdf=f.type==='application/pdf'||/\\.pdf$/i.test(f.name);
+ const isPdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name);
  btn.disabled=true;status.textContent=isPdf?'Reading PDF and importing shifts…':'Preparing schedule image…';
  try{
   let pages=[],total=1,grid=null;
