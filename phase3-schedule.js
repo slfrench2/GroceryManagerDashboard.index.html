@@ -200,7 +200,7 @@ function buildReview(rec){
  confirmBtn.onclick=async()=>{
   controls.forEach(c=>{const row=grid.rows[c.i];row.name=c.name.value.trim();row.dept=c.dept.value.trim();dates.forEach(day=>{const v=c.shifts[day].value.trim(),parsed=parseText(v);row.shifts=row.shifts||{};if(parsed.length)row.shifts[day]=parsed;else if(v==='')delete row.shifts[day];});});
   if(grid)grid.rows=grid.rows.filter(r=>r.name&&r.dept&&dates.some(d=>(r.shifts?.[d]||[]).length));
-  if(!dates.length&&!confirm('No shift dates were detected. Save this PDF for reference only?'))return;
+  if(!dates.length&&!confirm('No shift dates were detected. Save this schedule file for reference only?'))return;
   confirmBtn.disabled=true;confirmBtn.textContent='Saving…';
   try{
    const people=addEmployeesFromGrid(grid);
@@ -214,22 +214,28 @@ function buildReview(rec){
  };
 }
 async function importPdf(){
- const f=$('schedFile').files[0],status=$('schedStatus'),btn=$('schedImport');
- if(!f){status.textContent='Choose a weekly schedule PDF first.';return;}
- if(f.type!=='application/pdf'&&!/\.pdf$/i.test(f.name)){status.textContent='Only PDF schedules are supported.';return;}
- if(!$('schedImportDate').value){status.textContent='Choose a date covered by the PDF.';return;}
- btn.disabled=true;status.textContent='Reading PDF…';
- try{const parsed=await pdfToImages(f);const rec={id:'p3s-'+Date.now(),kind:'weekly',date:$('schedImportDate').value,title:$('schedTitle').value.trim(),fileName:f.name,pages:parsed.pages,total:parsed.total,grid:parsed.grid||null,pdf:f,created:new Date().toISOString()};buildReview(rec);status.textContent=parsed.grid?'Review uncertain entries and confirm before saving.':'No shifts could be extracted; review the PDF-only save option.';}
- catch(e){status.textContent='Could not read this PDF. Connect to the internet and try again. '+(e.message||'');}
+ const f=$('schedFile').files[0],status=$('schedStatus'),btn=$('schedImport'),kind=$('schedKind').value||'daily';
+ if(!f){status.textContent='Choose a PDF or a photo of the schedule first.';return;}
+ if(!$('schedImportDate').value){status.textContent=kind==='weekly'?'Choose any date covered by the PDF.':'Choose the schedule date.';return;}
+ const isPdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name);
+ btn.disabled=true;status.textContent=isPdf?'Reading PDF…':'Preparing schedule image…';
+ try{
+  let pages=[],total=1,grid=null;
+  if(isPdf){const parsed=await pdfToImages(f);pages=parsed.pages;total=parsed.total;grid=parsed.grid||null;}
+  else pages=[await imageToDataUrl(f)];
+  const rec={id:'p3s-'+Date.now(),kind,date:$('schedImportDate').value,title:$('schedTitle').value.trim(),fileName:f.name,pages,total,grid,pdf:isPdf?f:null,created:new Date().toISOString()};
+  if(grid){buildReview(rec);status.textContent='Review any uncertain or missing entries, then confirm the schedule.';}
+  else{buildReview(rec);status.textContent='No editable shift rows were detected. You can still save the file as a schedule reference.';}
+ }catch(e){status.textContent='Could not read this file. For a PDF, connect to the internet and try again. '+(e.message||'');}
  finally{btn.disabled=false;}
 }
 async function pruneOldSchedules(){const prev=weekStartOf(new Date());prev.setDate(prev.getDate()-7);const min=ymd(prev);let changed=false;for(const rec of schedules.slice()){const ds=rec.grid?.dates||[rec.date].filter(Boolean);if(ds.length&&ds.every(d=>d<min)){await dbDel(rec.id);changed=true;}}if(changed)await loadSchedules();}
 function install(){
- const input=$('schedFile');if(input)input.accept='application/pdf';
- const lab=document.querySelector('label[for="schedFile"]');if(lab)lab.textContent='Weekly schedule PDF';
- const card=$('schedFile')?.closest('.card');const desc=card?.querySelector('p.muted');if(desc)desc.textContent='Upload a weekly schedule PDF. Recognized entries import automatically; only uncertain or missing entries are shown for review.';
- const type=$('schedKind');if(type){type.value='weekly';type.closest('.grid')?.querySelector('div')?.style.setProperty('display','none');}
- const dateLabel=$('schedImportDateLabel');if(dateLabel)dateLabel.textContent='Any date covered by the PDF';
+ const input=$('schedFile');if(input)input.accept='application/pdf,image/*,.pdf,.png,.jpg,.jpeg,.webp';
+ const lab=document.querySelector('label[for="schedFile"]');if(lab)lab.textContent='PDF or image schedule';
+ const card=$('schedFile')?.closest('.card');const desc=card?.querySelector('p.muted');if(desc)desc.textContent='Upload a weekly PDF or a photo/screenshot. PDFs with selectable text can populate the daily and weekly roster after review; photos and scanned PDFs are saved as viewable references.';
+ const type=$('schedKind');if(type){const wrap=type.closest('.grid')?.querySelector('div');if(wrap)wrap.style.display='';type.addEventListener('change',()=>{const label=$('schedImportDateLabel');if(label)label.textContent=type.value==='weekly'?'Any date covered by the schedule':'Schedule date';});}
+ const dateLabel=$('schedImportDateLabel');if(dateLabel)dateLabel.textContent=type?.value==='weekly'?'Any date covered by the schedule':'Schedule date';
  if(!$('gsmP3ScheduleReview')){const panel=document.createElement('div');panel.id='gsmP3ScheduleReview';panel.hidden=true;$('schedStatus').parentNode.insertBefore(panel,$('schedStatus').nextSibling);}
  if(!$('gsmP3StaffingSettings')){const c=document.createElement('div');c.className='card';c.innerHTML='<h2>Schedule Settings · Minimum Staffing</h2><div id="gsmP3StaffingSettings"></div>';$('schedule').append(c);}
  $('schedImport').onclick=importPdf;
