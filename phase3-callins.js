@@ -112,7 +112,7 @@ function directButtons(){
   const name=card.querySelector('strong')?.textContent?.trim();if(!name||name.includes('Covering'))return;
   if((state.callIns||[]).some(x=>norm(x.name)===norm(name)))return;
   let prev=card.previousElementSibling,dept='';while(prev){if(prev.tagName==='H3'){dept=prev.textContent.trim();break;}prev=prev.previousElementSibling;}
-  const shift=card.querySelector('.line')?.textContent||'';
+  const shift=[...card.querySelectorAll('.line')].map(x=>x.textContent).find(x=>/[AP]M/i.test(x))||'';
   const btn=document.createElement('button');btn.type='button';btn.className='secondary';btn.dataset.p3ReportCallin='1';btn.textContent='Report Call-In';
   btn.onclick=()=>{goTab('callins');const p=emp(name);if(p)$('callinEmployee').value='emp:'+p.id;$('callinDept').value=dept;$('callinSched').value=shiftStart(shift);};
   card.append(btn);
@@ -120,7 +120,8 @@ function directButtons(){
  renderCoverageOnRoster();
 }
 function setupForm(){
- const other=$('callinEmployee')?.querySelector('option[value="__other"]');if(other)other.remove();if($('callinName'))$('callinName').style.display='none';
+ fillCallinEmployees=function(){const sel=$('callinEmployee');if(!sel)return;const prev=sel.value;sel.innerHTML='';const add=(v,t)=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.append(o);};add('','Select an employee…');(state.employeeDirectory||[]).slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(p=>add('emp:'+p.id,p.name));sel.value=[...sel.options].some(o=>o.value===prev)?prev:'';};
+ if($('callinName'))$('callinName').style.display='none';
  const type=$('callinType');if(type){type.innerHTML='<option value="sick">Sick</option><option value="personal">Personal</option><option value="emergency">Emergency</option><option value="late">Late arrival</option><option value="transportation">Transportation</option><option value="other">Other</option>';const label=document.querySelector('label[for="callinType"]');if(label)label.textContent='Reason';}
  ['callinReason','callinCoverage','callinArrived'].forEach(id=>{const el=$(id);if(el){el.style.display='none';const label=document.querySelector('label[for="'+id+'"]');if(label)label.style.display='none';}});
  const deptLabel=document.querySelector('label[for="callinDept"]');if(deptLabel)deptLabel.textContent='Department';
