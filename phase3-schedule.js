@@ -79,10 +79,10 @@ function p3bRenderRoster(day){
    const summary=document.createElement('summary');summary.style.cssText='font-weight:800;background:var(--soft);padding:11px;border-radius:9px;cursor:pointer';summary.textContent=dept+' · '+new Set(regular.map(p=>norm(disp(p.name)))).size+' scheduled';section.append(summary);
    const stats=document.createElement('div');stats.className='grid';stats.style.cssText='grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px';
    const scheduledCount=new Set(regular.filter(p=>!p.isHomeReference).map(p=>norm(disp(p.name)))).size;
-   const workingCount=new Set(regular.filter(p=>!p.isHomeReference&&!called(p.name)&&working(p.shifts)).map(p=>norm(disp(p.name)))).size;
+   const workingCount=new Set(regular.filter(p=>!p.isHomeReference&&!called(p.name)&&working(p.shifts.filter(sh=>sh.assignmentType!=='staffing-credit'))).map(p=>norm(disp(p.name)))).size;
    const availableNames=new Set(regular.filter(p=>!p.isHomeReference&&p.assignmentType!=='staffing-credit'&&!p.shifts.every(sh=>sh.assignmentType==='staffing-credit')&&!called(p.name)).map(p=>norm(disp(p.name))));coverageNames.forEach(n=>availableNames.add(n));const available=availableNames.size;
    [['Scheduled',scheduledCount],['Called in',new Set(out.map(p=>norm(disp(p.name)))).size],['Available',available],['Working',workingCount]].forEach(([label,value])=>{const box=document.createElement('div');box.className='metric';const l=document.createElement('div');l.className='muted';l.textContent=label;const v=document.createElement('div');v.className='value';v.textContent=String(value);box.append(l,v);stats.append(box);});section.append(stats);
-   const next=regular.filter(p=>!p.isHomeReference&&p.assignmentType!=='staffing-credit'&&!called(p.name)).map(p=>nextArrival(p.shifts)).filter(Boolean).sort((a,b)=>timeToMin(a)-timeToMin(b))[0]||'—';
+   const next=regular.filter(p=>!p.isHomeReference&&!called(p.name)).map(p=>nextArrival(p.shifts.filter(sh=>sh.assignmentType!=='staffing-credit'))).filter(Boolean).sort((a,b)=>timeToMin(a)-timeToMin(b))[0]||'—';
    const nx=document.createElement('div');nx.className='small';nx.style.margin='5px 0 8px';nx.textContent='Next arrival: '+next;section.append(nx);
    members.forEach(p=>{
     const card=document.createElement('div');card.className='callin-entry';
@@ -92,7 +92,7 @@ function p3bRenderRoster(day){
     if(p.isHomeReference){const badge=document.createElement('span');badge.className='pill';badge.textContent='Staffing reference only';top.append(badge);}
     else if(p.isCoverage){const badge=document.createElement('span');badge.className='pill good';badge.textContent='Covering';top.append(badge);}
     else if(ci){const badge=document.createElement('span');badge.className='pill '+(ci.type==='late'?'warn':'bad');badge.textContent=ci.type==='late'?'Late Arrival':ci.type==='no-show'?'No-Show':'Called In';top.append(badge);card.style.borderLeft='4px solid '+(ci.type==='late'?'var(--amber)':'var(--red)');}
-    else{const badge=document.createElement('span');badge.className='pill '+(working(p.shifts)?'good':'');badge.textContent=working(p.shifts)?'Working now':'Not currently working';top.append(badge);}
+    else{const creditOnly=p.shifts.length>0&&p.shifts.every(sh=>sh.assignmentType==='staffing-credit');const physicalShifts=p.shifts.filter(sh=>sh.assignmentType!=='staffing-credit');const badge=document.createElement('span');badge.className='pill '+(creditOnly?'warn':working(physicalShifts)?'good':'');badge.textContent=creditOnly?'Staffing Credit only':working(physicalShifts)?'Working now':'Not currently working';top.append(badge);}
     if(overlap(p,day,r)){const badge=document.createElement('span');badge.className='pill warn';badge.textContent='Overlapping shift';top.append(badge);}
     card.append(top);
     const prof=employee(p.name);if(prof?.phone){const phone=document.createElement('a');phone.className='call-link';phone.href=phoneHref(prof.phone);phone.textContent='☎ '+prof.phone;card.append(phone);}
@@ -147,7 +147,7 @@ function staffingMembersForDay(day,dept){
  const prevDate=new Date(day+'T12:00:00');prevDate.setDate(prevDate.getDate()-1);
  const previous=getRoster(ymd(prevDate));
  (previous?.groups?.[dept]||[]).forEach(person=>{
-  const spill=(person.shifts||[]).filter(sh=>{const r=range(sh.t);return r&&r.end<=r.start&&sh.assignmentType!=='staffing-credit';}).map(sh=>{const end=sh.t.split('–')[1];return {...sh,t:'12:00AM–'+end};});
+  const spill=(person.shifts||[]).filter(sh=>{const r=range(sh.t);return r&&r.end<=r.start;}).map(sh=>{const end=sh.t.split('–')[1];return {...sh,t:'12:00AM–'+end};});
   if(spill.length)members.push({...person,shifts:spill});
  });
  return members;
