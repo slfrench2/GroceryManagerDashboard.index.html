@@ -50,7 +50,7 @@ function installSnapshot(){
  const list=$('.gsm-daily-snapshot-list');if(!list)return;
  let button=$('gsmP3StaffingAlerts');
  if(!button){button=document.createElement('button');button.id='gsmP3StaffingAlerts';button.type='button';button.onclick=()=>goTab('schedule');button.innerHTML='<span class="gsm-daily-icon">⚑</span><span><strong>Staffing Coverage</strong><small id="gsmP3StaffingAlertDetail">Review department coverage</small></span><span>›</span>';list.append(button);}
- const warns=staffingWarnings(),uncovered=(state.callIns||[]).filter(x=>x.type!=='late'&&x.type!=='tardy'&&!x.replacementName).length,detail=$('gsmP3StaffingAlertDetail');
+ const warns=staffingWarnings(),uncovered=(state.callIns||[]).filter(x=>x.type!=='late'&&x.type!=='tardy'&&!x.replacementName&&x.status!=='resolved').length,detail=$('gsmP3StaffingAlertDetail');
  if(detail)detail.textContent=(warns.length?warns.length+' understaffed day/department warning(s)':'No upcoming minimum-staffing warnings')+' · '+uncovered+' uncovered call-in(s)';
  button.classList.toggle('warn',warns.length>0||uncovered>0);
 }
