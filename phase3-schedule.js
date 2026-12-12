@@ -120,7 +120,7 @@ function editShift(rec,person,day){
  const old=shiftText(row.shifts?.[day]);const val=prompt('Edit '+disp(person.name)+' shift on '+day+'. Enter shift(s), separated by semicolons.',old);if(val===null)return;
  const parsed=val.split(';').flatMap(parseText),applyMore=confirm('Apply this same shift change to the remaining dates in this uploaded schedule? Choose Cancel for this day only.');
  row.shifts=row.shifts||{};const targets=applyMore?(rec.grid.dates||[]).filter(d=>d>=day):[day];
- targets.forEach(d=>{if(parsed.length)row.shifts[d]=parsed.map(x=>({...x}));else delete row.shifts[d];});
+ targets.forEach(d=>{const oldShifts=row.shifts[d]||[],oldTimed=oldShifts.filter(x=>x.t),nonWorking=oldShifts.filter(x=>!x.t);const updated=parsed.map((x,i)=>({...oldTimed[i],...x,dept:oldTimed[i]?.dept||row.dept,assignmentType:oldTimed[i]?.assignmentType||'working'}));if(updated.length||nonWorking.length)row.shifts[d]=[...updated,...nonWorking];else delete row.shifts[d];});
  dbPut(rec).then(loadSchedules);
 }
 function peakStaffing(members,day){
