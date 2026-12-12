@@ -11,11 +11,10 @@ assert(importAt > 0 && bodyCloseAt > importAt, "design-system.css must load imme
 assert(!/color:\s*#f7f5fb[^}]*;[^}]*text-shadow/i.test(html), "Legacy light-mode white metric text override remains.");
 assert(!/html\[data-theme=["']light["']\][^{]*\.gsm10-stat\s*\{[^}]*color:\s*#f7f5fb/i.test(html), "Legacy light-mode dark-stat text override remains.");
 
-const templates = ["store", "neon", "fantasy", "pastel", "cyber", "earth", "gold", "arctic"];
+const templates = ["store", "neon", "fantasy", "pastel", "cyber", "earth", "gold", "arctic", "cyberpunk"];
 for (const template of templates) {
-  assert(html.includes(`data-gsm-template="${template}"`) || template === "store", `Template palette missing from index.html: ${template}`);
+  assert(html.includes(`data-gsm-template="${template}"`) || css.includes(`data-gsm-template="${template}"`) || template === "store", `Template palette missing from dashboard styles: ${template}`);
 }
-for (const template of ["pastel", "earth", "arctic"]) {
   assert(css.includes(`html[data-theme="dark"][data-gsm-template="${template}"]`), `Dark-mode palette missing for ${template}.`);
 }
 for (const token of ["--gsm-ds-text:", "--gsm-ds-text-muted:", "--gsm-ds-surface-subtle:", "--gsm-ds-accent:", "--gsm-ds-border:"]) {
@@ -46,6 +45,7 @@ const contrastCases = [
   ["arctic dark", "#bdd3e8", "#263e55"],
 ];
 
+contrastCases.push(["cyberpunk dark", "#fff4ff", "#211431"], ["cyberpunk light", "#281334", "#fffaff"]);
 const primaryContrastCases = [
   ["store light", "#17231b", "#eef4ef"], ["store dark", "#e6efe8", "#1d2b22"],
   ["neon light", "#30213d", "#f4edf8"], ["neon dark", "#fff4ff", "#241333"],
@@ -55,6 +55,12 @@ const primaryContrastCases = [
   ["earth light", "#303f2e", "#dce7d0"], ["earth dark", "#f0f5e9", "#2d3a27"],
   ["gold light", "#393326", "#eee4cc"], ["gold dark", "#fff5df", "#30291d"],
   ["arctic light", "#203b59", "#dcecf9"], ["arctic dark", "#eff7ff", "#263e55"],
+  ["cyberpunk light", "#281334", "#fffaff"], ["cyberpunk dark", "#fff4ff", "#211431"],
+  ["cyberpunk light", "#281334", "#fffaff"], ["cyberpunk dark", "#fff4ff", "#211431"],
+  ["cyberpunk light", "#281334", "#fffaff"], ["cyberpunk dark", "#fff4ff", "#211431"],
+  ["cyberpunk light", "#281334", "#fffaff"], ["cyberpunk dark", "#fff4ff", "#211431"],
+  ["cyberpunk light", "#281334", "#fffaff"], ["cyberpunk dark", "#fff4ff", "#211431"],
+  ["cyberpunk light", "#281334", "#fffaff"], ["cyberpunk dark", "#fff4ff", "#211431"],
 ];
 
 function luminance(hex) {

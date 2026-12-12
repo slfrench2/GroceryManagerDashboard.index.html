@@ -275,3 +275,60 @@ html[data-theme="light"] { color-scheme: light; }
   background: var(--gsm-ds-warning-soft) !important;
   border-color: var(--gsm-ds-border) !important;
 }
+
+
+/* Cyberpunk — Neon Underground. One deliberately distinct visual identity.
+   Palette is isolated to this template; shared components still use semantic roles. */
+html[data-gsm-template="cyberpunk"] {
+  --bg:#07090f; --card:#101722; --ink:#f4fbff; --muted:#c0d0dc; --line:#315064;
+  --accent:#ff3aa8; --green:#39f4e5; --green2:#00cfc2; --red:#ff5577; --amber:#f5e642;
+  --theme-card:#101722; --theme-control:#192736; --theme-input:#0b111a; --theme-surface:#142331;
+  --theme-header:#070b13; --theme-header2:#102b3b; --theme-header-ink:#f4fbff; --theme-header-muted:#b9dce8;
+  --theme-on-accent:#100512; --theme-accent2:#39f4e5; --focus-ring:#f5e642;
+}
+html[data-theme="dark"][data-gsm-template="cyberpunk"] {
+  --bg:#07090f; --card:#101722; --ink:#f4fbff; --muted:#c0d0dc; --line:#315064;
+  --theme-card:#101722; --theme-control:#192736; --theme-input:#0b111a; --theme-surface:#142331;
+  --theme-header:#070b13; --theme-header2:#102b3b; --theme-header-ink:#f4fbff; --theme-header-muted:#b9dce8;
+  --accent:#ff3aa8; --green:#39f4e5; --green2:#00cfc2; --theme-on-accent:#100512; --theme-accent2:#39f4e5; --focus-ring:#f5e642;
+}
+html[data-theme="light"][data-gsm-template="cyberpunk"] {
+  --bg:#f2f7fa; --card:#ffffff; --ink:#142331; --muted:#405c6c; --line:#9bb9c8;
+  --theme-card:#ffffff; --theme-control:#e3f0f5; --theme-input:#ffffff; --theme-surface:#eaf4f7;
+  --theme-header:#102b3b; --theme-header2:#17445a; --theme-header-ink:#ffffff; --theme-header-muted:#d7f1f8;
+  --accent:#b20c70; --green:#007f7a; --green2:#006c68; --theme-on-accent:#ffffff; --theme-accent2:#007f7a; --focus-ring:#9a6700;
+}
+
+/* Angular panels, hard neon edge lighting, and technical navigation.
+   No glass blur, soft pastel surfaces, or Synthwave-style gradients. */
+html[data-gsm-template="cyberpunk"] .card,
+html[data-gsm-template="cyberpunk"] #storeSnapshot {
+  border:1px solid var(--line);
+  border-left:3px solid var(--accent);
+  border-radius:5px;
+  box-shadow:0 0 0 1px rgb(57 244 229 / 10%), 0 8px 22px rgb(0 0 0 / 24%);
+}
+html[data-gsm-template="cyberpunk"] .nav button {
+  border-radius:4px;
+  letter-spacing:.035em;
+  text-transform:uppercase;
+}
+html[data-gsm-template="cyberpunk"] .nav button.active {
+  border:1px solid var(--theme-accent2);
+  box-shadow:inset 3px 0 0 var(--accent),0 0 14px rgb(57 244 229 / 20%);
+}
+html[data-gsm-template="cyberpunk"] .section-kicker {
+  color:var(--theme-accent2);
+  letter-spacing:.16em;
+  text-transform:uppercase;
+}
+html[data-gsm-template="cyberpunk"] .gsm-theme-choice.selected {
+  border-color:var(--theme-accent2);
+  box-shadow:0 0 0 1px var(--theme-accent2),0 0 16px rgb(57 244 229 / 18%);
+}
+
+/* Cyberpunk selector swatch: cyan/magenta signal over near-black. */
+.preview-cyberpunk{background:linear-gradient(120deg,#07090f,#102b3b)!important}
+.preview-cyberpunk i:nth-child(1){background:#ff3aa8!important}
+.preview-cyberpunk i:nth-child(2){background:#39f4e5!important}
+.preview-cyberpunk i:nth-child(3){background:#f5e642!important}

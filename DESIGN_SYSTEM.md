@@ -4,7 +4,7 @@
 This is the visual contract for the entire dashboard. The selected template supplies a palette; light/dark mode supplies the surface and contrast mode; the shared design-system layer supplies component behavior and visual hierarchy. Feature sections must not invent their own competing color systems.
 
 ## Architecture
-1. **Theme palette:** defines the colors for the eight templates: Store Operations, Neon, Fantasy, Pastel, Cyber, Earth, Gold, and Arctic.
+1. **Theme palette:** defines the colors for the nine templates: Store Operations, Neon, Fantasy, Pastel, Cyber, Earth, Gold, Arctic, and Cyberpunk.
 2. **Mode palette:** each template must remain readable in both light and dark mode. Dark mode must not leave a light-only palette active.
 3. **Semantic token layer:** `design-system.css` maps palette variables to stable `--gsm-ds-*` roles.
 4. **Shared component layer:** cards, metrics, buttons, navigation, forms, menus, empty states, tables, and dialogs consume semantic roles.
@@ -38,7 +38,7 @@ This is the visual contract for the entire dashboard. The selected template supp
 ### Metrics
 - Values use primary text and tabular numerals.
 - Labels use secondary text.
-- Values and labels remain distinguishable in all eight templates and both modes.
+- Values and labels remain distinguishable in all nine templates and both modes.
 - Decorative icons may use the theme accent; metric text may not.
 
 ### Buttons and navigation
@@ -70,7 +70,7 @@ This is the visual contract for the entire dashboard. The selected template supp
 ## Automated and visual validation
 The repository audit script checks:
 - the shared stylesheet is loaded after legacy styles;
-- all eight template names are represented;\n- primary and secondary text contrast reach WCAG AA (4.5:1) for every template in both modes;
+- all nine template names are represented;\n- primary and secondary text contrast reach WCAG AA (4.5:1) for every template in both modes;
 - both light and dark mode token contracts exist, including dark variants for Pastel, Earth, and Arctic;
 - metric values and captions map to primary and secondary text roles;
 - contradictory legacy light-mode metric overrides are absent;
@@ -85,7 +85,11 @@ The dashboard began with a large set of inline styles and theme-specific overrid
 
 ## Change protocol
 1. Change the theme palette tokens, not individual component selectors.
-2. Preview the change across all eight templates and both modes.
+2. Preview the change across all nine templates and both modes.
 3. Correct shared component rules when any component violates semantic roles.
 4. Run the automated audit and complete the visual checklist.
 5. Merge only after the audit passes and live rendering has been reviewed.
+
+
+## Cyberpunk theme preview
+Cyberpunk is the first isolated theme addition. It uses a near-black technical interface, neon cyan and electric magenta highlights, acid-yellow focus accents, angular panels, and hard illuminated edges. It does not use glass blur or soft gradient surfaces. The other five proposed themes remain out of this preview until Cyberpunk has been reviewed across the full dashboard.
