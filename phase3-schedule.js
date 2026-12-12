@@ -125,12 +125,12 @@ function editShift(rec,person,day){
 }
 function peakStaffing(members,day){
  const intervals=new Map(),unique=new Set();
- (members||[]).filter(p=>!p.isCoverage&&!p.isHomeReference&&p.assignmentType!=='staffing-credit').forEach(p=>{
+ (members||[]).filter(p=>!p.isCoverage&&!p.isHomeReference).forEach(p=>{
   const name=norm(disp(p.name));if(!name)return;
   const exception=day===dayNow()&&(state.callIns||[]).find(x=>norm(disp(x.name))===name&&x.status!=='resolved'&&(x.type==='no-show'||x.type==='late'||x.type==='sick'||x.type==='personal'||x.type==='emergency'||x.type==='transportation'||x.type==='other'));
   if(exception&&(exception.type!=='late'||!exception.arrived))return;
   unique.add(name);
-  const spans=(p.shifts||[]).filter(x=>x.assignmentType!=='staffing-credit').map(x=>range(x.t)).filter(Boolean).map(r=>({start:r.start,end:r.end<=r.start?r.end+1440:r.end}));
+  const spans=(p.shifts||[]).map(x=>range(x.t)).filter(Boolean).map(r=>({start:r.start,end:r.end<=r.start?r.end+1440:r.end}));
   if(spans.length)intervals.set(name,[...(intervals.get(name)||[]),...spans]);
  });
  if(!unique.size)return 0;
@@ -163,10 +163,10 @@ function p3bWeekly(){
  depts.forEach(dept=>{
   const card=document.createElement('div');card.className='card';card.style.margin='10px 0';const h=document.createElement('h3');h.textContent=dept;card.append(h);
   days.forEach(day=>{
-   const members=staffingMembersForDay(day,dept),minimum=minimumFor(mins,dept,day),peak=peakStaffing(members,day),credit=new Set(members.filter(x=>x.assignmentType==='staffing-credit').map(x=>norm(disp(x.name)))).size,low=minimum>0&&peak<minimum;
+   const members=staffingMembersForDay(day,dept),minimum=minimumFor(mins,dept,day),peak=peakStaffing(members,day),credit=new Set(members.filter(x=>x.shifts.some(sh=>sh.assignmentType==='staffing-credit')).map(x=>norm(disp(x.name)))).size,physical=peakStaffing(members.map(p=>({...p,shifts:p.shifts.filter(sh=>sh.assignmentType!=='staffing-credit')})),day),low=minimum>0&&peak<minimum;
    const line=document.createElement('button');line.type='button';line.className='secondary';line.style.cssText='display:flex;justify-content:space-between;gap:8px;width:100%;padding:9px;margin:4px 0;text-align:left';
    const date=document.createElement('strong');date.textContent=new Date(day+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
-   const count=document.createElement('span');count.textContent=peak+' working'+(minimum?' / '+minimum+' minimum':'')+(credit?' · '+credit+' credit':'');if(low)count.style.color='var(--red)';
+   const count=document.createElement('span');count.textContent=peak+' staffing count'+(minimum?' / '+minimum+' minimum':'')+' · '+physical+' physical'+(credit?' · '+credit+' credit':'');if(low)count.style.color='var(--red)';
    line.append(date,count);line.onclick=()=>{schedDate=parseYmd(day);const dateInput=$('schedDate');if(dateInput)dateInput.value=day;window.__p3KeepScheduleDate=true;goTab('schedule');if(typeof renderSchedules==='function')renderSchedules();};card.append(line);
    if(low){const warn=document.createElement('div');warn.className='small';warn.style.color='var(--red)';warn.textContent='Below minimum physical coverage';card.append(warn);}
   });
