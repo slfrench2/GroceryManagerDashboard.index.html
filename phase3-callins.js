@@ -8,7 +8,7 @@ const today=()=>ymd(new Date());
 function emp(name){return (state.employeeDirectory||[]).find(p=>norm(p.name)===norm(disp(name)))||null;}
 function shiftStart(sh){const m=String(sh||'').match(/(\d{1,2}):(\d{2})\s?([AP]M)/i);if(!m)return '';let h=Number(m[1])%12;if(m[3].toUpperCase()==='PM')h+=12;return String(h).padStart(2,'0')+':'+m[2];}
 function roster(){return rosterFor(today());}
-function currentCallin(name){return (state.callIns||[]).find(x=>norm(x.name)===norm(disp(name))&&x.type!=='tardy');}
+function currentCallin(name){return (state.callIns||[]).find(x=>norm(x.name)===norm(disp(name))&&x.type!=='late'&&x.type!=='tardy');}
 function candidates(entry){
  const r=roster(),scheduled=new Map();
  if(r)r.order.forEach(d=>(r.groups[d]||[]).forEach(p=>scheduled.set(norm(disp(p.name)),{p,dept:d})));
@@ -53,14 +53,14 @@ function coverageCard(root,entry){
 function renderCoverageOnRoster(){
  const root=$('dailyRoster');if(!root||!root.children.length)return;
  (state.callIns||[]).filter(x=>x.replacementName&&!x.coverageUpdated).forEach(entry=>{
-  const heads=[...root.querySelectorAll('h3')],head=heads.find(h=>h.textContent===entry.dept);
-  if(head){let last=head;while(last.nextElementSibling&&last.nextElementSibling.tagName!=='H3')last=last.nextElementSibling;const before=last.nextElementSibling;const temp=document.createElement('div');coverageCard(temp,entry);if(temp.firstElementChild)before?before.before(temp.firstElementChild):root.append(temp.firstElementChild);}
+  const section=[...root.querySelectorAll('details')].find(d=>d.querySelector('summary')?.textContent.startsWith(entry.dept+' ·'));
+  if(section)coverageCard(section,entry);
  });
 }
 function renderCallins(){
  const root=$('callinList');if(!root)return;
- fillCallinEmployees();const list=state.callIns||[];
- $('callinAbsent').textContent=String(list.length);$('callinNcns').textContent='0';$('callinTardy').textContent='0';$('callinCount').textContent=list.length+' today';
+ fillCallinEmployees();const other=$('callinEmployee')?.querySelector('option[value="__other"]');if(other)other.remove();const list=state.callIns||[];
+ $('callinAbsent').textContent=String(list.filter(x=>x.type!=='late').length);$('callinNcns').textContent='0';$('callinTardy').textContent=String(list.filter(x=>x.type==='late').length);$('callinCount').textContent=list.length+' today';
  const tab=document.querySelector('.nav button[data-tab="callins"]');if(tab)tab.textContent='Call-ins'+(list.length?' ('+list.length+')':'');
  root.innerHTML='';
  if(!list.length){root.innerHTML='<p class="muted">No call-ins logged today.</p>';snapshot();return;}
@@ -113,7 +113,7 @@ function directButtons(){
   if((state.callIns||[]).some(x=>norm(x.name)===norm(name)))return;
   let prev=card.previousElementSibling,dept='';while(prev){if(prev.tagName==='H3'){dept=prev.textContent.trim();break;}prev=prev.previousElementSibling;}
   const shift=[...card.querySelectorAll('.line')].map(x=>x.textContent).find(x=>/[AP]M/i.test(x))||'';
-  const btn=document.createElement('button');btn.type='button';btn.className='secondary';btn.dataset.p3ReportCallin='1';btn.textContent='Report Call-In';
+  if(ymd(schedDate)!==today())return;const btn=document.createElement('button');btn.type='button';btn.className='secondary';btn.dataset.p3ReportCallin='1';btn.textContent='Report Call-In';
   btn.onclick=()=>{goTab('callins');const p=emp(name);if(p)$('callinEmployee').value='emp:'+p.id;$('callinDept').value=dept;$('callinSched').value=shiftStart(shift);};
   card.append(btn);
  });
@@ -133,7 +133,7 @@ function patchReport(){
  $('copyReport').onclick=()=>{
   const by={};(state.callIns||[]).forEach(x=>{const d=x.dept||'Unassigned';by[d]=(by[d]||0)+1;});
   const breakdown=Object.entries(by).map(([d,n])=>d+': '+n).join(', ')||'None';
-  const text='DAILY GROCERY STORE MANAGER REPORT\nDate: '+new Date().toLocaleDateString()+'\nSales goal: '+money(state.goal)+'\nActual sales: '+money(state.sales)+'\nGoal achievement: '+$('achievement').textContent+'\nLabor: '+(state.labor||'—')+'%\nShrink / spoilage: '+money(state.shrink)+'\nOut of stocks: '+(state.outs||'—')+'\nCustomer complaints: '+(state.complaints||'—')+'\nConference call: '+(state.calltime||'Not set')+' — '+(state.calltopic||'')+'\nCall-ins: '+(state.callIns||[]).length+'\nCall-ins by department: '+breakdown+'\nNotes: '+(state.reportnotes||state.notes||'—');
+  const text='DAILY GROCERY STORE MANAGER REPORT\nDate: '+new Date().toLocaleDateString()+'\nSales goal: '+money(state.goal)+'\nActual sales: '+money(state.sales)+'\nGoal achievement: '+$('achievement').textContent+'\nLabor: '+(state.labor||'—')+'%\nShrink / spoilage: '+money(state.shrink)+'\nOut of stocks: '+(state.outs||'—')+'\nCustomer complaints: '+(state.complaints||'—')+'\nConference call: '+(state.calltime||'Not set')+' — '+(state.calltopic||'')+'\nCall-ins: '+(state.callIns||[]).filter(x=>x.type!=='late').length+'\nLate arrivals: '+(state.callIns||[]).filter(x=>x.type==='late').length+'\nCall-ins by department: '+breakdown+'\nNotes: '+(state.reportnotes||state.notes||'—');
   navigator.clipboard?.writeText(text).then(()=>alert('Daily report copied.')).catch(()=>prompt('Copy your report:',text));
  };
 }
