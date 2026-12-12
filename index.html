@@ -4470,7 +4470,90 @@ footer{position:static!important;left:auto!important;right:auto!important;bottom
   const active=data.departments.filter(d=>d.active);
   $('gsmWalkOverview').innerHTML=active.map(d=>'<div class="gsm-dept-row"><strong>'+esc(d.name)+'</strong><span class="muted"> · '+(todayWalk(d)?.completed?'Complete':todayWalk(d)?'In progress':'Not started')+'</span></div>').join('');
   $('gsmIssueOverview').innerHTML=active.flatMap(d=>openIssues(d).map(x=>'<div class="gsm-dept-row"><strong>'+esc(d.name)+' — '+esc(x.title)+'</strong> '+badge(x.priority,x.priority==='Critical'?'red':x.priority==='High'?'yellow':'green')+'</div>')).join('')||'<p class="muted">No open department issues.</p>';
-  $('gsmWorkOverview').innerHTML=active.map(d=>'<div class="gsm-dept-row"><strong>'+esc(d.name)+'</strong><span class="muted"> · '+pendingTasks(d).length+' unfinished of '+(d.tasks.length+d.managerTasks.length)+' tasks</span></div>').join('');$('gsmWorkOverview').insertAdjacentHTML('beforeend','<button type="button" class="secondary" id="gsmPrintCombinedWork">Print Combined Manager Work-List Summary</button>');$('gsmPrintCombinedWork').onclick=()=>{const win=window.open('','_blank');if(!win){alert('Allow pop-ups to print the combined summary.');return;}const blocks=active.map(d=>'<h2>'+esc(d.name)+'</h2><h3>Associate Assignments</h3><ul>'+activeWorkTasks(d).filter(t=>d.tasks.includes(t)&&!t.done).map(t=>'<li>'+esc(t.title)+' — '+esc(t.priority||'Normal')+(t.minutes?' ('+t.minutes+' min)':'')+'</li>').join('')+'</ul><h3>Manager Responsibilities</h3><ul>'+activeWorkTasks(d).filter(t=>d.managerTasks.includes(t)&&!t.done).map(t=>'<li>'+esc(t.title)+' — '+esc(t.priority||'Normal')+'</li>').join('')+'</ul>').join('');win.document.write('<html><head><title>Combined Manager Work-List Summary</title><style>body{font:14px Arial;padding:28px}h2{border-bottom:2px solid #333;padding-bottom:5px}li{padding:5px 0}</style></head><body><h1>Combined Manager Work-List Summary</h1><p>'+today()+'</p>'+blocks+'</body></html>');win.document.close();win.print();};
+  $('gsmWorkOverview').innerHTML=active.map(d=>'<div class="gsm-dept-row"><strong>'+esc(d.name)+'</strong><span class="muted"> · '+pendingTasks(d).length+' unfinished of '+(d.tasks.length+d.managerTasks.length)+' tasks</span></div>').join('');$('gsmWorkOverview').insertAdjacentHTML('beforeend','<button type="button" class="secondary" id="gsmPrintCombinedWork">Print Combined Manager Work-List Summary</button>');$('gsmPrintCombinedWork').onclick=()=>{const win=window.open('','_blank');if(!win){alert('Allow pop-ups to print the combined summary.');return;}const blocks=active.map(d=>'<h2>'+esc(d.name)+'</h2><h3>Associate Assignments</h3><ul>'+activeWorkTasks(d).filter(t=>d.tasks.includes(t)&&!t.done).map(t=>'<li>'+esc(t.title)+' — '+esc(t.priority||'Normal')+(t.minutes?' ('+t.minutes+' min)':'')+'</li>').join('')+'</ul><h3>Manager Responsibilities</h3><ul>'+activeWorkTasks(d).filter(t=>d.managerTasks.includes(t)&&!t.done).map(t=>'<li>'+esc(t.title)+' — '+esc(t.priority||'Normal')+'</li>').join('')+'</ul>').join('');win.document.write('<html><head><title>Combined Manager Work-List Summary</title><style>body{font:14px Arial;padding:28px}h2{border-bottom:2px solid #333;padding-bottom:5px}li{padding:5px 0}</style></head><body><h1>Combined Manager Work-List Summary</h1><p>'+today()+'</p>'+blocks+'
+<style id="gsm-voice-notes-style">
+.gsm-voice-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:7px 0 12px}
+.gsm-voice-tools button{min-height:38px;padding:7px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);font:600 13px/1.2 inherit}
+.gsm-voice-tools button.gsm-voice-start{border-color:color-mix(in srgb,var(--green) 55%,var(--line));background:color-mix(in srgb,var(--green) 13%,var(--card))}
+.gsm-voice-tools button:disabled{opacity:.48}
+.gsm-voice-status{font-size:12px;color:var(--muted);min-width:0}
+.gsm-voice-status[data-state="listening"]{color:var(--green);font-weight:700}
+.gsm-voice-status[data-state="error"]{color:var(--red)}
+</style>
+<script id="gsm-voice-notes-v1">
+(function(){
+ if(window.__gsmVoiceNotesV1)return;window.__gsmVoiceNotesV1=true;
+ const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ const targets=['gsmWalkNotes','morningHuddleNotes','callinCoverage','reportnotes','coachObservation','coachDiscussion','coachAction','coachOutcome'];
+ let active=null,recognition=null,finalText='',cancelled=false;
+ function stop(discard){
+  if(!recognition)return;
+  cancelled=!!discard;
+  try{recognition.stop();}catch(e){}
+  if(discard){recognition=null;active=null;finalText='';}
+ }
+ function makeTools(field){
+  if(field.dataset.gsmVoiceReady)return;
+  field.dataset.gsmVoiceReady='1';
+  const wrap=document.createElement('div');wrap.className='gsm-voice-tools';
+  const start=document.createElement('button');start.type='button';start.className='gsm-voice-start';start.textContent='🎙 Add by voice';
+  const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Cancel';cancel.hidden=true;
+  const status=document.createElement('span');status.className='gsm-voice-status';status.setAttribute('aria-live','polite');
+  if(!Recognition){start.disabled=true;start.title='Voice typing is not supported in this browser.';status.textContent='Voice typing is not supported in this browser.';}
+  else status.textContent='Speak to add editable text.';
+  wrap.append(start,cancel,status);field.insertAdjacentElement('afterend',wrap);
+  start.addEventListener('click',()=>{
+   if(!Recognition||active)return;
+   try{
+    recognition=new Recognition();active=field;finalText='';cancelled=false;
+    recognition.lang=navigator.language||'en-US';recognition.continuous=true;recognition.interimResults=true;
+    start.disabled=true;cancel.hidden=false;status.dataset.state='listening';status.textContent='Listening… speak naturally. Text will be added here.';
+    recognition.onresult=e=>{
+     let interim='';
+     for(let i=e.resultIndex;i<e.results.length;i++){
+      const part=e.results[i][0].transcript;
+      if(e.results[i].isFinal)finalText+=part;
+      else interim+=part;
+     }
+     status.textContent='Listening… '+(interim||'You can keep speaking.');
+    };
+    recognition.onerror=e=>{
+     status.dataset.state='error';
+     status.textContent=e.error==='not-allowed'?'Microphone permission was blocked. Allow microphone access in your browser.':'Voice capture stopped: '+e.error+'.';
+    };
+    recognition.onend=()=>{
+     const target=active,rec=recognition;
+     recognition=null;active=null;
+     if(target&&!cancelled&&finalText.trim()){
+      const addition=finalText.trim();
+      const prefix=target.value.trim()?'\n':'';
+      const a=target.selectionStart??target.value.length,b=target.selectionEnd??target.value.length;
+      target.setRangeText(prefix+addition,a,b,'end');target.dispatchEvent(new Event('input',{bubbles:true}));
+     }
+     finalText='';
+     start.disabled=false;cancel.hidden=true;
+     if(status.dataset.state!=='error'){status.dataset.state='';status.textContent=cancelled?'Recording cancelled.':'Transcription added. Review and edit before saving.';}
+     cancelled=false;
+    };
+    recognition.start();
+   }catch(err){recognition=null;active=null;start.disabled=false;cancel.hidden=true;status.dataset.state='error';status.textContent='Could not start voice capture. Check microphone permission.';}
+  });
+  cancel.addEventListener('click',()=>{if(active===field)stop(true);status.dataset.state='';status.textContent='Recording cancelled.';start.disabled=false;cancel.hidden=true;});
+ }
+ function scan(){
+  targets.forEach(id=>{const el=document.getElementById(id);if(el)makeTools(el);});
+  document.querySelectorAll('#gsm10Closeout .gsm10-note').forEach(makeTools);
+ }
+ scan();
+ const observer=new MutationObserver(scan);observer.observe(document.body,{childList:true,subtree:true});
+ document.addEventListener('click',e=>{
+  const nav=e.target.closest('[data-tab]');
+  if(nav&&active&&active.id==='gsmWalkNotes'&&nav.dataset.tab!=='departmentManagement')stop(false);
+ });
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)stop(false);});
+})();
+</script>
+</body></html>');win.document.close();win.print();};
   const scores=active.flatMap(d=>d.deepInspections.filter(x=>x.completed&&x.score).map(x=>({name:d.name,score:Number(x.score),date:x.date})));
   $('gsmPerformanceOverview').innerHTML='<p class="muted">Completed deep inspections recorded: '+scores.length+'. Recent report summaries are calculated from saved department records on this device.</p>'+scores.slice(-12).reverse().map(x=>'<div class="gsm-dept-row"><strong>'+esc(x.name)+'</strong> · Score '+x.score+'/5 <span class="muted">'+esc(x.date)+'</span></div>').join('')+'<button type="button" class="secondary" id="gsmPrintWeekly">Print Performance Summary</button>';
   $('gsmPrintWeekly').onclick=()=>{const rows=active.map(d=>d.name+': '+openIssues(d).length+' open issues; '+pendingTasks(d).length+' unfinished tasks; '+d.deepInspections.filter(x=>x.completed).length+' deep inspections').join('\n');const w=window.open('','_blank');if(!w){alert('Allow pop-ups to print the summary.');return;}w.document.write('<title>Department Performance Summary</title><pre style="font:14px system-ui;white-space:pre-wrap">'+esc('DEPARTMENT PERFORMANCE SUMMARY\n'+today()+'\n\n'+rows)+'</pre>');w.document.close();w.print();};
