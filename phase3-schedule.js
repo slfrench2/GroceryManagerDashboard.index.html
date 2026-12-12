@@ -89,8 +89,7 @@ function p3bRenderRoster(day){
     const top=document.createElement('div');top.className='row';const name=document.createElement('strong');name.textContent=disp(p.name);top.append(name);
     if(p.isHomeReference){const home=document.createElement('span');home.className='pill';home.textContent='Home department';top.append(home);}
     const ci=(state.callIns||[]).find(x=>day===dayNow()&&norm(x.name)===norm(disp(p.name)));
-    if(p.isHomeReference){const badge=document.createElement('span');badge.className='pill';badge.textContent='Home department';top.append(badge);}
-    else if(p.isCoverage){const badge=document.createElement('span');badge.className='pill good';badge.textContent='Covering';top.append(badge);}
+    if(p.isCoverage){const badge=document.createElement('span');badge.className='pill good';badge.textContent='Covering';top.append(badge);}
     else if(ci){const badge=document.createElement('span');badge.className='pill '+(ci.type==='late'?'warn':'bad');badge.textContent=ci.type==='late'?'Late Arrival':ci.type==='no-show'?'No-Show':'Called In';top.append(badge);card.style.borderLeft='4px solid '+(ci.type==='late'?'var(--amber)':'var(--red)');}
     else{const creditOnly=p.shifts.length>0&&p.shifts.every(sh=>sh.assignmentType==='staffing-credit');const physicalShifts=p.shifts.filter(sh=>sh.assignmentType!=='staffing-credit');const badge=document.createElement('span');badge.className='pill '+(creditOnly?'warn':working(physicalShifts)?'good':'');badge.textContent=creditOnly?'Staffing Credit only':working(physicalShifts)?'Working now':'Not currently working';top.append(badge);}
     if(overlap(p,day,r)){const badge=document.createElement('span');badge.className='pill warn';badge.textContent='Overlapping shift';top.append(badge);}
