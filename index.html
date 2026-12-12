@@ -1619,6 +1619,56 @@ html[data-theme="light"] .nav button.active{
 }
 </style>
 
+
+<style id="gsm-neon-dark-surface-text-contrast">
+/* Final contrast correction for dark component surfaces in light/neon themes.
+   Keep these surfaces dark, but make all text on them readable. */
+html[data-theme="light"] #gsm10Closeout .gsm10-stat,
+html[data-theme="light"] #gsm10Staffing .gsm10-stat,
+html[data-theme="light"] #gsm10Backup .gsm10-stat,
+html[data-theme="light"] #gsmDepartmentHomeCard .gsm-dept-stat,
+html[data-theme="light"] #departmentManagement .gsm-dept-stat,
+html[data-theme="light"] #departmentManagement .gsm-dept-card {
+  color:#f7f5fb!important;
+}
+html[data-theme="light"] #gsm10Closeout .gsm10-stat strong,
+html[data-theme="light"] #gsm10Staffing .gsm10-stat strong,
+html[data-theme="light"] #gsm10Backup .gsm10-stat strong,
+html[data-theme="light"] #gsmDepartmentHomeCard .gsm-dept-stat strong,
+html[data-theme="light"] #departmentManagement .gsm-dept-stat strong,
+html[data-theme="light"] #departmentManagement .gsm-dept-card strong,
+html[data-theme="light"] #gsmDepartmentHomeCard h2,
+html[data-theme="light"] #gsmDepartmentHomeCard h3 {
+  color:#f7f5fb!important;
+  opacity:1!important;
+  text-shadow:none!important;
+}
+html[data-theme="light"] #gsm10Closeout .gsm10-stat span,
+html[data-theme="light"] #gsm10Staffing .gsm10-stat span,
+html[data-theme="light"] #gsm10Backup .gsm10-stat span,
+html[data-theme="light"] #gsmDepartmentHomeCard .gsm-dept-stat span,
+html[data-theme="light"] #departmentManagement .gsm-dept-stat span,
+html[data-theme="light"] #departmentManagement .gsm-dept-card .muted,
+html[data-theme="light"] #gsmDepartmentHomeCard #gsmDeptHomeSummary,
+html[data-theme="light"] #gsmDepartmentHomeCard .gsm-dept-home-attention {
+  color:#c5c1d0!important;
+  opacity:1!important;
+  text-shadow:none!important;
+}
+html[data-theme="light"] #gsm10Closeout .gsm10-checks label,
+html[data-theme="light"] #gsm10Closeout .gsm10-checks label span {
+  color:#e5e2ec!important;
+  opacity:1!important;
+  text-shadow:none!important;
+}
+html[data-theme="light"] #gsm10Closeout .gsm10-notehelp,
+html[data-theme="light"] #gsm10Staffing .gsm10-notehelp,
+html[data-theme="light"] #gsm10Backup .gsm10-notehelp {
+  color:#c5c1d0!important;
+  opacity:1!important;
+}
+</style>
+
 </head>
 <body>
 <header class="manager-header"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M5 9h8l6 34h31l7-24H17M23 50a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm25 0a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM21 25h34M23 34h29" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="brand-copy"><h1>Grocery Store Manager</h1><div class="brand-subtitle">Store Operations Dashboard</div><div class="header-meta"><span id="todayDate"></span><span id="currentTime"></span></div></div><button type="button" class="gsm-help-button" id="gsmQuickHelp" aria-label="Help and quick answers" title="Help">?</button><span class="store-status" title="Dashboard ready" aria-label="Dashboard ready"></span></header>
