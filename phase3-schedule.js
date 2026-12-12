@@ -18,7 +18,7 @@ function departments(){
 function employee(name){return (state.employeeDirectory||[]).find(p=>!p.archivedAt&&norm(p.name)===norm(disp(name)))||null;}
 function to24(t){const m=String(t||'').match(/(\d{1,2}):(\d{2})\s?([AP]M)/i);if(!m)return '';let h=Number(m[1])%12;if(m[3].toUpperCase()==='PM')h+=12;return String(h).padStart(2,'0')+':'+m[2];}
 function range(t){const m=String(t||'').match(/(\d{1,2}:\d{2}\s?[AP]M)\s*[–-]\s*(\d{1,2}:\d{2}\s?[AP]M)/i);return m?{start:timeToMin(m[1]),end:timeToMin(m[2])}:null;}
-function shiftText(sh){return (sh||[]).map(x=>x.t||x.desc||'').filter(Boolean).join('; ');}
+function shiftText(sh){return (sh||[]).map(x=>x.t||(x.nonWorkingLabel||x.desc)||'').filter(Boolean).join('; ');}
 function parseText(v){const out=[],re=/(\d{1,2}:\d{2}\s?[AP]M)\s*[–-]\s*(\d{1,2}:\d{2}\s?[AP]M)/ig;let m;while((m=re.exec(v))!==null)out.push({t:m[1].replace(/\s/g,'').toUpperCase()+'–'+m[2].replace(/\s/g,'').toUpperCase(),x:false,desc:''});return out;}
 function getRoster(day){
  const recs=schedules.filter(r=>r.grid?.dates?.includes(day)).sort((a,b)=>String(b.created).localeCompare(String(a.created)));
@@ -241,15 +241,15 @@ function buildReview(rec){
   const name=document.createElement('input');name.value=disp(r.name);name.placeholder='Employee name';name.style.marginTop='8px';
   const dept=document.createElement('input');dept.value=r.dept||'';dept.placeholder='Department';
   box.append(name,dept);const shifts={};
-  dates.forEach(day=>{const lab=document.createElement('label');lab.className='small';lab.textContent=day+' shift(s)';const inp=document.createElement('input');inp.value=shiftText(r.shifts?.[day]);inp.placeholder='e.g. 6:00AM-2:00PM';lab.append(inp);box.append(lab);shifts[day]=inp;});
-  controls.push({i,name,dept,shifts});card.append(box);
+  const originalShifts={};dates.forEach(day=>{const lab=document.createElement('label');lab.className='small';lab.textContent=day+' shift(s)';const inp=document.createElement('input');inp.value=shiftText(r.shifts?.[day]);originalShifts[day]=inp.value;inp.placeholder='e.g. 6:00AM-2:00PM';lab.append(inp);box.append(lab);shifts[day]=inp;});
+  controls.push({i,name,dept,shifts,originalShifts});card.append(box);
  });
  if(!needs.length&&grid){const no=document.createElement('p');no.className='small';no.textContent='No uncertain entries were detected. Any unfamiliar employee profiles will still require your confirmation.';card.append(no);}
  const summary=document.createElement('div');summary.style.cssText='background:var(--soft);border-radius:10px;padding:10px;margin:10px 0';summary.textContent=dates.length?'Dates covered: '+dates[0]+' through '+dates[dates.length-1]+' · '+rows.length+' employee rows':'No dates detected; this file can only be saved for reference.';card.append(summary);
  const buttons=document.createElement('div');buttons.className='btns';const confirmBtn=document.createElement('button');confirmBtn.className='primary';confirmBtn.textContent='Confirm & Save';const cancel=document.createElement('button');cancel.className='secondary';cancel.textContent='Cancel';buttons.append(confirmBtn,cancel);card.append(buttons);root.append(card);
  cancel.onclick=()=>{root.hidden=true;root.innerHTML='';$('schedStatus').textContent='Import cancelled. Existing schedule unchanged.';};
  confirmBtn.onclick=async()=>{
-  controls.forEach(c=>{const row=grid.rows[c.i];row.name=c.name.value.trim();row.dept=c.dept.value.trim();dates.forEach(day=>{const v=c.shifts[day].value.trim(),parsed=parseText(v);row.shifts=row.shifts||{};if(parsed.length)row.shifts[day]=parsed;else if(v==='')delete row.shifts[day];});});
+  controls.forEach(c=>{const row=grid.rows[c.i];row.name=c.name.value.trim();row.dept=c.dept.value.trim();dates.forEach(day=>{const v=c.shifts[day].value.trim();if(v===c.originalShifts[day])return;const parsed=parseText(v);row.shifts=row.shifts||{};const nonWorking=(row.shifts[day]||[]).filter(x=>x.assignmentType==='non-working');if(parsed.length)row.shifts[day]=[...parsed,...nonWorking];else if(v==='')delete row.shifts[day];});});
   if(grid)grid.rows=grid.rows.filter(r=>r.name&&r.dept&&dates.some(d=>(r.shifts?.[d]||[]).length));
   if(!dates.length&&!confirm('No shift dates were detected. Save this schedule file for reference only?'))return;
   confirmBtn.disabled=true;confirmBtn.textContent='Saving…';
