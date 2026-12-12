@@ -51,13 +51,7 @@ function coverageCard(root,entry){
  const strong=document.createElement('strong');strong.textContent=entry.replacementName+' · Covering';box.append(strong);
  const line=document.createElement('div');line.className='line';line.textContent='Covering '+entry.name+(entry.sched?' · '+fmt12(entry.sched)+' shift':'');box.append(line);root.append(box);
 }
-function renderCoverageOnRoster(){
- const root=$('dailyRoster');if(!root||!root.children.length)return;
- (state.callIns||[]).filter(x=>x.replacementName&&!x.coverageUpdated).forEach(entry=>{
-  const section=[...root.querySelectorAll('details')].find(d=>d.querySelector('summary')?.textContent.startsWith(entry.dept+' ·'));
-  if(section)coverageCard(section,entry);
- });
-}
+function renderCoverageOnRoster(){ /* Coverage shifts are displayed directly in the roster rows. */ }
 function renderCallins(){
  const root=$('callinList');if(!root)return;
  fillCallinEmployees();const other=$('callinEmployee')?.querySelector('option[value="__other"]');if(other)other.remove();const list=state.callIns||[];
