@@ -3051,4 +3051,93 @@ footer{position:static!important;left:auto!important;right:auto!important;bottom
 })();
 </script>
 
+
+<style id="gsm-global-text-contrast-audit">
+/* Dashboard-wide contrast correction: metric values and operational text must never inherit near-black text on dark cards. */
+html[data-theme="dark"]{
+  --gsm-text-primary:#f5f5fa;
+  --gsm-text-secondary:#c4c4d0;
+  --gsm-text-tertiary:#aaaabb;
+}
+html[data-theme="dark"] .gsm10-card,
+html[data-theme="dark"] #departmentManagement,
+html[data-theme="dark"] #gsmDepartmentDetail,
+html[data-theme="dark"] #gsmDepartmentHomeCard,
+html[data-theme="dark"] #todayOperations,
+html[data-theme="dark"] #storeSnapshot,
+html[data-theme="dark"] #salesPerformance,
+html[data-theme="dark"] #workspaceAlertCenter,
+html[data-theme="dark"] #workspaceActivityCard{color:var(--gsm-text-primary)}
+html[data-theme="dark"] .gsm10-stat strong,
+html[data-theme="dark"] .gsm10-stat .value,
+html[data-theme="dark"] .metric .value,
+html[data-theme="dark"] .snapshot-metrics .value,
+html[data-theme="dark"] .operations-stats strong,
+html[data-theme="dark"] .gsm-dept-stat strong,
+html[data-theme="dark"] .gsm-dept-stat-link strong,
+html[data-theme="dark"] .gsm-dept-card strong,
+html[data-theme="dark"] .department-status-name strong,
+html[data-theme="dark"] .sales-performance-main strong,
+html[data-theme="dark"] .sales-performance-ring strong{color:var(--gsm-text-primary)!important}
+html[data-theme="dark"] .gsm10-checks label,
+html[data-theme="dark"] .gsm10-checks label span,
+html[data-theme="dark"] .gsm10-row,
+html[data-theme="dark"] #departmentManagement h2,
+html[data-theme="dark"] #departmentManagement h3,
+html[data-theme="dark"] #departmentManagement h4,
+html[data-theme="dark"] #gsmDepartmentDetail h2,
+html[data-theme="dark"] #gsmDepartmentDetail h3,
+html[data-theme="dark"] #gsmDepartmentDetail h4,
+html[data-theme="dark"] #gsmDepartmentHomeCard h2,
+html[data-theme="dark"] #todayOperations h2{color:var(--gsm-text-primary)!important}
+html[data-theme="dark"] .gsm10-stat span,
+html[data-theme="dark"] .gsm10-notehelp,
+html[data-theme="dark"] .gsm-dept-stat-link span,
+html[data-theme="dark"] .gsm-dept-card .muted,
+html[data-theme="dark"] #departmentManagement .muted,
+html[data-theme="dark"] #gsmDepartmentDetail .muted,
+html[data-theme="dark"] #gsmDepartmentDetail small,
+html[data-theme="dark"] .department-status-name span,
+html[data-theme="dark"] .operations-stats span{color:var(--gsm-text-secondary)!important}
+html[data-theme="dark"] #departmentManagement .gsm-dept-stat,
+html[data-theme="dark"] #departmentManagement .gsm-dept-card,
+html[data-theme="dark"] #departmentManagement .gsm-dept-stat-link,
+html[data-theme="dark"] #departmentManagement .gsm-dept-reference-section,
+html[data-theme="dark"] #gsmDepartmentDetail .card{color:var(--gsm-text-primary)!important}
+html[data-theme="dark"] .gsm10-stat,
+html[data-theme="dark"] .gsm-dept-stat,
+html[data-theme="dark"] .gsm-dept-stat-link,
+html[data-theme="dark"] .gsm-dept-card{color:var(--gsm-text-primary)}
+html[data-theme="dark"] .gsm11-toggle{color:var(--gsm-text-primary)!important}
+html[data-theme="dark"] .empty-state{color:var(--gsm-text-secondary)!important}
+
+/* The same components remain correctly contrasted when the user switches to light mode. */
+html[data-theme="light"] .gsm10-stat strong,
+html[data-theme="light"] .gsm10-stat .value,
+html[data-theme="light"] .metric .value,
+html[data-theme="light"] .snapshot-metrics .value,
+html[data-theme="light"] .operations-stats strong,
+html[data-theme="light"] .gsm-dept-stat strong,
+html[data-theme="light"] .gsm-dept-stat-link strong,
+html[data-theme="light"] .gsm-dept-card strong,
+html[data-theme="light"] .department-status-name strong{color:#20202a!important}
+html[data-theme="light"] .gsm10-checks label,
+html[data-theme="light"] .gsm10-checks label span,
+html[data-theme="light"] #departmentManagement h2,
+html[data-theme="light"] #departmentManagement h3,
+html[data-theme="light"] #gsmDepartmentDetail h2,
+html[data-theme="light"] #gsmDepartmentDetail h3{color:#20202a!important}
+html[data-theme="light"] .gsm10-stat span,
+html[data-theme="light"] .gsm10-notehelp,
+html[data-theme="light"] .gsm-dept-stat-link span,
+html[data-theme="light"] .gsm-dept-card .muted,
+html[data-theme="light"] #departmentManagement .muted,
+html[data-theme="light"] #gsmDepartmentDetail .muted,
+html[data-theme="light"] #gsmDepartmentDetail small{color:#5d6470!important}
+
+/* Keep intentional status, warning, error, and accent colors intact. */
+html[data-theme="dark"] .gsm10-good{color:#7cf0a0!important}
+html[data-theme="dark"] .gsm10-warn{color:#ffd36b!important}
+html[data-theme="dark"] .gsm10-bad{color:#ff9aaa!important}
+</style>
 </body></html>
