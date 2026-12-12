@@ -4229,7 +4229,7 @@ footer{position:static!important;left:auto!important;right:auto!important;bottom
 })();
 </script>
 <script id="gsmDepartmentManagementModule">
-(function(){
+(function(){try{
  'use strict';
  const KEY='gsmDepartmentManagementV1', $=id=>document.getElementById(id);
  const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
@@ -4584,7 +4584,12 @@ footer{position:static!important;left:auto!important;right:auto!important;bottom
  $('gsmDeptSort').onchange=e=>{data.sortMode=e.target.value;persist();};const addDepartmentButton=$('gsmAddDepartment');if(addDepartmentButton)addDepartmentButton.onclick=()=>{const name=prompt('New department name:');if(!name||!name.trim())return;if(data.departments.some(d=>d.name.toLowerCase()===name.trim().toLowerCase())){alert('That department already exists.');return;}const id='d'+Date.now();data.departments.push({id,name:name.trim(),active:true,pinned:false,walkDays:[0,1,2,3,4,5,6],quickWalks:[],deepInspections:[],issues:[],tasks:[],managerTasks:[],taskTemplates:[],taskSuggestions:[],walkNotRequired:[],workListHistory:[],correctiveActions:[],notes:''});persist();};
  document.querySelectorAll('[data-dept-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.deptFilter;document.querySelectorAll('[data-dept-filter]').forEach(x=>x.classList.toggle('active',x===b));renderCards();});
  renderAll();setInterval(()=>{try{if(closeExpiredWorkLists())renderAll();}catch(error){console.error('Department work-list auto-close failed:',error);}},60000);
-})();
+}catch(error){
+ window.GSMDepartmentStartupError=String(error&&error.stack||error);
+ console.error('Department Management failed during startup:',error);
+ const root=document.getElementById('gsmDepartmentCards');
+ if(root&&!root.children.length)root.innerHTML='<p class="muted">Department Management could not finish starting. Your saved data is preserved. Tap a department to view the startup diagnostic.</p>';
+};
 </script>
 <script id="gsmDepartmentStartupRecovery">
 /* Independent department-list recovery: runs even if the main management module fails. */
@@ -4617,7 +4622,13 @@ footer{position:static!important;left:auto!important;right:auto!important;bottom
   root.querySelectorAll('[data-recovery-dept]').forEach(card=>card.addEventListener('click',()=>{
    const id=card.getAttribute('data-recovery-dept');
    if(typeof window.GSMOpenDepartment==='function'){window.GSMOpenDepartment(id);return;}
-   console.warn('Full Department Management module is not ready; preserving the existing detail panel.');
+   const detail=document.getElementById('gsmDepartmentDetail');
+   if(detail){
+    detail.hidden=false;
+    const msg=window.GSMDepartmentStartupError||'The Department Management module did not initialize. No startup error was captured.';
+    detail.innerHTML='<div class="card"><h3>Department detail could not load</h3><p class="muted">The department list is available, but the full module did not initialize. Your saved data is preserved.</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(msg)+'</pre></div>';
+   }
+   console.error('Full Department Management module is not ready.',window.GSMDepartmentStartupError||'No startup error captured.');
   }));
   console.warn('Department Management recovery renderer activated; main module did not populate the department list.');
  }
