@@ -1076,6 +1076,23 @@ a.call-link{color:var(--gsm-ui-accent)!important}
 }
 </style>
 
+
+<style id="dashboard-remove-remaining-pink">
+/* Final accent pass: keep the dashboard on its green/neutral visual system. */
+.nav button[data-tab="today"] .nav-icon,.nav button[data-tab="coaching"] .nav-icon{color:var(--gsm-ui-accent,#2c8753)!important}
+.section-symbol.pink{background:var(--gsm-ui-accent-soft,#eaf4ed)!important;color:var(--gsm-ui-accent,#2c8753)!important}
+.group-icon{background:var(--gsm-ui-accent-soft,#eaf4ed)!important;color:var(--gsm-ui-accent,#2c8753)!important}
+.nav-group[open],.nav-group.has-active-page{border-color:var(--gsm-ui-accent,#2c8753)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--gsm-ui-accent,#2c8753) 14%,transparent),0 6px 18px #0002!important}
+.nav-subtabs button.active{background:var(--gsm-ui-accent-soft,#eaf4ed)!important;border-color:var(--gsm-ui-accent,#2c8753)!important;color:var(--gsm-ui-accent,#2c8753)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gsm-ui-accent,#2c8753) 12%,transparent)!important}
+.section-nav>.home-nav-button{border-color:var(--gsm-ui-accent,#2c8753)!important;background:linear-gradient(145deg,var(--gsm-ui-accent-soft,#eaf4ed),var(--soft,#f5f8f5))!important;color:var(--ink,#17231b)!important}
+.home-nav-icon,.home-action-grid button>span{background:var(--gsm-ui-accent-soft,#eaf4ed)!important;color:var(--gsm-ui-accent,#2c8753)!important}
+.home-nav-copy small{color:var(--muted,#68756c)!important}
+.page-context-kicker{color:var(--gsm-ui-accent,#2c8753)!important}
+.mobile-home-button{border-color:var(--gsm-ui-accent,#2c8753)!important;background:linear-gradient(145deg,var(--gsm-ui-accent-soft,#eaf4ed),var(--soft,#f5f8f5))!important;color:var(--gsm-ui-accent,#2c8753)!important}
+[data-theme="dark"] .section-nav>.home-nav-button,[data-theme="dark"] .mobile-home-button{background:linear-gradient(145deg,#203b2b,#19251e)!important;color:#e4f2e8!important}
+[data-theme="dark"] .home-nav-icon,[data-theme="dark"] .home-action-grid button>span,[data-theme="dark"] .group-icon{background:#203b2b!important;color:#8bd6a5!important}
+[data-theme="dark"] .nav-subtabs button.active{background:#203b2b!important;color:#a8e2b8!important}
+</style>
 </head>
 <body>
 <header class="manager-header"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M5 9h8l6 34h31l7-24H17M23 50a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm25 0a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM21 25h34M23 34h29" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="brand-copy"><h1>Grocery Store Manager</h1><div class="brand-subtitle">Store Operations Dashboard</div><div class="header-meta"><span id="todayDate"></span><span id="currentTime"></span></div></div><button type="button" class="gsm-help-button" id="gsmQuickHelp" aria-label="Help and quick answers" title="Help">?</button><span class="store-status" title="Dashboard ready" aria-label="Dashboard ready"></span></header>
