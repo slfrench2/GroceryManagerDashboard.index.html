@@ -77,6 +77,14 @@ html[data-theme="dark"][data-gsm-template="arctic"] {
   --theme-on-accent: #102033; --focus-ring: #a6d8fb;
 }
 
+
+/* Small-text contrast floors for the four light palettes whose original muted
+   colors fell below WCAG AA on their subtle surfaces. */
+html[data-theme="light"][data-gsm-template="store"] { --gsm-ds-text-muted: #5d6a61; }
+html[data-theme="light"][data-gsm-template="earth"] { --gsm-ds-text-muted: #59664f; }
+html[data-theme="light"][data-gsm-template="gold"] { --gsm-ds-text-muted: #625a43; }
+html[data-theme="light"][data-gsm-template="arctic"] { --gsm-ds-text-muted: #4b6782; }
+
 /* Global page, card and section hierarchy. */
 html, body { background: var(--gsm-ds-canvas); color: var(--gsm-ds-text); }
 body { color: var(--gsm-ds-text); }
