@@ -15,6 +15,15 @@ function rosterForDay(date){
   const byDept=new Map();shifts.forEach(sh=>{const dept=sh.dept||row.dept||'Unassigned';if(!byDept.has(dept))byDept.set(dept,[]);byDept.get(dept).push(sh);});
   byDept.forEach((items,dept)=>{if(!groups[dept]){groups[dept]=[];order.push(dept);}groups[dept].push({name:row.name,job:row.job||'',shifts:items,dept,isCoverage:!!row.isCoverage,row,assignmentType:items.every(x=>x.assignmentType==='staffing-credit')?'staffing-credit':'working'});});
  });
+ const prevDate=new Date(date+'T12:00:00');prevDate.setDate(prevDate.getDate()-1);const prevKey=ymd(prevDate);
+ const prevRec=schedules.filter(x=>x.grid?.dates?.includes(prevKey)).sort((a,b)=>String(b.created).localeCompare(String(a.created)))[0];
+ (prevRec?.grid?.rows||[]).forEach(row=>(row.shifts?.[prevKey]||[]).forEach(sh=>{
+  const m=String(sh.t||'').match(/(\\d{1,2}:\\d{2}\\s?[AP]M)\\s*[–-]\\s*(\\d{1,2}:\\d{2}\\s?[AP]M)/i);if(!m||sh.assignmentType==='staffing-credit')return;
+  const cv=(h,mm,ap)=>((Number(h)%12)+(ap.toUpperCase()==='PM'?12:0))*60+Number(mm),start=cv(...m[1].match(/(\\d{1,2}):(\\d{2})\\s?([AP]M)/i).slice(1)),end=cv(...m[2].match(/(\\d{1,2}):(\\d{2})\\s?([AP]M)/i).slice(1));
+  if(end>start)return;const dept=sh.dept||row.dept||'Unassigned';if(!groups[dept]){groups[dept]=[];order.push(dept);}
+  const spill={...sh,t:'12:00AM–'+m[2]},nameKey=norm(disp(row.name)),existing=groups[dept].find(p=>norm(disp(p.name))===nameKey);
+  if(existing)existing.shifts.push(spill);else groups[dept].push({name:row.name,job:row.job||'',shifts:[spill],dept,row,isCoverage:!!row.isCoverage,overnightCarry:true});
+ }));
  return {rec,order,groups};
 }
 function uniqueRosterCount(r){
