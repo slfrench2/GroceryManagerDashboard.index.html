@@ -2295,7 +2295,7 @@ $('importEmployeesBtn').onclick=()=>{if($('employeeImportPanel').style.display==
    let sched=[],photos=[];
    try{sched=await dbAll();}catch(e){}
    try{photos=await tPhotoAll();}catch(e){}
-   const payload={app:'grocery-manager',version:1,saved:new Date().toISOString(),state:JSON.parse(localStorage.getItem(key)||'{}'),schedules:await enc(sched),taskPhotos:await enc(photos),dailyCloseouts:JSON.parse(localStorage.getItem('gsmDailyCloseoutsV1')||'{}')};
+   const payload={app:'grocery-manager',version:1,saved:new Date().toISOString(),state:JSON.parse(localStorage.getItem(key)||'{}'),schedules:await enc(sched),taskPhotos:await enc(photos),dailyCloseouts:JSON.parse(localStorage.getItem('gsmDailyCloseoutsV1')||'{}'),departmentManagement:JSON.parse(localStorage.getItem('gsmDepartmentManagementV1')||'{}'),homeCardStates:JSON.parse(localStorage.getItem('gsmHomeCardStatesV1')||'{}')};
    const blob=new Blob([JSON.stringify(payload)],{type:'application/json'});
    const a=document.createElement('a');a.href=URL.createObjectURL(blob);
    a.download='grocery-manager-backup-'+localDayStamp()+'.json';
@@ -2313,7 +2313,7 @@ $('importEmployeesBtn').onclick=()=>{if($('employeeImportPanel').style.display==
    if(!confirm('Replace everything in this browser with the backup from '+(p.saved?new Date(p.saved).toLocaleString():'this file')+'?'))return;
    status('Restoring…');
    localStorage.setItem(key,JSON.stringify(p.state));
-   localStorage.setItem('gsmDailyCloseoutsV1',JSON.stringify(p.dailyCloseouts||{}));
+   localStorage.setItem('gsmDailyCloseoutsV1',JSON.stringify(p.dailyCloseouts||{}));localStorage.setItem('gsmDepartmentManagementV1',JSON.stringify(p.departmentManagement||{}));localStorage.setItem('gsmHomeCardStatesV1',JSON.stringify(p.homeCardStates||{}));
    const sched=await dec(p.schedules||[]);
    for(const r of sched)await dbPut(r);
    const photos=await dec(p.taskPhotos||[]);
