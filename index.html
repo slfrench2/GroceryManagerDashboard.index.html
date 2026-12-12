@@ -4744,4 +4744,94 @@ html[data-gsm-template]:not([data-gsm-template="store"]) button:focus-visible,ht
 html[data-gsm-template="neon"] .card,html[data-gsm-template="neon"] #storeSnapshot{box-shadow:0 0 0 1px #8b5cff33,0 0 22px #a33cff20!important}
 @media(max-width:520px){.gsm-theme-grid{gap:7px}.gsm-theme-choice{padding:8px}.gsm-theme-preview{height:38px}}
 </style>
+
+<style id="gsm-theme-wide-palette">
+/* Theme-wide palette pass: presentation only; no application behavior changed. */
+html[data-gsm-template="neon"]{--gsm-ui-accent:#ff4fd8;--gsm-ui-accent-soft:#2a1740;--gsm-ui-accent-2:#36e9ff;--gsm-ui-surface-2:#211638;--gsm-ui-icon:#ff78e5}
+html[data-gsm-template="fantasy"]{--gsm-ui-accent:#d7b56d;--gsm-ui-accent-soft:#332642;--gsm-ui-accent-2:#b8a0e5;--gsm-ui-surface-2:#302440;--gsm-ui-icon:#e5c77f}
+html[data-gsm-template="pastel"]{--gsm-ui-accent:#c66ca0;--gsm-ui-accent-soft:#fbe5f1;--gsm-ui-accent-2:#8bcfd0;--gsm-ui-surface-2:#f8eaf3;--gsm-ui-icon:#b85d94}
+html[data-gsm-template="cyber"]{--gsm-ui-accent:#31dff5;--gsm-ui-accent-soft:#12324a;--gsm-ui-accent-2:#8b69ff;--gsm-ui-surface-2:#19334d;--gsm-ui-icon:#54eaff}
+html[data-gsm-template="earth"]{--gsm-ui-accent:#718f5a;--gsm-ui-accent-soft:#e2e9d9;--gsm-ui-accent-2:#c49b67;--gsm-ui-surface-2:#dce5d3;--gsm-ui-icon:#587647}
+html[data-gsm-template="gold"]{--gsm-ui-accent:#d9b66e;--gsm-ui-accent-soft:#383020;--gsm-ui-accent-2:#f1dfb2;--gsm-ui-surface-2:#332e23;--gsm-ui-icon:#e7c77e}
+html[data-gsm-template="arctic"]{--gsm-ui-accent:#5b9ed8;--gsm-ui-accent-soft:#e1eef9;--gsm-ui-accent-2:#86bce8;--gsm-ui-surface-2:#e3eef8;--gsm-ui-icon:#478bc8}
+html[data-gsm-template]:not([data-gsm-template="store"]) body{background:var(--bg)!important;color:var(--ink)!important}
+html[data-gsm-template]:not([data-gsm-template="store"]) .manager-header{background:linear-gradient(120deg,var(--theme-header),var(--theme-header2))!important;border-color:var(--line)!important;color:var(--theme-header-ink)!important}
+html[data-gsm-template]:not([data-gsm-template="store"]) .brand-mark,
+html[data-gsm-template]:not([data-gsm-template="store"]) .store-status{color:var(--gsm-ui-accent)!important}
+html[data-gsm-template]:not([data-gsm-template="store"]) .store-status{background:var(--gsm-ui-accent)!important;box-shadow:0 0 16px color-mix(in srgb,var(--gsm-ui-accent) 35%,transparent)!important}
+html[data-gsm-template]:not([data-gsm-template="store"]) .brand-copy h1{color:var(--theme-header-ink)!important}
+html[data-gsm-template]:not([data-gsm-template="store"]) .brand-subtitle,
+html[data-gsm-template]:not([data-gsm-template="store"]) .header-meta{color:var(--theme-header-muted)!important}
+html[data-gsm-template]:not([data-gsm-template="store"]) .nav button,
+html[data-gsm-template]:not([data-gsm-template="store"]) .nav-group,
+html[data-gsm-template]:not([data-gsm-template="store"]) .nav-group>summary{background:var(--theme-control)!important;border-color:var(--line)!important;color:var(--ink)!important}
+html[data-gsm-template]:not([data-gsm-template="store"]) .nav button.active,
+html[data-gsm-template]:not([data-gsm-template="store"]) .nav-group.has-active-page>summary{background:var(--gsm-ui-accent-soft)!important;border-color:var(--gsm-ui-accent)!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gsm-ui-accent) 35%,transparent)!important}
+html[data-gsm-template]:not([data-gsm-template="store"]) .nav-icon,
+html[data-gsm-template]:not([data-gsm-template="store"]) .group-icon,
+html[data-gsm-template]:not([data-gsm-template="store"]) .home-nav-icon,
+html[data-gsm-template]:not([data-gsm-template="store"]) .home-action-grid button>span,
+html[data-gsm-template]:not([data-gsm-template="store"]) .quick-action>span,
+html[data-gsm-template]:not([data-gsm-template="store"]) .gsm-guide-icon{background:var(--gsm-ui-accent-soft)!important;color:var(--gsm-ui-icon)!important;border-color:var(--line)!important}
+html[data-gsm-template]:not([data-gsm-template="store"]) .nav button[data-tab="today"] .nav-icon,
+html[data-gsm-template]:not([data-gsm-template="store"]) .nav button[data-tab="coaching"] .nav-icon,
+html[data-gsm-template]:not([data-gsm-template="store"]) .nav button[data-tab="midday"] .nav-icon,
+html[data-gsm-template]:not([data-gsm-template="store"]) .nav button[data-tab="closing"] .nav-icon,
+html[data-gsm-template]:not([data-gsm-template="store"]) .nav button[data-tab="calendar"] .nav-icon,
+html[data-gsm-template]:not([data-gsm-template="store"]) .nav button[data-tab="utilities"] .nav-icon,
+html[data-gsm-template]:not([data-gsm-template="store"]) .nav button[data-tab="tasks"] .nav-icon,
+html[data-gsm-template]:not([data-gsm-template="store"]) .nav button[data-tab="people"] .nav-icon,
+html[data-gsm-template]:not([data-gsm-template="store"]) .nav button[data-tab="inventory"] .nav-icon,
+html[data-gsm-template]:not([data-gsm-template="store"]) .nav button[data-tab="report"] .nav-icon{color:var(--gsm-ui-icon)!important}
+html[data-gsm-template]:not([data-gsm-template="store"]) .card,
+html[data-gsm-template]:not([data-gsm-template="store"]) #storeSnapshot,
+html[data-gsm-template]:not([data-gsm-template="store"]) .gsm10-card,
+html[data-gsm-template]:not([data-gsm-template="store"]) .gsm-p2-dialog{background:var(--theme-card)!important;color:var(--ink)!important;border-color:var(--line)!important}
+html[data-gsm-template]:not([data-gsm-template="store"]) .metric,
+html[data-gsm-template]:not([data-gsm-template="store"]) .snapshot-row,
+html[data-gsm-template]:not([data-gsm-template="store"]) .snapshot-section,
+html[data-gsm-template]:not([data-gsm-template="store"]) .snapshot-metrics .metric,
+html[data-gsm-template]:not([data-gsm-template="store"]) .sched-entry,
+html[data-gsm-template]:not([data-gsm-template="store"]) .task-item,
+html[data-gsm-template]:not([data-gsm-template="store"]) .workspace-activity,
+html[data-gsm-template]:not([data-gsm-template="store"]) .quick-action,
+html[data-gsm-template]:not([data-gsm-template="store"]) .gsm-select-trigger{background:var(--theme-surface)!important;color:var(--ink)!important;border-color:var(--line)!important}
+html[data-gsm-template]:not([data-gsm-template="store"]) .section-symbol,
+html[data-gsm-template]:not([data-gsm-template="store"]) .section-symbol.green,
+html[data-gsm-template]:not([data-gsm-template="store"]) .section-symbol.pink{background:var(--gsm-ui-accent-soft)!important;color:var(--gsm-ui-icon)!important}
+html[data-gsm-template]:not([data-gsm-template="store"]) .section-kicker,
+html[data-gsm-template]:not([data-gsm-template="store"]) .page-context-kicker{color:var(--gsm-ui-accent)!important}
+html[data-gsm-template]:not([data-gsm-template="store"]) .nav-subtabs button.active,
+html[data-gsm-template]:not([data-gsm-template="store"]) .day-choice:has(input:checked){background:var(--gsm-ui-accent-soft)!important;border-color:var(--gsm-ui-accent)!important;color:var(--ink)!important}
+html[data-gsm-template]:not([data-gsm-template="store"]) button.primary,
+html[data-gsm-template]:not([data-gsm-template="store"]) .quick-action:hover{background:var(--gsm-ui-accent)!important;border-color:var(--gsm-ui-accent)!important;color:var(--theme-on-accent)!important}
+html[data-gsm-template]:not([data-gsm-template="store"]) button.secondary,
+html[data-gsm-template]:not([data-gsm-template="store"]) .gsm-select-menu,
+html[data-gsm-template]:not([data-gsm-template="store"]) .gsm-dt-dialog,
+html[data-gsm-template]:not([data-gsm-template="store"]) .gsm-dt-btn{background:var(--theme-control)!important;color:var(--ink)!important;border-color:var(--line)!important}
+html[data-gsm-template]:not([data-gsm-template="store"]) input,
+html[data-gsm-template]:not([data-gsm-template="store"]) textarea,
+html[data-gsm-template]:not([data-gsm-template="store"]) select{background:var(--theme-input)!important;color:var(--ink)!important;border-color:var(--line)!important;color-scheme:inherit}
+html[data-gsm-template]:not([data-gsm-template="store"]) label,
+html[data-gsm-template]:not([data-gsm-template="store"]) .muted,
+html[data-gsm-template]:not([data-gsm-template="store"]) .small{color:var(--muted)!important}
+html[data-gsm-template]:not([data-gsm-template="store"]) .card h2,
+html[data-gsm-template]:not([data-gsm-template="store"]) .card h3,
+html[data-gsm-template]:not([data-gsm-template="store"]) .reference-section-title h2{color:var(--ink)!important}
+html[data-gsm-template]:not([data-gsm-template="store"]) .progress{background:var(--line)!important}
+html[data-gsm-template]:not([data-gsm-template="store"]) .bar,
+html[data-gsm-template]:not([data-gsm-template="store"]) .snapshot-progress span{background:linear-gradient(90deg,var(--gsm-ui-accent),var(--gsm-ui-accent-2))!important}
+html[data-gsm-template]:not([data-gsm-template="store"]) .nav-subtabs button,
+html[data-gsm-template]:not([data-gsm-template="store"]) .home-nav-button,
+html[data-gsm-template]:not([data-gsm-template="store"]) .mobile-home-button{border-color:var(--line)!important}
+html[data-gsm-template]:not([data-gsm-template="store"]) footer{background:var(--theme-header)!important;color:var(--theme-header-muted)!important;border-color:var(--line)!important}
+html[data-gsm-template]:not([data-gsm-template="store"]) svg:not(.no-theme-icon){color:var(--gsm-ui-icon)}
+html[data-gsm-template]:not([data-gsm-template="store"]) svg:not(.no-theme-icon) [stroke="currentColor"]{stroke:currentColor!important}
+html[data-gsm-template]:not([data-gsm-template="store"]) button:focus-visible,
+html[data-gsm-template]:not([data-gsm-template="store"]) input:focus-visible,
+html[data-gsm-template]:not([data-gsm-template="store"]) select:focus-visible,
+html[data-gsm-template]:not([data-gsm-template="store"]) textarea:focus-visible{outline-color:var(--focus-ring)!important}
+html[data-gsm-template="neon"] .card,
+html[data-gsm-template="neon"] #storeSnapshot{box-shadow:0 0 0 1px #8b5cff44,0 0 20px #a33cff25!important}
+</style>
 </body></html>
