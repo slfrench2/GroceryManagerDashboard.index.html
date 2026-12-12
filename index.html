@@ -1503,16 +1503,7 @@ html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) #gs
 html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) .morning-report input[type="checkbox"]{accent-color:var(--gsm-ui-accent,var(--accent))}
 </style>
 
-<style id="gsm-light-theme-dark-stat-number-contrast">
-/* The four dark metric tiles keep their muted gray captions; brighten only the large numeric values. */
-html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) #gsm10Closeout .gsm10-stat strong,
-html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) #gsm10Staffing .gsm10-stat strong,
-html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) #gsm10Backup .gsm10-stat strong,
-html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) #departmentManagement .gsm-dept-stat strong,
-html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) #gsmDepartmentHomeCard .gsm-dept-stat strong{
- color:#f7f5fb!important;opacity:1!important;text-shadow:none!important;
-}
-</style>
+
 
 <style id="gsm-dashboard-wide-text-contrast">
 /* Dashboard-wide contrast correction: semantic text must never inherit a dark accent
@@ -1620,54 +1611,7 @@ html[data-theme="light"] .nav button.active{
 </style>
 
 
-<style id="gsm-neon-dark-surface-text-contrast">
-/* Final contrast correction for dark component surfaces in light/neon themes.
-   Keep these surfaces dark, but make all text on them readable. */
-html[data-theme="light"] #gsm10Closeout .gsm10-stat,
-html[data-theme="light"] #gsm10Staffing .gsm10-stat,
-html[data-theme="light"] #gsm10Backup .gsm10-stat,
-html[data-theme="light"] #gsmDepartmentHomeCard .gsm-dept-stat,
-html[data-theme="light"] #departmentManagement .gsm-dept-stat,
-html[data-theme="light"] #departmentManagement .gsm-dept-card {
-  color:#f7f5fb!important;
-}
-html[data-theme="light"] #gsm10Closeout .gsm10-stat strong,
-html[data-theme="light"] #gsm10Staffing .gsm10-stat strong,
-html[data-theme="light"] #gsm10Backup .gsm10-stat strong,
-html[data-theme="light"] #gsmDepartmentHomeCard .gsm-dept-stat strong,
-html[data-theme="light"] #departmentManagement .gsm-dept-stat strong,
-html[data-theme="light"] #departmentManagement .gsm-dept-card strong,
-html[data-theme="light"] #gsmDepartmentHomeCard h2,
-html[data-theme="light"] #gsmDepartmentHomeCard h3 {
-  color:#f7f5fb!important;
-  opacity:1!important;
-  text-shadow:none!important;
-}
-html[data-theme="light"] #gsm10Closeout .gsm10-stat span,
-html[data-theme="light"] #gsm10Staffing .gsm10-stat span,
-html[data-theme="light"] #gsm10Backup .gsm10-stat span,
-html[data-theme="light"] #gsmDepartmentHomeCard .gsm-dept-stat span,
-html[data-theme="light"] #departmentManagement .gsm-dept-stat span,
-html[data-theme="light"] #departmentManagement .gsm-dept-card .muted,
-html[data-theme="light"] #gsmDepartmentHomeCard #gsmDeptHomeSummary,
-html[data-theme="light"] #gsmDepartmentHomeCard .gsm-dept-home-attention {
-  color:#c5c1d0!important;
-  opacity:1!important;
-  text-shadow:none!important;
-}
-html[data-theme="light"] #gsm10Closeout .gsm10-checks label,
-html[data-theme="light"] #gsm10Closeout .gsm10-checks label span {
-  color:#e5e2ec!important;
-  opacity:1!important;
-  text-shadow:none!important;
-}
-html[data-theme="light"] #gsm10Closeout .gsm10-notehelp,
-html[data-theme="light"] #gsm10Staffing .gsm10-notehelp,
-html[data-theme="light"] #gsm10Backup .gsm10-notehelp {
-  color:#c5c1d0!important;
-  opacity:1!important;
-}
-</style>
+
 
 </head>
 <body>
@@ -5923,4 +5867,5 @@ html[data-theme="light"][data-gsm-template="neon"] #departmentManagement .gsm-de
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)stop(false);});
 })();
 </script>
+<style id="gsm-design-system-import">@import url("design-system.css");</style>
 </body></html>
