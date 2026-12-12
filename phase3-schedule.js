@@ -15,7 +15,7 @@ function departments(){
  (state.employeeDirectory||[]).forEach(p=>(p.departments||[]).forEach(x=>{if(x&&!out.includes(x))out.push(x);}));
  return out;
 }
-function employee(name){return (state.employeeDirectory||[]).find(p=>norm(p.name)===norm(disp(name)))||null;}
+function employee(name){return (state.employeeDirectory||[]).find(p=>!p.archivedAt&&norm(p.name)===norm(disp(name)))||null;}
 function to24(t){const m=String(t||'').match(/(\d{1,2}):(\d{2})\s?([AP]M)/i);if(!m)return '';let h=Number(m[1])%12;if(m[3].toUpperCase()==='PM')h+=12;return String(h).padStart(2,'0')+':'+m[2];}
 function range(t){const m=String(t||'').match(/(\d{1,2}:\d{2}\s?[AP]M)\s*[–-]\s*(\d{1,2}:\d{2}\s?[AP]M)/i);return m?{start:timeToMin(m[1]),end:timeToMin(m[2])}:null;}
 function shiftText(sh){return (sh||[]).map(x=>x.t||x.desc||'').filter(Boolean).join('; ');}
