@@ -32,8 +32,8 @@ function overlap(person,day,roster){
  const mine=(person.shifts||[]).map(x=>range(x.t)).filter(Boolean);
  if(!mine.length)return false;
  return roster.order.some(d=>(roster.groups[d]||[]).some(other=>{
-  if(norm(disp(other.name))!==norm(disp(person.name))||other===person)return false;
-  return (other.shifts||[]).some(s=>{const r=range(s.t);return r&&mine.some(m=>m.start<r.end&&r.start<m.end);});
+  if(other.row===person.row||norm(disp(other.name))!==norm(disp(person.name))||other.dept===person.dept)return false;
+  return (other.shifts||[]).some(sh=>{const r=range(sh.t);return r&&mine.some(m=>m.start<r.end&&r.start<m.end);});
  }));
 }
 function working(shifts){
@@ -45,33 +45,45 @@ function nextArrival(shifts){
  return v===undefined?'':fmt12(String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0'));
 }
 function p3bRenderRoster(day){
- const root=$('dailyRoster');if(!root)return false;root.innerHTML='';const r=getRoster(day);if(!r)return false;
- const total=r.order.reduce((n,d)=>n+r.groups[d].length,0),info=document.createElement('div');info.className='small';info.textContent=total+' scheduled department assignment(s) · '+(r.rec.title||r.rec.fileName||'Weekly PDF');root.append(info);
- const filter=document.createElement('select');filter.style.margin='8px 0';filter.innerHTML='<option value="">All departments ('+total+')</option>';r.order.forEach(d=>{const o=document.createElement('option');o.value=d;o.textContent=d+' ('+r.groups[d].length+')';filter.append(o);});root.append(filter);
+ const root=$('dailyRoster');if(!root)return false;root.innerHTML='';
+ const r=getRoster(day);if(!r)return false;
+ const unique=new Set();r.order.forEach(d=>(r.groups[d]||[]).forEach(p=>unique.add(norm(disp(p.name)))));
+ const info=document.createElement('div');info.className='small';info.textContent=unique.size+' scheduled associate(s) across '+r.order.length+' department(s) · '+(r.rec.title||r.rec.fileName||'Weekly PDF');root.append(info);
+ const filter=document.createElement('select');filter.style.margin='8px 0';filter.innerHTML='<option value="">All departments ('+r.order.length+')</option>';
+ r.order.forEach(d=>{const o=document.createElement('option');o.value=d;o.textContent=d+' ('+new Set(r.groups[d].map(p=>norm(disp(p.name)))).size+')';filter.append(o);});root.append(filter);
  const body=document.createElement('div');root.append(body);
  function draw(){
   body.innerHTML='';
   r.order.filter(d=>!filter.value||d===filter.value).forEach(dept=>{
-   const members=r.groups[dept]||[],out=members.filter(p=>called(p.name,day)),cover=(state.callIns||[]).filter(x=>x.dept===dept&&x.replacementName).length,active=members.filter(p=>!called(p.name)&&working(p.shifts)).length;
-   const next=members.filter(p=>!called(p.name)&&!p.isCoverage).map(p=>nextArrival(p.shifts)).filter(Boolean).sort((a,b)=>timeToMin(a)-timeToMin(b))[0]||'—';
-   const h=document.createElement('h3');h.style.cssText='background:var(--soft);padding:9px 10px;border-radius:9px;margin:14px 0 7px';h.textContent=dept;body.append(h);
-   const stats=document.createElement('div');stats.className='grid';stats.style.cssText='grid-template-columns:repeat(2,minmax(0,1fr));gap:6px';
-   [['Scheduled',members.filter(p=>!p.isCoverage).length],['Called in',out.length],['Available',members.filter(p=>!p.isCoverage).length-out.length+cover],['Working',active]].forEach(([label,value])=>{const box=document.createElement('div');box.className='metric';const l=document.createElement('div');l.className='muted';l.textContent=label;const v=document.createElement('div');v.className='value';v.textContent=value;box.append(l,v);stats.append(box);});body.append(stats);
-   const nx=document.createElement('div');nx.className='small';nx.style.margin='5px 0 8px';nx.textContent='Next arrival: '+next;body.append(nx);
+   const members=r.groups[dept]||[],regular=members.filter(p=>!p.isCoverage),out=regular.filter(p=>called(p.name,day));
+   const coverageEntries=(state.callIns||[]).filter(x=>x.dept===dept&&x.replacementName),coverCount=coverageEntries.length;
+   const section=document.createElement('details');section.open=true;section.style.margin='10px 0';
+   const summary=document.createElement('summary');summary.style.cssText='font-weight:800;background:var(--soft);padding:11px;border-radius:9px;cursor:pointer';summary.textContent=dept+' · '+new Set(regular.map(p=>norm(disp(p.name)))).size+' scheduled';section.append(summary);
+   const stats=document.createElement('div');stats.className='grid';stats.style.cssText='grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px';
+   const scheduledCount=new Set(regular.map(p=>norm(disp(p.name)))).size;
+   const workingCount=new Set(regular.filter(p=>!called(p.name)&&working(p.shifts)).map(p=>norm(disp(p.name)))).size;
+   const available=Math.max(0,scheduledCount-new Set(out.map(p=>norm(disp(p.name)))).size+coverCount);
+   [['Scheduled',scheduledCount],['Called in',new Set(out.map(p=>norm(disp(p.name)))).size],['Available',available],['Working',workingCount]].forEach(([label,value])=>{const box=document.createElement('div');box.className='metric';const l=document.createElement('div');l.className='muted';l.textContent=label;const v=document.createElement('div');v.className='value';v.textContent=String(value);box.append(l,v);stats.append(box);});section.append(stats);
+   const next=regular.filter(p=>!called(p.name)).map(p=>nextArrival(p.shifts)).filter(Boolean).sort((a,b)=>timeToMin(a)-timeToMin(b))[0]||'—';
+   const nx=document.createElement('div');nx.className='small';nx.style.margin='5px 0 8px';nx.textContent='Next arrival: '+next;section.append(nx);
    members.forEach(p=>{
-    const card=document.createElement('div');card.className='callin-entry';const top=document.createElement('div');top.className='row';const name=document.createElement('strong');name.textContent=disp(p.name);top.append(name);
+    const card=document.createElement('div');card.className='callin-entry';
+    const top=document.createElement('div');top.className='row';const name=document.createElement('strong');name.textContent=disp(p.name);top.append(name);
     const ci=called(p.name,day);
-    if(p.isCoverage){const b=document.createElement('span');b.className='pill good';b.textContent='Covering';top.append(b);}
-    else if(ci){const b=document.createElement('span');b.className='pill bad';b.textContent='Called In';top.append(b);card.style.borderLeft='4px solid var(--red)';}
-    else{const b=document.createElement('span');b.className='pill '+(working(p.shifts)?'good':'');b.textContent=working(p.shifts)?'Working now':'Not currently working';top.append(b);}
-    if(overlap(p,day,r)){const b=document.createElement('span');b.className='pill warn';b.textContent='Overlapping shift';top.append(b);}
+    if(p.isCoverage){const badge=document.createElement('span');badge.className='pill good';badge.textContent='Covering';top.append(badge);}
+    else if(ci){const badge=document.createElement('span');badge.className='pill '+(ci.type==='late'?'warn':'bad');badge.textContent=ci.type==='late'?'Late arrival':'Called In';top.append(badge);card.style.borderLeft='4px solid '+(ci.type==='late'?'var(--amber)':'var(--red)');}
+    else{const badge=document.createElement('span');badge.className='pill '+(working(p.shifts)?'good':'');badge.textContent=working(p.shifts)?'Working now':'Not currently working';top.append(badge);}
+    if(overlap(p,day,r)){const badge=document.createElement('span');badge.className='pill warn';badge.textContent='Overlapping shift';top.append(badge);}
     card.append(top);
-    const prof=employee(p.name);if(prof?.phone){const a=document.createElement('a');a.className='call-link';a.href=phoneHref(prof.phone);a.textContent='☎ '+prof.phone;card.append(a);}
-    (p.shifts||[]).forEach(s=>{const line=document.createElement('div');line.className='line';line.textContent=s.t?s.t.replace('–',' – ')+(s.desc?' · '+s.desc:''):s.desc;card.append(line);});
+    const prof=employee(p.name);if(prof?.phone){const phone=document.createElement('a');phone.className='call-link';phone.href=phoneHref(prof.phone);phone.textContent='☎ '+prof.phone;card.append(phone);}
+    (p.shifts||[]).forEach(sh=>{const line=document.createElement('div');line.className='line';line.textContent=sh.t?sh.t.replace('–',' – ')+(sh.desc?' · '+sh.desc:''):sh.desc;card.append(line);});
     const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='Edit shift';edit.onclick=()=>editShift(r.rec,p,day);card.append(edit);
-    body.append(card);
+    section.append(card);
    });
-   const uncovered=Math.max(0,out.length-cover);if(uncovered){const warn=document.createElement('div');warn.className='pill bad';warn.style.marginTop='7px';warn.textContent=uncovered+' uncovered call-in(s)';body.append(warn);}else if(out.length){const ok=document.createElement('div');ok.className='pill good';ok.style.marginTop='7px';ok.textContent='All call-ins covered';body.append(ok);}
+   const uncovered=Math.max(0,new Set(out.map(p=>norm(disp(p.name)))).size-coverCount);
+   if(uncovered){const warn=document.createElement('div');warn.className='pill bad';warn.style.marginTop='7px';warn.textContent=uncovered+' uncovered call-in(s)';section.append(warn);}
+   else if(out.length){const ok=document.createElement('div');ok.className='pill good';ok.style.marginTop='7px';ok.textContent='All call-ins covered';section.append(ok);}
+   body.append(section);
   });
  }
  filter.onchange=draw;draw();return true;
@@ -94,7 +106,7 @@ function p3bWeekly(){
    const r=getRoster(day),members=r?.groups?.[dept]||[],minimum=Number(mins[dept]||0),low=minimum>0&&members.filter(x=>!x.isCoverage).length<minimum;
    const line=document.createElement('div');line.style.cssText='display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)';
    const date=document.createElement('strong');date.textContent=new Date(day+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
-   const count=document.createElement('span');count.textContent=scheduledCount+' scheduled'+(low?' · BELOW MINIMUM '+minimum:'');if(low)count.style.color='var(--red)';
+   const scheduledCount=new Set(members.filter(x=>!x.isCoverage).map(x=>norm(disp(x.name)))).size;const count=document.createElement('span');count.textContent=scheduledCount+' scheduled'+(low?' · BELOW MINIMUM '+minimum:'');if(low)count.style.color='var(--red)';
    line.append(date,count);card.append(line);
    members.forEach(p=>{const row=document.createElement('div');row.className='small';row.style.padding='4px 0 4px 12px';row.textContent=disp(p.name)+' · '+shiftText(p.shifts)+(p.isCoverage?' · Covering':'');card.append(row);});
   });root.append(card);
@@ -192,6 +204,7 @@ function install(){
  $('schedImport').onclick=importPdf;
  const oldRoster=renderRoster;renderRoster=p3bRenderRoster;
  const oldSchedules=renderSchedules;renderSchedules=function(){oldSchedules();p3bWeekly();p3bSettings();};
+ const oldSnapshot=renderStoreSnapshot;renderStoreSnapshot=function(){oldSnapshot();const rr=getRoster(dayNow()),seen=new Set();rr?.order.forEach(d=>(rr.groups[d]||[]).forEach(p=>seen.add(norm(disp(p.name)))));const el=$('snapshotAssociates');if(el)el.textContent=String(seen.size);};
  loadSchedules().then(pruneOldSchedules);
 }
 install();
