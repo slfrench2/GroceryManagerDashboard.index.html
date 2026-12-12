@@ -156,7 +156,7 @@ body { color: var(--gsm-ds-text); }
 .gsm-deep-schedule > p { color: var(--gsm-ds-text-muted) !important; }
 
 /* Checklist, closeout and generated feature content must not inherit accent-colored body text. */
-.gsm10-card :is(label,p,li,span:not(.gsm-status-success):not(.gsm-status-warning):not(.gsm-status-danger)),
+.gsm10-card :is(label,p,li),
 #gsm10Closeout :is(label,.gsm10-checks label,.gsm10-notehelp),
 #gsm10Staffing :is(label,.gsm10-notehelp),
 #gsm10Backup :is(label,.gsm10-notehelp),
