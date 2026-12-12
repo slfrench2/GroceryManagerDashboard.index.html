@@ -30,8 +30,8 @@ function checkboxes(selected){
  if(!root.children.length)root.innerHTML='<p class="small muted">Create or import department names before assigning employees.</p>';
 }
 function selected(){return [...document.querySelectorAll('input[name="p3Dept"]:checked')].map(x=>x.value);}
-function find(name){const n=norm(displayName(name));return state.employeeDirectory.find(p=>norm(p.name)===n)||null;}
-function similar(name){const n=norm(displayName(name)).split(' ');return state.employeeDirectory.find(p=>{const q=norm(p.name).split(' ');return n.length>=2&&q.length>=2&&n.every(x=>q.includes(x));})||null;}
+function find(name){const n=norm(displayName(name));return state.employeeDirectory.find(p=>!p.archivedAt&&norm(p.name)===n)||null;}
+function similar(name){const n=norm(displayName(name)).split(' ');return state.employeeDirectory.find(p=>!p.archivedAt&&(()=>{const q=norm(p.name).split(' ');return n.length>=2&&q.length>=2&&n.every(x=>q.includes(x));})())||null;}
 let editing=null;
 function open(p){
  $('employeeFormWrap').style.display='block';$('showEmployeeForm').style.display='none';
@@ -51,7 +51,7 @@ function render(){
   const card=document.createElement('div');card.className='task';card.style.alignItems='flex-start';const details=document.createElement('div');details.style.flex='1';
   const name=document.createElement('strong');name.textContent=p.name;name.style.cssText='font-size:14px;color:var(--ink)';details.append(name);
   const dept=document.createElement('div');dept.className='small';dept.textContent='Primary: '+(p.primaryDepartment||p.departments?.[0]||'Not assigned')+((p.secondaryDepartments||[]).length?' · Secondary: '+p.secondaryDepartments.join(', '):'');details.append(dept);
-  const history=[...(state.callInHistory||[]),...(state.callIns||[])].filter(x=>norm(x.name)===norm(p.name)&&new Date((x.date||today())+'T12:00:00')>=new Date(new Date().setFullYear(new Date().getFullYear()-1)));
+  const history=[...(state.callInHistory||[]),...(state.callIns||[])].filter(x=>norm(x.name)===norm(p.name)&&new Date((x.date||ymd(new Date()))+'T12:00:00')>=new Date(new Date().setFullYear(new Date().getFullYear()-1)));
   if(history.length){const disclosure=document.createElement('details');disclosure.style.marginTop='6px';const summary=document.createElement('summary');summary.className='small';summary.textContent='12-Month Attendance · '+history.length+' exception(s)';disclosure.append(summary);const counts={};history.forEach(x=>{const k=x.type==='late'?'Late Arrival':x.type==='no-show'?'No-Show':'Call-In';counts[k]=(counts[k]||0)+1;});const totals=document.createElement('div');totals.className='small';totals.textContent=Object.entries(counts).map(([k,v])=>k+': '+v).join(' · ');disclosure.append(totals);history.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).forEach(x=>{const line=document.createElement('div');line.className='small';line.textContent=(x.date||'')+' · '+(CALLIN_LABEL[x.type]||x.type)+(x.time?' · '+x.time:'')+(x.notes?' · '+x.notes:'');disclosure.append(line);});details.append(disclosure);}
   if(p.phone){const a=document.createElement('a');a.className='call-link';a.href=phoneHref(p.phone);a.textContent='☎ '+p.phone;details.append(a);}else{const x=document.createElement('div');x.className='small';x.textContent='No phone number entered';details.append(x);}
   const actions=document.createElement('div');actions.className='emp-actions';const edit=document.createElement('button');edit.className='secondary';edit.type='button';edit.textContent='Edit';edit.onclick=()=>{editing=p.id;open(p);};
@@ -62,7 +62,7 @@ function render(){
 async function remove(id){
  const p=state.employeeDirectory.find(x=>x.id===id);if(!p||p.archivedAt||!confirm('Archive '+p.name+'? Their profile and history will be retained.'))return;
  p.archivedAt=new Date().toISOString();p.active=false;
- try{const data=JSON.parse(localStorage.getItem(KEY)||'{}');(data.departments||[]).forEach(d=>(d.tasks||[]).forEach(t=>{if(!t.done&&!t.archived&&norm(t.assignedTo)===norm(p.name)){t.assignedTo='';t.assignmentType='department';}}));localStorage.setItem(KEY,JSON.stringify(data));}catch(e){}
+ try{const data=JSON.parse(localStorage.getItem(KEY)||'{}');(data.departments||[]).forEach(d=>(d.tasks||[]).forEach(t=>{if(!t.done&&!t.archived&&norm(t.assignedTo)===norm(p.name)){t.assignedTo='Entire Department';t.assignmentType='department';}}));localStorage.setItem(KEY,JSON.stringify(data));}catch(e){}
  if(editing===id)close();save();render();if(typeof loadSchedules==='function')await loadSchedules();
 }
 function saveEmployee(){
@@ -74,7 +74,7 @@ function saveEmployee(){
   if(old.primaryDepartment&&primary!==old.primaryDepartment&&!confirm('Change primary department from '+old.primaryDepartment+' to '+primary+'?')){alert('Primary department was not changed.');return;}
   old.name=name;old.phone=phone;old.primaryDepartment=primary;old.secondaryDepartments=depts.filter(x=>x!==primary);old.departments=[primary,...old.secondaryDepartments].filter(Boolean);
  }else{
-  const match=find(name)||similar(name);
+  const match=find(name)||similar(name)||state.employeeDirectory.find(x=>x.archivedAt&&norm(x.name)===norm(name));
   if(match&&match.archivedAt){
    if(confirm('Restore archived employee '+match.name+'? Their saved phone number and department assignments will be restored.')){
     match.archivedAt='';delete match.active;match.name=name;match.phone=phone||match.phone;
