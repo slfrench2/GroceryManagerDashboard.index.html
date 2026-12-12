@@ -28,7 +28,7 @@ function reassignTasks(entry){
   const key='gsmDepartmentManagementV1',data=JSON.parse(localStorage.getItem(key)||'{}');let changed=0;
   (data.departments||[]).forEach(d=>(d.tasks||[]).forEach(t=>{
    const assigned=norm(t.assignedTo||''),due=String(t.dueDate||t.listDate||t.createdAt||'').slice(0,10);
-   if(!t.done&&!t.archived&&assigned===norm(entry.name)&&(!due||due===today())){t.assignedTo='Entire Department';t.assignmentType='department';t.reassignedAfterCallIn=true;changed++;}
+   if(!t.done&&!t.archived&&assigned===norm(entry.name)){t.assignedTo='Entire Department';t.assignmentType='department';t.reassignedAfterCallIn=true;changed++;}
   }));
   if(changed)localStorage.setItem(key,JSON.stringify(data));
  }catch(e){}
