@@ -97,7 +97,7 @@ if (failures.length) {
   for (const failure of failures) console.error(` - ${failure}`);
   process.exitCode = 1;
 } else {
-  const legacyHexColors = (html.match(/#[0-9a-fA-F]{3,8}\\b/g) || []).length;
+  const legacyHexColors = (html.match(/#[0-9a-fA-F]{3,8}\b/g) || []).length;
   const legacyImportantRules = (html.match(/!important/g) || []).length;
   console.log(`Design-system audit passed: ${templates.length} templates, dark/light token contract, WCAG AA text contrast, stylesheet placement, and ${styleBlocks.length} inline style blocks checked.`);
   console.log(`Legacy migration inventory: ${legacyHexColors} color literals and ${legacyImportantRules} !important declarations remain in index.html for staged, component-by-component migration.`);
