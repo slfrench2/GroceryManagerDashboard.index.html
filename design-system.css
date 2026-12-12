@@ -702,3 +702,76 @@ html[data-gsm-template="synthwave"] .gsm-theme-choice.selected {
 .preview-synthwave i:nth-child(1){background:#ff4fc8!important}
 .preview-synthwave i:nth-child(2){background:#5feaff!important}
 .preview-synthwave i:nth-child(3){background:#ffb45b!important}
+
+
+/* Brutalist — Graphic Poster. High-contrast editorial geometry:
+   paper/ink foundations, signal-orange accents, heavy rules and no soft effects. */
+html[data-gsm-template="brutalist"] {
+  --bg:#f2f0e9; --card:#fffefa; --ink:#171717; --muted:#494949; --line:#171717;
+  --accent:#ef4b24; --green:#176b45; --green2:#125638; --red:#c52f24; --amber:#8a5200;
+  --theme-card:#fffefa; --theme-control:#e8e5dc; --theme-input:#fffefa; --theme-surface:#e9e6dd;
+  --theme-header:#171717; --theme-header2:#303030; --theme-header-ink:#fffefa; --theme-header-muted:#dedbd2;
+  --theme-on-accent:#fffefa; --theme-accent2:#ef4b24; --focus-ring:#075cbd;
+  --gsm-ui-accent:#ef4b24; --gsm-ui-accent-2:#171717; --gsm-ui-accent-soft:#f9d7cd;
+  --gsm-ds-radius-sm:0px; --gsm-ds-radius-md:0px; --gsm-ds-radius-lg:0px;
+  --gsm-ds-shadow-card:none;
+}
+html[data-theme="dark"][data-gsm-template="brutalist"] {
+  color-scheme:dark;
+  --bg:#111; --card:#1b1b1b; --ink:#fffefa; --muted:#d0cec8; --line:#f2f0e9;
+  --theme-card:#1b1b1b; --theme-control:#292929; --theme-input:#151515; --theme-surface:#242424;
+  --theme-header:#050505; --theme-header2:#242424; --theme-header-ink:#fffefa; --theme-header-muted:#d0cec8;
+  --accent:#ff6138; --green:#63d69b; --green2:#8ae8b4; --red:#ff7468; --amber:#ffd166;
+  --theme-on-accent:#111; --theme-accent2:#ff6138; --focus-ring:#69b5ff;
+  --gsm-ui-accent:#ff6138; --gsm-ui-accent-2:#fffefa; --gsm-ui-accent-soft:#402016;
+  --gsm-ds-text:#fffefa; --gsm-ds-text-muted:#d0cec8; --gsm-ds-border:#f2f0e9;
+  --gsm-ds-accent:#ff6138; --gsm-ds-accent-strong:#fffefa; --gsm-ds-accent-soft:#402016;
+  --gsm-ds-on-accent:#111; --gsm-ds-focus:#69b5ff; --gsm-ds-surface:#1b1b1b;
+  --gsm-ds-surface-raised:#242424; --gsm-ds-surface-subtle:#202020; --gsm-ds-control:#292929; --gsm-ds-input:#151515;
+  --gsm-ds-radius-sm:0px; --gsm-ds-radius-md:0px; --gsm-ds-radius-lg:0px;
+  --gsm-ds-shadow-card:none;
+}
+html[data-gsm-template="brutalist"] :is(.card,#storeSnapshot,.gsm10-card,.gsm-dept-card,.gsm-dept-reference-section) {
+  border:2px solid var(--line);
+  border-radius:0;
+  box-shadow:none;
+}
+html[data-gsm-template="brutalist"] :is(.section-kicker,.page-context-kicker) {
+  color:var(--theme-accent2);
+  font-weight:900;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+}
+html[data-gsm-template="brutalist"] :is(.nav button,.nav-subtabs button) {
+  border:2px solid var(--line);
+  border-radius:0;
+  font-weight:800;
+}
+html[data-gsm-template="brutalist"] :is(.nav button.active,.nav-subtabs button.active) {
+  background:var(--gsm-ui-accent-soft);
+  border:2px solid var(--theme-accent2);
+  color:var(--gsm-ds-text);
+  box-shadow:4px 4px 0 var(--theme-accent2);
+}
+html[data-gsm-template="brutalist"] :is(.metric,.snapshot-metrics .metric,.gsm10-stat,.gsm-dept-stat) {
+  border:2px solid var(--line)!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+html[data-gsm-template="brutalist"] :is(button.primary,button[data-variant="primary"],[data-variant="primary"]) {
+  background:var(--gsm-ui-accent);
+  color:var(--theme-on-accent);
+  border:2px solid var(--line);
+  border-radius:0;
+  box-shadow:3px 3px 0 var(--line);
+  font-weight:850;
+}
+html[data-gsm-template="brutalist"] .gsm-theme-choice.selected {
+  border:2px solid var(--theme-accent2);
+  border-radius:0;
+  box-shadow:4px 4px 0 var(--theme-accent2);
+}
+.preview-brutalist{background:linear-gradient(135deg,#171717 0 48%,#ef4b24 48% 68%,#f2f0e9 68%)!important}
+.preview-brutalist i:nth-child(1){background:#ef4b24!important}
+.preview-brutalist i:nth-child(2){background:#171717!important}
+.preview-brutalist i:nth-child(3){background:#f2f0e9!important}
