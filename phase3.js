@@ -39,6 +39,7 @@ function open(p){
  $('saveEmployeeProfile').textContent=p?'Save changes':'Add employee';
  $('employeeEditBanner').textContent=p?'Editing '+p.name:'';$('employeeEditBanner').style.display=p?'block':'none';
  checkboxes(p?.departments||[]);
+ const primary=$('p3PrimaryDepartment');if(primary){primary.innerHTML='';departments().forEach(d=>{const o=document.createElement('option');o.value=d;o.textContent=d;primary.append(o);});primary.value=p?.primaryDepartment||p?.departments?.[0]||departments()[0]||'';}
 }
 function close(){editing=null;$('employeeName').value='';$('employeePhone').value='';$('employeeFormWrap').style.display='none';$('showEmployeeForm').style.display='';$('employeeEditBanner').style.display='none';$('saveEmployeeProfile').textContent='Add employee';}
 function render(){
@@ -50,6 +51,8 @@ function render(){
   const card=document.createElement('div');card.className='task';card.style.alignItems='flex-start';const details=document.createElement('div');details.style.flex='1';
   const name=document.createElement('strong');name.textContent=p.name;name.style.cssText='font-size:14px;color:var(--ink)';details.append(name);
   const dept=document.createElement('div');dept.className='small';dept.textContent='Primary: '+(p.primaryDepartment||p.departments?.[0]||'Not assigned')+((p.secondaryDepartments||[]).length?' · Secondary: '+p.secondaryDepartments.join(', '):'');details.append(dept);
+  const history=[...(state.callInHistory||[]),...(state.callIns||[])].filter(x=>norm(x.name)===norm(p.name)&&new Date((x.date||today())+'T12:00:00')>=new Date(new Date().setFullYear(new Date().getFullYear()-1)));
+  if(history.length){const disclosure=document.createElement('details');disclosure.style.marginTop='6px';const summary=document.createElement('summary');summary.className='small';summary.textContent='12-Month Attendance · '+history.length+' exception(s)';disclosure.append(summary);const counts={};history.forEach(x=>{const k=x.type==='late'?'Late Arrival':x.type==='no-show'?'No-Show':'Call-In';counts[k]=(counts[k]||0)+1;});const totals=document.createElement('div');totals.className='small';totals.textContent=Object.entries(counts).map(([k,v])=>k+': '+v).join(' · ');disclosure.append(totals);history.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).forEach(x=>{const line=document.createElement('div');line.className='small';line.textContent=(x.date||'')+' · '+(CALLIN_LABEL[x.type]||x.type)+(x.time?' · '+x.time:'')+(x.notes?' · '+x.notes:'');disclosure.append(line);});details.append(disclosure);}
   if(p.phone){const a=document.createElement('a');a.className='call-link';a.href=phoneHref(p.phone);a.textContent='☎ '+p.phone;details.append(a);}else{const x=document.createElement('div');x.className='small';x.textContent='No phone number entered';details.append(x);}
   const actions=document.createElement('div');actions.className='emp-actions';const edit=document.createElement('button');edit.className='secondary';edit.type='button';edit.textContent='Edit';edit.onclick=()=>{editing=p.id;open(p);};
   const del=document.createElement('button');del.className='secondary danger';del.type='button';del.textContent='Archive';del.setAttribute('aria-label','Archive '+p.name);del.onclick=()=>remove(p.id);
@@ -63,7 +66,7 @@ async function remove(id){
  if(editing===id)close();save();render();if(typeof loadSchedules==='function')await loadSchedules();
 }
 function saveEmployee(){
- const name=$('employeeName').value.trim(),phone=$('employeePhone').value.trim(),depts=selected();
+ const name=$('employeeName').value.trim(),phone=$('employeePhone').value.trim(),chosen=selected(),primary=$('p3PrimaryDepartment')?.value||chosen[0]||'',depts=[primary,...chosen.filter(x=>x!==primary)].filter(Boolean);
  if(!name){alert('Enter the employee name.');return;}if(!depts.length){alert('Choose at least one department.');return;}
  migrate();const old=state.employeeDirectory.find(x=>x.id===editing);
  if(old){
@@ -147,8 +150,9 @@ function install(){
  migrate();
  const card=document.querySelector('#people .card'),intro=card?.querySelector('p.muted');if(intro)intro.textContent='Employee name, department assignments, and phone number. Saved on this device.';
  const form=$('employeeFormWrap');if(form&&!$('p3EmployeeDepartments')){
-  const label=document.createElement('label');label.textContent='Department(s)';const box=document.createElement('div');box.id='p3EmployeeDepartments';box.style.margin='8px 0 12px';
-  $('employeePhone').insertAdjacentElement('afterend',label);label.insertAdjacentElement('afterend',box);
+  const primaryLabel=document.createElement('label');primaryLabel.htmlFor='p3PrimaryDepartment';primaryLabel.textContent='Primary Department';const primary=document.createElement('select');primary.id='p3PrimaryDepartment';primary.style.margin='6px 0 10px';
+  const label=document.createElement('label');label.textContent='Secondary Departments';const box=document.createElement('div');box.id='p3EmployeeDepartments';box.style.margin='8px 0 12px';
+  $('employeePhone').insertAdjacentElement('afterend',primaryLabel);primaryLabel.insertAdjacentElement('afterend',primary);primary.insertAdjacentElement('afterend',label);label.insertAdjacentElement('afterend',box);
  }
  ['employeeDays','employeeAvailableFrom','employeeAvailableTo','employeeAvailabilityNotes'].forEach(id=>{document.querySelectorAll('[name="'+id+'"],#'+id).forEach(el=>{const wrap=el.closest('.availability-days')||el.closest('.grid')||el.closest('label')||el;wrap.style.display='none';});});
  const daysWrap=document.querySelector('.availability-days');if(daysWrap?.previousElementSibling?.tagName==='LABEL')daysWrap.previousElementSibling.style.display='none';
