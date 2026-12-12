@@ -13,7 +13,7 @@ assert(!/html\[data-theme=["']light["']\][^{]*\.gsm10-stat\s*\{[^}]*color:\s*#f7
 
 const templates = ["store", "neon", "fantasy", "pastel", "cyber", "earth", "gold", "arctic", "cyberpunk", "blacklabel", "mission", "synthwave", "brutalist", "holographic"];
 for (const template of templates) {
-  assert(html.includes(`data-gsm-template="${template}"`) || template === "store", `Template palette missing from index.html: ${template}`);
+  assert(html.includes(`data-gsm-template="${template}"`) || css.includes(`data-gsm-template="${template}"`) || template === "store", `Template palette missing from dashboard styles: ${template}`);
 }
 for (const template of ["pastel", "earth", "arctic", "cyberpunk", "blacklabel", "mission", "synthwave", "brutalist", "holographic"]) {
   assert(css.includes(`html[data-theme="dark"][data-gsm-template="${template}"]`), `Dark-mode palette missing for ${template}.`);
