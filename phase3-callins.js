@@ -19,7 +19,7 @@ function candidates(entry){
   if(!found){out.push({name:p.name,label:'Not scheduled'});return;}
   const other=minStart(found.p);
   if(other<start)out.push({name:p.name,label:'Scheduled earlier · possible extension'});
-  else if(other>start)out.push({name:p.name,label:'Scheduled later · possible earlier start'});
+  else if(other>start)out.push({name:p.name,label:'Scheduled later · possible earlier start'});else out.push({name:p.name,label:'Scheduled at the same time'});
  });
  return out;
 }
@@ -83,8 +83,8 @@ function renderCallins(){
      entry.replacementName=select.value;
      entry.coverageUpdated=confirm('Update '+select.value+"'s schedule to cover this shift?");
      if(entry.coverageUpdated){
-      const rec=roster()?.rec,original=(rec?.grid?.rows||[]).find(x=>norm(disp(x.name))===norm(entry.name)&&x.dept===entry.dept),shift=original?.shifts?.[today()]?.[0];
-      if(rec&&shift){rec.grid.rows.push({name:select.value,dept:entry.dept,job:'',shifts:{[today()]:[{t:shift.t,x:false,desc:'Covering for '+entry.name}]},isCoverage:true,coverageFor:entry.name});await dbPut(rec);}else{entry.coverageUpdated=false;alert('The original shift time was not available, so the replacement is recorded without changing the schedule.');}
+      const rec=roster()?.rec,original=(rec?.grid?.rows||[]).find(x=>norm(disp(x.name))===norm(entry.name)&&x.dept===entry.dept),shifts=original?.shifts?.[today()]||[];
+      if(rec&&shifts.length){rec.grid.rows.push({name:select.value,dept:entry.dept,job:'',shifts:{[today()]:shifts.map(sh=>({...sh,desc:'Covering for '+entry.name}))},isCoverage:true,coverageFor:entry.name});await dbPut(rec);}else{entry.coverageUpdated=false;alert('The original shift time was not available, so the replacement is recorded without changing the schedule.');}
      }
      save();renderCallins();await loadSchedules();renderCoverageOnRoster();snapshot();if(typeof renderStoreSnapshot==='function')renderStoreSnapshot();
     };card.append(assign);
