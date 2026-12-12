@@ -511,3 +511,62 @@ html[data-gsm-template="blacklabel"] .gsm-theme-choice.selected {
 .preview-blacklabel i:nth-child(1){background:#eee6d6!important}
 .preview-blacklabel i:nth-child(2){background:#b4945a!important}
 .preview-blacklabel i:nth-child(3){background:#fffdf8!important}
+
+
+/* Gold Standard — Royal Luxury. Distinct from Black Label's quiet editorial
+   restraint: bronze-black foundations, rich metallic gold surfaces and depth. */
+html[data-gsm-template="gold"] {
+  --bg:#21180d; --card:#342512; --ink:#fff2cf; --muted:#d8c18d; --line:#80602d;
+  --accent:#e7b84e; --green:#bd8730; --green2:#f0c96b; --red:#e47b58; --amber:#f0c96b;
+  --theme-card:linear-gradient(145deg,#493318 0%,#2b1d0e 55%,#3d2911 100%);
+  --theme-control:#493318; --theme-input:#21180d; --theme-surface:#3b2a14;
+  --theme-header:#171108; --theme-header2:#65451a; --theme-header-ink:#fff4d6; --theme-header-muted:#e7c77d;
+  --theme-on-accent:#211505; --theme-accent2:#ffdc82; --focus-ring:#ffe8a6;
+  --gsm-ui-accent:#e7b84e; --gsm-ui-accent-2:#ffdc82; --gsm-ui-accent-soft:#59401b;
+  --gsm-ds-radius-sm:5px; --gsm-ds-radius-md:8px; --gsm-ds-radius-lg:12px;
+  --gsm-ds-shadow-card:0 8px 26px rgb(0 0 0 / 34%),inset 0 1px 0 rgb(255 226 153 / 13%);
+}
+html[data-theme="dark"][data-gsm-template="gold"] {
+  color-scheme:dark;
+  --bg:#21180d; --card:#342512; --ink:#fff2cf; --muted:#d8c18d; --line:#80602d;
+  --theme-card:linear-gradient(145deg,#493318 0%,#2b1d0e 55%,#3d2911 100%);
+  --theme-control:#493318; --theme-input:#21180d; --theme-surface:#3b2a14;
+  --theme-header:#171108; --theme-header2:#65451a; --theme-header-ink:#fff4d6; --theme-header-muted:#e7c77d;
+  --accent:#e7b84e; --green:#bd8730; --green2:#f0c96b; --theme-on-accent:#211505; --theme-accent2:#ffdc82;
+  --gsm-ui-accent:#e7b84e; --gsm-ui-accent-2:#ffdc82; --gsm-ui-accent-soft:#59401b; --focus-ring:#ffe8a6;
+  --gsm-ds-text:#fff2cf; --gsm-ds-text-muted:#d8c18d; --gsm-ds-border:#80602d;
+  --gsm-ds-accent:#e7b84e; --gsm-ds-accent-strong:#ffdc82; --gsm-ds-accent-soft:#59401b;
+  --gsm-ds-on-accent:#211505; --gsm-ds-focus:#ffe8a6; --gsm-ds-surface:#342512;
+  --gsm-ds-surface-raised:#493318; --gsm-ds-surface-subtle:#3b2a14; --gsm-ds-control:#493318; --gsm-ds-input:#21180d;
+  --gsm-ds-radius-sm:5px; --gsm-ds-radius-md:8px; --gsm-ds-radius-lg:12px;
+  --gsm-ds-shadow-card:0 8px 26px rgb(0 0 0 / 34%),inset 0 1px 0 rgb(255 226 153 / 13%);
+}
+html[data-gsm-template="gold"] :is(.card,#storeSnapshot,.gsm10-card,.gsm-dept-card,.gsm-dept-reference-section) {
+  border:1px solid #80602d;
+  border-top:2px solid #e7b84e;
+  border-radius:8px;
+  background:var(--theme-card);
+  box-shadow:0 8px 26px rgb(0 0 0 / 28%),inset 0 1px 0 rgb(255 226 153 / 14%);
+}
+html[data-gsm-template="gold"] :is(.section-kicker,.page-context-kicker,.metric .value,.snapshot-metrics .value) {
+  color:#ffdc82;
+}
+html[data-gsm-template="gold"] :is(.nav button.active,.nav-subtabs button.active) {
+  background:linear-gradient(135deg,#f2ce79,#bd8730);
+  border:1px solid #ffe6a4;
+  color:#211505;
+  box-shadow:0 3px 14px rgb(231 184 78 / 24%);
+}
+html[data-gsm-template="gold"] :is(button.primary,button[data-variant="primary"],[data-variant="primary"]) {
+  background:linear-gradient(135deg,#f2ce79,#bd8730);
+  color:#211505;
+  border:1px solid #ffe6a4;
+}
+html[data-gsm-template="gold"] .gsm-theme-choice.selected {
+  border-color:#ffdc82;
+  box-shadow:0 0 0 1px #ffdc82,0 5px 18px rgb(231 184 78 / 22%);
+}
+.preview-gold{background:linear-gradient(135deg,#21180d,#79521c)!important}
+.preview-gold i:nth-child(1){background:linear-gradient(135deg,#ffdf8a,#b77b25)!important}
+.preview-gold i:nth-child(2){background:#4a3215!important}
+.preview-gold i:nth-child(3){background:#e8bd5e!important}
