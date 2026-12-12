@@ -4585,6 +4585,46 @@ footer{position:static!important;left:auto!important;right:auto!important;bottom
  renderAll();setInterval(()=>{try{if(closeExpiredWorkLists())renderAll();}catch(error){console.error('Department work-list auto-close failed:',error);}},60000);
 })();
 </script>
+<script id="gsmDepartmentStartupRecovery">
+/* Independent department-list recovery: runs even if the main management module fails. */
+(function(){
+ 'use strict';
+ const KEY='gsmDepartmentManagementV1';
+ const names=['Grocery','Produce','Meat','Seafood','Deli','Bakery','Dairy','Frozen','Front End'];
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function recover(){
+  const root=document.getElementById('gsmDepartmentCards');
+  if(!root||root.children.length)return;
+  let data={};
+  try{data=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){console.error('Department recovery could not read saved data',e);}
+  if(!Array.isArray(data.departments))data.departments=[];
+  names.forEach((name,i)=>{
+   let d=data.departments.find(x=>x&&String(x.name||'').trim().toLowerCase()===name.toLowerCase());
+   if(!d){d={id:'d'+(i+1),name,active:true,pinned:false,quickWalks:[],deepInspections:[],issues:[],tasks:[],managerTasks:[]};data.departments.push(d);}
+   if(d.active===undefined)d.active=true;
+  });
+  try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){console.warn('Department defaults could not be persisted',e);}
+  const active=data.departments.filter(d=>d&&d.active!==false&&d.name);
+  root.innerHTML=active.map(d=>{
+   const issues=Array.isArray(d.issues)?d.issues.filter(x=>x&&x.status!=='Resolved').length:0;
+   const walks=Array.isArray(d.quickWalks)?d.quickWalks:[];
+   const today=new Date(),date=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+   const walk=walks.find(w=>w&&w.date===date&&!w.archived);
+   const state=issues?'Needs attention':walk&&walk.completed?'On schedule':'Walk pending';
+   return '<div class="gsm-dept-card-wrap" style="display:flex;flex-direction:column;gap:6px;min-width:0"><button type="button" class="gsm-dept-card" data-recovery-dept="'+esc(d.id)+'"><strong>'+esc(d.name)+'</strong><span class="gsm-dept-badge '+(issues?'yellow':'green')+'">'+state+'</span><span class="muted">'+(walk&&walk.completed?'Quick Walk complete':walk?'Quick Walk in progress':'Quick Walk not started')+'</span><span class="muted">'+issues+' open issues</span></button></div>';
+  }).join('');
+  root.querySelectorAll('[data-recovery-dept]').forEach(card=>card.addEventListener('click',()=>{
+   const id=card.getAttribute('data-recovery-dept');
+   const detail=document.getElementById('gsmDepartmentDetail');
+   if(detail){detail.hidden=false;detail.innerHTML='<div class="card"><h3>'+esc(active.find(d=>String(d.id)===id)?.name||'Department')+'</h3><p class="muted">The department list has been restored, but the full detail module did not finish loading. Refresh the dashboard to retry its normal controls.</p></div>';}
+  }));
+  console.warn('Department Management recovery renderer activated; main module did not populate the department list.');
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(recover,0),{once:true});
+ else setTimeout(recover,0);
+ setTimeout(recover,800);
+})();
+</script>
 <script id="gsmDepartmentPerformanceExtension">
 (function(){
 const KEY='gsmDepartmentManagementV1',id='gsmPerformanceOverview',byId=x=>document.getElementById(x);
