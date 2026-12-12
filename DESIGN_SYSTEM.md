@@ -4,7 +4,7 @@
 This is the visual contract for the entire dashboard. The selected template supplies a palette; light/dark mode supplies the surface and contrast mode; the shared design-system layer supplies component behavior and visual hierarchy. Feature sections must not invent their own competing color systems.
 
 ## Architecture
-1. **Theme palette:** defines the colors for the nine templates: Store Operations, Neon, Fantasy, Pastel, Cyber, Earth, Gold, Arctic, and Cyberpunk.
+1. **Theme palette:** defines the colors for the ten templates: Store Operations, Neon, Fantasy, Pastel, Cyber, Earth, Gold, Arctic, and Cyberpunk.
 2. **Mode palette:** each template must remain readable in both light and dark mode. Dark mode must not leave a light-only palette active.
 3. **Semantic token layer:** `design-system.css` maps palette variables to stable `--gsm-ds-*` roles.
 4. **Shared component layer:** cards, metrics, buttons, navigation, forms, menus, empty states, tables, and dialogs consume semantic roles.
@@ -38,7 +38,7 @@ This is the visual contract for the entire dashboard. The selected template supp
 ### Metrics
 - Values use primary text and tabular numerals.
 - Labels use secondary text.
-- Values and labels remain distinguishable in all nine templates and both modes.
+- Values and labels remain distinguishable in all ten templates and both modes.
 - Decorative icons may use the theme accent; metric text may not.
 
 ### Buttons and navigation
@@ -85,11 +85,11 @@ The dashboard began with a large set of inline styles and theme-specific overrid
 
 ## Change protocol
 1. Change the theme palette tokens, not individual component selectors.
-2. Preview the change across all nine templates and both modes.
+2. Preview the change across all ten templates and both modes.
 3. Correct shared component rules when any component violates semantic roles.
 4. Run the automated audit and complete the visual checklist.
 5. Merge only after the audit passes and live rendering has been reviewed.
 
 
 ## Cyberpunk theme preview
-Cyberpunk is the first isolated theme addition. It uses a near-black technical interface, neon cyan and electric magenta highlights, acid-yellow focus accents, angular panels, and hard illuminated edges. It does not use glass blur or soft gradient surfaces. The other five proposed themes remain out of this preview until Cyberpunk has been reviewed across the full dashboard.
+Cyberpunk is the first isolated theme addition. It uses a near-black technical interface, neon cyan and electric magenta highlights, acid-yellow focus accents, angular panels, and hard illuminated edges. It does not use glass blur or soft gradient surfaces. Black Label is the second isolated addition. It uses warm ivory, ink-black surfaces, restrained champagne-gold accents, fine rules, and editorial spacing. It avoids neon glow and gradients. The remaining four proposed themes stay out of the preview until each is reviewed.
