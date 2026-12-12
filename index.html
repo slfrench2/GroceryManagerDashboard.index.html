@@ -5082,16 +5082,15 @@ html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) .qu
 </style>
 
 <style id="gsm-more-sections-light-contrast">
-/* Keep More Sections shortcuts readable in light mode across every template. */
-html[data-theme="light"] #gsmMoreSheet .gsm-more-grid button{
-  background:#edf3f8!important;
-  color:#243b53!important;
-  border:1px solid #c8d6e2!important;
+/* More Sections shortcuts use the same theme tokens as every other neutral control. */
+html[data-gsm-template]:not([data-gsm-template="store"]) #gsmMoreSheet .gsm-more-grid button{
+  background:var(--theme-control,var(--soft))!important;
+  color:var(--ink)!important;
+  border:1px solid var(--line)!important;
   text-shadow:none!important;
-  box-shadow:0 1px 2px rgba(25,45,65,.08);
 }
-html[data-theme="light"] #gsmMoreSheet .gsm-more-grid button:focus-visible{
-  outline:3px solid var(--focus-ring,#286da5)!important;
+html[data-gsm-template]:not([data-gsm-template="store"]) #gsmMoreSheet .gsm-more-grid button:focus-visible{
+  outline:2px solid var(--focus-ring)!important;
   outline-offset:2px;
 }
 </style>
