@@ -27,12 +27,12 @@ function getRoster(day){
   const shifts=row.shifts?.[day];if(!shifts?.length)return;
   const byDept=new Map(),homeRefs=[];shifts.forEach(sh=>{const dept=sh.dept||row.dept||'Unassigned';if(!byDept.has(dept))byDept.set(dept,[]);byDept.get(dept).push(sh);if(row.dept&&dept!==row.dept)homeRefs.push(sh);});
   byDept.forEach((items,dept)=>{if(!groups[dept]){groups[dept]=[];order.push(dept);}groups[dept].push({name:row.name,job:row.job||'',shifts:items,dept,row,isCoverage:!!row.isCoverage,coverageFor:row.coverageFor||'',assignmentType:items.every(x=>x.assignmentType==='staffing-credit')?'staffing-credit':'working'});});
-  if(homeRefs.length&&row.dept){if(!groups[row.dept]){groups[row.dept]=[];order.push(row.dept);}groups[row.dept].push({name:row.name,job:row.job||'',shifts:homeRefs,dept:row.dept,row,isCoverage:false,isHomeReference:true,homeAssignmentDepartments:[...new Set(homeRefs.map(x=>x.dept))]});}
+  if(homeRefs.length&&row.dept){if(!groups[row.dept]){groups[row.dept]=[];order.push(row.dept);}const refs=homeRefs.map(sh=>({...sh,dept:row.dept,assignmentType:'home-reference'}));groups[row.dept].push({name:row.name,job:row.job||'',shifts:refs,dept:row.dept,row,isCoverage:false,isHomeReference:true,homeAssignmentDepartments:[...new Set(homeRefs.map(x=>x.dept))]});}
  });
  order.forEach(d=>groups[d].sort((a,b)=>Math.min(...a.shifts.map(x=>x.t?timeToMin(x.t.split('–')[0]):99999))-Math.min(...b.shifts.map(x=>x.t?timeToMin(x.t.split('–')[0]):99999))||disp(a.name).localeCompare(disp(b.name))));
  return {rec,order,groups};
 }
-function called(name,day){return day===dayNow()&&(state.callIns||[]).find(x=>norm(x.name)===norm(disp(name))&&x.type!=='late'&&x.type!=='tardy');}
+function called(name,day){return day===dayNow()&&(state.callIns||[]).find(x=>norm(x.name)===norm(disp(name))&&(x.type!=='late'&&x.type!=='tardy'||!x.arrived)&&x.status!=='resolved');}
 function overlap(person,day,roster){
  const mine=(person.shifts||[]).map(x=>range(x.t)).filter(Boolean);
  if(!mine.length)return false;
@@ -141,6 +141,16 @@ function peakStaffing(members,day){
  return peak||unique.size;
 }
 
+function staffingMembersForDay(day,dept){
+ const current=getRoster(day),members=(current?.groups?.[dept]||[]).slice();
+ const prevDate=new Date(day+'T12:00:00');prevDate.setDate(prevDate.getDate()-1);
+ const previous=getRoster(ymd(prevDate));
+ (previous?.groups?.[dept]||[]).forEach(person=>{
+  const spill=(person.shifts||[]).filter(sh=>{const r=range(sh.t);return r&&r.end<=r.start&&sh.assignmentType!=='staffing-credit';}).map(sh=>{const end=sh.t.split('–')[1];return {...sh,t:'12:00AM–'+end};});
+  if(spill.length)members.push({...person,shifts:spill});
+ });
+ return members;
+}
 function minimumFor(mins,dept,day){
  const value=mins[dept];
  if(value&&typeof value==='object')return Number(value[new Date(day+'T12:00:00').getDay()]||0);
@@ -153,7 +163,7 @@ function p3bWeekly(){
  depts.forEach(dept=>{
   const card=document.createElement('div');card.className='card';card.style.margin='10px 0';const h=document.createElement('h3');h.textContent=dept;card.append(h);
   days.forEach(day=>{
-   const r=getRoster(day),members=r?.groups?.[dept]||[],minimum=minimumFor(mins,dept,day),peak=peakStaffing(members,day),credit=new Set(members.filter(x=>x.assignmentType==='staffing-credit').map(x=>norm(disp(x.name)))).size,low=minimum>0&&peak<minimum;
+   const members=staffingMembersForDay(day,dept),minimum=minimumFor(mins,dept,day),peak=peakStaffing(members,day),credit=new Set(members.filter(x=>x.assignmentType==='staffing-credit').map(x=>norm(disp(x.name)))).size,low=minimum>0&&peak<minimum;
    const line=document.createElement('button');line.type='button';line.className='secondary';line.style.cssText='display:flex;justify-content:space-between;gap:8px;width:100%;padding:9px;margin:4px 0;text-align:left';
    const date=document.createElement('strong');date.textContent=new Date(day+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
    const count=document.createElement('span');count.textContent=peak+' working'+(minimum?' / '+minimum+' minimum':'')+(credit?' · '+credit+' credit':'');if(low)count.style.color='var(--red)';
