@@ -11,7 +11,7 @@ assert(importAt > 0 && bodyCloseAt > importAt, "design-system.css must load imme
 assert(!/color:\s*#f7f5fb[^}]*;[^}]*text-shadow/i.test(html), "Legacy light-mode white metric text override remains.");
 assert(!/html\[data-theme=["']light["']\][^{]*\.gsm10-stat\s*\{[^}]*color:\s*#f7f5fb/i.test(html), "Legacy light-mode dark-stat text override remains.");
 
-const templates = ["store", "neon", "fantasy", "pastel", "cyber", "earth", "gold", "arctic", "cyberpunk"];
+const templates = ["store", "neon", "fantasy", "pastel", "cyber", "earth", "gold", "arctic", "cyberpunk", "blacklabel"];
 for (const template of templates) {
   assert(html.includes(`data-gsm-template="${template}"`) || css.includes(`data-gsm-template="${template}"`) || template === "store", `Template palette missing from dashboard styles: ${template}`);
 }
@@ -45,7 +45,7 @@ const contrastCases = [
   ["arctic dark", "#bdd3e8", "#263e55"],
 ];
 
-contrastCases.push(["cyberpunk dark", "#fff4ff", "#211431"], ["cyberpunk light", "#281334", "#fffaff"]);
+contrastCases.push(["cyberpunk dark", "#fff4ff", "#211431"], ["cyberpunk light", "#281334", "#fffaff"], ["blacklabel dark", "#c0b7a7", "#1b1a17"], ["blacklabel light", "#6f695e", "#fffdf8"]);
 const primaryContrastCases = [
   ["store light", "#17231b", "#eef4ef"], ["store dark", "#e6efe8", "#1d2b22"],
   ["neon light", "#30213d", "#f4edf8"], ["neon dark", "#fff4ff", "#241333"],
