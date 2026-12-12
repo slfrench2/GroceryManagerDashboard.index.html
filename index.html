@@ -831,7 +831,137 @@ html[data-theme="dark"] select option:checked{background:#2c8753!important;color
 }
 </style>
 <style id="gsm-associate-worklist-cleanup">#gsmDepartmentDetail .gsm-task-entry{display:grid;grid-template-columns:minmax(0,1fr) 42px;gap:7px;align-items:center;margin-top:10px}#gsmDepartmentDetail .gsm-task-entry input{min-width:0;margin:0}#gsmDepartmentDetail .gsm-task-add{width:42px;height:42px;min-height:42px;padding:0;border:0;border-radius:10px;background:var(--accent,#27865d);color:#fff;font-size:25px;font-weight:700;line-height:1}#gsmDepartmentDetail .gsm-associate-task-row{padding:3px 0}#gsmDepartmentDetail .gsm-associate-task-row .gsm-dept-check{padding:9px 0}#gsmDepartmentDetail .gsm-associate-task-row .gsm-dept-check strong{font-size:14px}#gsmDepartmentDetail .gsm-associate-task-row .gsm-dept-check small{margin-top:3px}#gsmDepartmentDetail .gsm-worklist-settings,#gsmDepartmentDetail .gsm-manager-work-tools{border-top:1px solid var(--line);padding-top:8px}#gsmDepartmentDetail .gsm-worklist-settings summary,#gsmDepartmentDetail .gsm-manager-work-tools summary{font-size:13px;color:var(--muted);cursor:pointer;padding:5px 0}@media(max-width:600px){#gsmDepartmentDetail .gsm-task-entry{grid-template-columns:minmax(0,1fr) 40px}#gsmDepartmentDetail .gsm-task-add{width:40px;height:40px;min-height:40px}}</style>
-<style id="gsm-department-navigation-simplification">#gsmDepartmentDetail .gsm-dept-actions #gsmDeptPrevious,#gsmDepartmentDetail .gsm-dept-actions #gsmDeptNext,#gsmDepartmentDetail .gsm-dept-actions #gsmDeptMoveUp,#gsmDepartmentDetail .gsm-dept-actions #gsmDeptMoveDown{display:none!important}#gsmDepartmentDetail .gsm-dept-actions{gap:7px;flex-wrap:wrap}#gsmDepartmentDetail #gsmDeptWalkEditor{margin-top:10px}#gsmDepartmentDetail #gsmDeptWalkEditor summary{min-height:42px}#departmentManagement .gsm-dept-reference-section{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}#departmentManagement .gsm-dept-reference-section h3{margin:0 0 8px}#departmentManagement .gsm-dept-reference>details>summary{padding:5px 0;cursor:pointer}@media(max-width:599px){#gsmDepartmentDetail .gsm-dept-actions{display:flex;gap:6px}#gsmDepartmentDetail .gsm-dept-actions button{flex:1 1 auto}}</style></head>
+<style id="gsm-department-navigation-simplification">#gsmDepartmentDetail .gsm-dept-actions #gsmDeptPrevious,#gsmDepartmentDetail .gsm-dept-actions #gsmDeptNext,#gsmDepartmentDetail .gsm-dept-actions #gsmDeptMoveUp,#gsmDepartmentDetail .gsm-dept-actions #gsmDeptMoveDown{display:none!important}#gsmDepartmentDetail .gsm-dept-actions{gap:7px;flex-wrap:wrap}#gsmDepartmentDetail #gsmDeptWalkEditor{margin-top:10px}#gsmDepartmentDetail #gsmDeptWalkEditor summary{min-height:42px}#departmentManagement .gsm-dept-reference-section{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}#departmentManagement .gsm-dept-reference-section h3{margin:0 0 8px}#departmentManagement .gsm-dept-reference>details>summary{padding:5px 0;cursor:pointer}@media(max-width:599px){#gsmDepartmentDetail .gsm-dept-actions{display:flex;gap:6px}#gsmDepartmentDetail .gsm-dept-actions button{flex:1 1 auto}}</style><style id="dashboard-button-design-system">
+/* Dashboard-wide button system: Store Operations tile styling is the source of truth. */
+:root{
+  --gsm-button-accent:#2c8753;
+  --gsm-button-radius:12px;
+  --gsm-button-border:var(--line,#dfe8e1);
+}
+button{
+  -webkit-appearance:none;
+  appearance:none;
+  border:1px solid var(--gsm-button-border);
+  border-radius:var(--gsm-button-radius);
+  background:var(--soft,#f5f8f5);
+  color:var(--ink,#202820);
+  font:inherit;
+  font-weight:650;
+  box-shadow:none;
+  touch-action:manipulation;
+}
+button:not(:disabled):hover{
+  border-color:var(--gsm-button-accent);
+}
+button:not(:disabled):active{transform:scale(.985)}
+button:disabled{opacity:.48;cursor:not-allowed}
+button.primary,
+button.primary:hover{
+  border:1px solid var(--gsm-button-accent);
+  border-radius:var(--gsm-button-radius);
+  background:var(--gsm-button-accent);
+  color:#fff;
+  box-shadow:none;
+}
+button.secondary,
+button.secondary:hover{
+  border:1px solid var(--gsm-button-border);
+  border-radius:var(--gsm-button-radius);
+  background:var(--soft,#f5f8f5);
+  color:var(--ink,#202820);
+  box-shadow:none;
+}
+button.danger,
+button.danger:hover{
+  border:1px solid color-mix(in srgb,var(--red,#b42318) 48%,transparent);
+  border-radius:var(--gsm-button-radius);
+  background:transparent;
+  color:var(--red,#b42318);
+  box-shadow:none;
+}
+button:focus-visible{
+  outline:2px solid var(--gsm-button-accent);
+  outline-offset:2px;
+}
+/* Navigation keeps its larger tile layout, but shares the same neutral/green language. */
+.nav button,
+.nav button:last-child:nth-child(3n+2),
+.nav button:last-child:nth-child(3n+1){
+  border:1px solid var(--gsm-button-border)!important;
+  border-radius:12px!important;
+  background:var(--soft)!important;
+  color:var(--ink)!important;
+  box-shadow:none!important;
+}
+.nav button.active,
+.nav button.active:hover,
+.nav-subtabs button.active,
+.section-nav>.home-nav-button,
+.section-nav>.home-nav-button:hover{
+  border:1px solid var(--gsm-button-accent)!important;
+  background:color-mix(in srgb,var(--gsm-button-accent) 12%,var(--soft))!important;
+  color:var(--gsm-button-accent)!important;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gsm-button-accent) 18%,transparent)!important;
+}
+.nav button .nav-icon,
+.nav button.active .nav-icon{color:var(--gsm-button-accent)!important}
+.nav-subtabs button{border-color:var(--gsm-button-border)!important;background:var(--soft)!important;color:var(--ink)!important}
+.nav-subtabs button.active{border-color:var(--gsm-button-accent)!important;background:color-mix(in srgb,var(--gsm-button-accent) 12%,var(--soft))!important;color:var(--gsm-button-accent)!important}
+/* Clickable dashboard tiles retain their tile geometry and get the shared border behavior. */
+#storeSnapshot .snapshot-action,
+.gsm-dept-stat-link,
+.gsm-dept-card,
+.quick-action,
+.home-action-grid button{
+  border:1px solid var(--gsm-button-border)!important;
+  border-radius:12px!important;
+  background:var(--soft)!important;
+  color:var(--ink)!important;
+  box-shadow:none!important;
+}
+#storeSnapshot .snapshot-action:hover,
+.gsm-dept-stat-link:hover,
+.gsm-dept-card:hover,
+.quick-action:hover,
+.home-action-grid button:hover{
+  border-color:var(--gsm-button-accent)!important;
+}
+.gsm-dept-stat-link[aria-expanded="true"],
+.gsm-dept-filters button.active,
+.quick-action:active{
+  border-color:var(--gsm-button-accent)!important;
+  background:color-mix(in srgb,var(--gsm-button-accent) 12%,var(--soft))!important;
+  color:var(--gsm-button-accent)!important;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gsm-button-accent) 18%,transparent)!important;
+}
+.quick-action>span,
+.home-action-grid button>span{
+  background:color-mix(in srgb,var(--gsm-button-accent) 14%,var(--soft))!important;
+  color:var(--gsm-button-accent)!important;
+}
+/* Compact/icon navigation controls remain visually quiet, but still use theme colors. */
+#gsmMobileBottomNav button,
+.mobile-dock button,
+.mobile-nav-close,
+.gsm-guide-close,
+.gsm-help-button{
+  border-color:transparent;
+  box-shadow:none;
+}
+#gsmMobileBottomNav button.active,
+.mobile-dock button.active{color:var(--gsm-button-accent)!important}
+#gsmGettingStartedTile .gsm-guide-button,
+.gsm-guide-button:not(.gsm-guide-close){
+  border:1px solid var(--gsm-button-accent);
+  border-radius:var(--gsm-button-radius);
+  background:var(--gsm-button-accent);
+  color:#fff;
+}
+@media(prefers-reduced-motion:reduce){
+  button{transition:none!important}
+}
+</style>
+</head>
 <body>
 <header class="manager-header"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M5 9h8l6 34h31l7-24H17M23 50a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm25 0a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM21 25h34M23 34h29" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="brand-copy"><h1>Grocery Store Manager</h1><div class="brand-subtitle">Store Operations Dashboard</div><div class="header-meta"><span id="todayDate"></span><span id="currentTime"></span></div></div><button type="button" class="gsm-help-button" id="gsmQuickHelp" aria-label="Help and quick answers" title="Help">?</button><span class="store-status" title="Dashboard ready" aria-label="Dashboard ready"></span></header>
 <main>
