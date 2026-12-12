@@ -192,7 +192,7 @@ function install(){
  $('schedImport').onclick=importPdf;
  const oldRoster=renderRoster;renderRoster=p3bRenderRoster;
  const oldSchedules=renderSchedules;renderSchedules=function(){oldSchedules();p3bWeekly();p3bSettings();};
- renderSchedules();pruneOldSchedules();
+ loadSchedules().then(pruneOldSchedules);
 }
 install();
 })();
