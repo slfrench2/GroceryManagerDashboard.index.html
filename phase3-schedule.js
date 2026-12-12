@@ -56,6 +56,7 @@ function p3bRenderRoster(day){
  const info=document.createElement('div');info.className='small';info.textContent=unique.size+' scheduled associate(s) across '+r.order.length+' department(s) · '+(r.rec.title||r.rec.fileName||'Weekly PDF');root.append(info);
  const filter=document.createElement('select');filter.style.margin='8px 0';filter.innerHTML='<option value="">All departments ('+r.order.length+')</option>';
  r.order.forEach(d=>{const o=document.createElement('option');o.value=d;o.textContent=d+' ('+new Set(r.groups[d].map(p=>norm(disp(p.name)))).size+')';filter.append(o);});root.append(filter);
+ const body=document.createElement('div');root.append(body);
  const toolbar=document.createElement('div');toolbar.style.cssText='display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0';
  const searchBtn=document.createElement('button');searchBtn.type='button';searchBtn.className='secondary';searchBtn.textContent='⌕ Search';toolbar.append(searchBtn);
  const search=document.createElement('input');search.type='search';search.placeholder='Search associate name';search.setAttribute('aria-label','Search associate name');search.hidden=true;search.style.flex='1';toolbar.append(search);
@@ -64,7 +65,6 @@ function p3bRenderRoster(day){
  let currentOnly=false;
  searchBtn.onclick=()=>{search.hidden=!search.hidden;if(search.hidden){search.value='';draw();}else search.focus();};
  viewBtn.onclick=()=>{currentOnly=!currentOnly;viewBtn.textContent=currentOnly?'Full Schedule':'Currently Working';draw();};
- const body=document.createElement('div');root.append(body);
  function draw(){
   body.innerHTML='';
   const query=search.value.trim().toLowerCase(),searching=!!query;
@@ -111,7 +111,7 @@ function p3bRenderRoster(day){
    body.append(section);
   });
  }
- filter.onchange=draw;draw();return true;
+ filter.onchange=draw;search.addEventListener('input',draw);draw();return true;
 }
 function editShift(rec,person,day){
  const row=(rec.grid.rows||[]).find(x=>x===person.row);if(!row)return;
