@@ -1093,6 +1093,44 @@ a.call-link{color:var(--gsm-ui-accent)!important}
 [data-theme="dark"] .home-nav-icon,[data-theme="dark"] .home-action-grid button>span,[data-theme="dark"] .group-icon{background:#203b2b!important;color:#8bd6a5!important}
 [data-theme="dark"] .nav-subtabs button.active{background:#203b2b!important;color:#a8e2b8!important}
 </style>
+
+<style id="gsm-home-department-contrast-fix">
+/* Fix the Home-screen Department Conditions card (separate from the full Department Management tab). */
+html[data-gsm-template]:not([data-gsm-template="store"]) #gsmDepartmentHomeCard .gsm-dept-stat{
+  background:var(--card)!important;
+  color:var(--ink)!important;
+  border:1px solid var(--line)!important;
+  box-shadow:0 1px 3px rgba(30,20,40,.06)!important;
+}
+html[data-gsm-template]:not([data-gsm-template="store"]) #gsmDepartmentHomeCard .gsm-dept-stat strong{
+  color:var(--ink)!important;
+  opacity:1!important;
+  text-shadow:none!important;
+}
+html[data-gsm-template]:not([data-gsm-template="store"]) #gsmDepartmentHomeCard .gsm-dept-stat span,
+html[data-gsm-template]:not([data-gsm-template="store"]) #gsmDepartmentHomeCard #gsmDeptHomeSummary,
+html[data-gsm-template]:not([data-gsm-template="store"]) #gsmDepartmentHomeCard .gsm-dept-home-attention{
+  color:var(--muted)!important;
+  opacity:1!important;
+}
+html[data-gsm-template]:not([data-gsm-template="store"]) #gsmDepartmentHomeCard .gsm-home-collapse{
+  background:var(--card)!important;
+  color:var(--ink)!important;
+  border:1px solid var(--line)!important;
+  text-shadow:none!important;
+  opacity:1!important;
+}
+html[data-gsm-template]:not([data-gsm-template="store"]) #gsmDepartmentHomeCard>button.secondary{
+  background:var(--theme-control)!important;
+  color:var(--ink)!important;
+  border:1px solid var(--line)!important;
+  text-shadow:none!important;
+}
+html[data-gsm-template]:not([data-gsm-template="store"]) #gsmDepartmentHomeCard .gsm-home-collapse:focus-visible,
+html[data-gsm-template]:not([data-gsm-template="store"]) #gsmDepartmentHomeCard>button:focus-visible{
+  outline:2px solid var(--focus-ring)!important;outline-offset:2px;
+}
+</style>
 </head>
 <body>
 <header class="manager-header"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M5 9h8l6 34h31l7-24H17M23 50a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm25 0a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM21 25h34M23 34h29" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="brand-copy"><h1>Grocery Store Manager</h1><div class="brand-subtitle">Store Operations Dashboard</div><div class="header-meta"><span id="todayDate"></span><span id="currentTime"></span></div></div><button type="button" class="gsm-help-button" id="gsmQuickHelp" aria-label="Help and quick answers" title="Help">?</button><span class="store-status" title="Dashboard ready" aria-label="Dashboard ready"></span></header>
