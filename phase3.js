@@ -33,7 +33,7 @@ function open(p){
 }
 function close(){editing=null;$('employeeName').value='';$('employeePhone').value='';$('employeeFormWrap').style.display='none';$('showEmployeeForm').style.display='';$('employeeEditBanner').style.display='none';$('saveEmployeeProfile').textContent='Add employee';}
 function render(){
- migrate();const root=$('employeeDirectory');if(!root)return;fillCallinEmployees();if(typeof renderTasks==='function')renderTasks();
+ migrate();const root=$('employeeDirectory');if(!root)return;fillCallinEmployees();const other=$('callinEmployee')?.querySelector('option[value="__other"]');if(other)other.remove();if(typeof renderTasks==='function')renderTasks();
  $('employeeDirectoryCount').textContent=state.employeeDirectory.length+' employee'+(state.employeeDirectory.length===1?'':'s');root.innerHTML='';
  if(!state.employeeDirectory.length){root.innerHTML='<p class="muted">No employee profiles added yet.</p>';return;}
  state.employeeDirectory.slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(p=>{
