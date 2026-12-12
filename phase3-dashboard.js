@@ -6,7 +6,17 @@ const norm=s=>String(s||'').toLowerCase().replace(/,/g,' ').replace(/[^a-z0-9 ]/
 const disp=s=>{const p=String(s||'').split(',');return p.length>1?(p.slice(1).join(' ').trim()+' '+p[0].trim()).replace(/\s+/g,' ').trim():String(s||'').trim();};
 const day=()=>ymd(new Date());
 function settings(){try{return JSON.parse(localStorage.getItem(SETKEY)||'{}')}catch(e){return {};}}
-function rosterForDay(date){return rosterFor(date);}
+function rosterForDay(date){
+ const recs=schedules.filter(r=>r.grid?.dates?.includes(date)).sort((a,b)=>String(b.created).localeCompare(String(a.created)));
+ if(!recs.length)return null;
+ const rec=recs[0],order=[],groups={};
+ (rec.grid.rows||[]).forEach(row=>{
+  const shifts=row.shifts?.[date];if(!shifts?.length)return;
+  if(!groups[row.dept]){groups[row.dept]=[];order.push(row.dept);}
+  groups[row.dept].push({name:row.name,job:row.job||'',shifts,dept:row.dept,isCoverage:!!row.isCoverage,row});
+ });
+ return {rec,order,groups};
+}
 function uniqueRosterCount(r){
  const names=new Set();if(r)r.order.forEach(d=>(r.groups[d]||[]).forEach(p=>{if(!p.isCoverage)names.add(norm(disp(p.name)));}));return names.size;
 }
@@ -26,7 +36,7 @@ function installSnapshot(){
  const list=$('.gsm-daily-snapshot-list');if(!list)return;
  let button=$('gsmP3StaffingAlerts');
  if(!button){button=document.createElement('button');button.id='gsmP3StaffingAlerts';button.type='button';button.onclick=()=>goTab('schedule');button.innerHTML='<span class="gsm-daily-icon">⚑</span><span><strong>Staffing Alerts</strong><small id="gsmP3StaffingAlertDetail">Review department coverage</small></span><span>›</span>';list.append(button);}
- const warns=staffingWarnings(),uncovered=(state.callIns||[]).filter(x=>!x.replacementName).length,detail=$('gsmP3StaffingAlertDetail');
+ const warns=staffingWarnings(),uncovered=(state.callIns||[]).filter(x=>x.type!=='late'&&x.type!=='tardy'&&!x.replacementName).length,detail=$('gsmP3StaffingAlertDetail');
  if(detail)detail.textContent=(warns.length?warns.length+' understaffed day/department warning(s)':'No upcoming minimum-staffing warnings')+' · '+uncovered+' uncovered call-in(s)';
  button.classList.toggle('warn',warns.length>0||uncovered>0);
 }
