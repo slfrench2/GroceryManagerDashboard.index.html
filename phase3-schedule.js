@@ -56,11 +56,23 @@ function p3bRenderRoster(day){
  const info=document.createElement('div');info.className='small';info.textContent=unique.size+' scheduled associate(s) across '+r.order.length+' department(s) · '+(r.rec.title||r.rec.fileName||'Weekly PDF');root.append(info);
  const filter=document.createElement('select');filter.style.margin='8px 0';filter.innerHTML='<option value="">All departments ('+r.order.length+')</option>';
  r.order.forEach(d=>{const o=document.createElement('option');o.value=d;o.textContent=d+' ('+new Set(r.groups[d].map(p=>norm(disp(p.name)))).size+')';filter.append(o);});root.append(filter);
+ const toolbar=document.createElement('div');toolbar.style.cssText='display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0';
+ const searchBtn=document.createElement('button');searchBtn.type='button';searchBtn.className='secondary';searchBtn.textContent='⌕ Search';toolbar.append(searchBtn);
+ const search=document.createElement('input');search.type='search';search.placeholder='Search associate name';search.setAttribute('aria-label','Search associate name');search.hidden=true;search.style.flex='1';toolbar.append(search);
+ const viewBtn=document.createElement('button');viewBtn.type='button';viewBtn.className='secondary';viewBtn.textContent='Currently Working';toolbar.append(viewBtn);
+ root.insertBefore(toolbar,body);
+ let currentOnly=false;
+ searchBtn.onclick=()=>{search.hidden=!search.hidden;if(search.hidden){search.value='';draw();}else search.focus();};
+ viewBtn.onclick=()=>{currentOnly=!currentOnly;viewBtn.textContent=currentOnly?'Full Schedule':'Currently Working';draw();};
  const body=document.createElement('div');root.append(body);
  function draw(){
   body.innerHTML='';
-  r.order.filter(d=>!filter.value||d===filter.value).forEach(dept=>{
-   const members=r.groups[dept]||[],regular=members.filter(p=>!p.isCoverage),out=regular.filter(p=>called(p.name,day));
+  const query=search.value.trim().toLowerCase(),searching=!!query;
+  r.order.filter(d=>searching||!filter.value||d===filter.value).forEach(dept=>{
+   let members=(r.groups[dept]||[]).filter(p=>!searching||disp(p.name).toLowerCase().includes(query));
+   if(currentOnly)members=members.filter(p=>working(p.shifts)&&!called(p.name,day));
+   const regular=members.filter(p=>!p.isCoverage),out=regular.filter(p=>called(p.name,day));
+   if(!members.length)return;
    const coverageEntries=(state.callIns||[]).filter(x=>x.dept===dept&&x.replacementName),coverageNames=new Set(coverageEntries.map(x=>norm(disp(x.replacementName))));
    const section=document.createElement('details');section.open=true;section.style.margin='10px 0';
    const summary=document.createElement('summary');summary.style.cssText='font-weight:800;background:var(--soft);padding:11px;border-radius:9px;cursor:pointer';summary.textContent=dept+' · '+new Set(regular.map(p=>norm(disp(p.name)))).size+' scheduled';section.append(summary);
@@ -76,12 +88,20 @@ function p3bRenderRoster(day){
     const top=document.createElement('div');top.className='row';const name=document.createElement('strong');name.textContent=disp(p.name);top.append(name);
     const ci=(state.callIns||[]).find(x=>day===dayNow()&&norm(x.name)===norm(disp(p.name)));
     if(p.isCoverage){const badge=document.createElement('span');badge.className='pill good';badge.textContent='Covering';top.append(badge);}
-    else if(ci){const badge=document.createElement('span');badge.className='pill '+(ci.type==='late'?'warn':'bad');badge.textContent=ci.type==='late'?'Late arrival':'Called In';top.append(badge);card.style.borderLeft='4px solid '+(ci.type==='late'?'var(--amber)':'var(--red)');}
+    else if(ci){const badge=document.createElement('span');badge.className='pill '+(ci.type==='late'?'warn':'bad');badge.textContent=ci.type==='late'?'Late Arrival':ci.type==='no-show'?'No-Show':'Called In';top.append(badge);card.style.borderLeft='4px solid '+(ci.type==='late'?'var(--amber)':'var(--red)');}
     else{const badge=document.createElement('span');badge.className='pill '+(working(p.shifts)?'good':'');badge.textContent=working(p.shifts)?'Working now':'Not currently working';top.append(badge);}
     if(overlap(p,day,r)){const badge=document.createElement('span');badge.className='pill warn';badge.textContent='Overlapping shift';top.append(badge);}
     card.append(top);
     const prof=employee(p.name);if(prof?.phone){const phone=document.createElement('a');phone.className='call-link';phone.href=phoneHref(prof.phone);phone.textContent='☎ '+prof.phone;card.append(phone);}
-    (p.shifts||[]).forEach(sh=>{const line=document.createElement('div');line.className='line';line.textContent=sh.t?sh.t.replace('–',' – ')+(sh.desc?' · '+sh.desc:''):sh.desc;card.append(line);});
+    (p.shifts||[]).forEach((sh,si)=>{
+     const line=document.createElement('div');line.className='line';
+     const label=sh.t?sh.t.replace('–',' – '):({PHOLH:'Paid Time Off',Off:'Off','No Pay':'No Pay'}[sh.desc]||sh.desc||'Schedule entry');
+     line.textContent=label+(sh.jobDesc?' · '+sh.jobDesc:'');
+     if(sh.assignmentType==='staffing-credit'){const credit=document.createElement('span');credit.className='pill warn';credit.textContent='Staffing Credit';line.append(' ',credit);}
+     else if(sh.crossDepartment){const workingBadge=document.createElement('span');workingBadge.className='pill good';workingBadge.textContent='Working';line.append(' ',workingBadge);}
+     card.append(line);
+     if(sh.t){const mode=document.createElement('button');mode.type='button';mode.className='secondary';mode.textContent=sh.assignmentType==='staffing-credit'?'Mark Working':'Mark Staffing Credit';mode.onclick=()=>{sh.assignmentType=sh.assignmentType==='staffing-credit'?'working':'staffing-credit';dbPut(r.rec).then(()=>{loadSchedules();});};card.append(mode);}
+    });
     const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='Edit shift';edit.onclick=()=>editShift(r.rec,p,day);card.append(edit);
     section.append(card);
    });
