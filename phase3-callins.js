@@ -92,7 +92,7 @@ function renderCallins(){
      entry.coverageUpdated=confirm('Update '+select.value+"'s schedule to cover this shift?");
      if(entry.coverageUpdated){
       const rec=roster()?.rec,original=(rec?.grid?.rows||[]).find(x=>norm(disp(x.name))===norm(entry.name)&&x.dept===entry.dept),shifts=original?.shifts?.[today()]||[];
-      if(rec&&shifts.length){rec.grid.rows.push({name:select.value,dept:entry.dept,job:'',shifts:{[today()]:shifts.map(sh=>({...sh,desc:'Covering for '+entry.name}))},isCoverage:true,coverageFor:entry.name});await dbPut(rec);}else{entry.coverageUpdated=false;alert('The original shift time was not available, so the replacement is recorded without changing the schedule.');}
+      if(rec&&shifts.length){const existing=(rec.grid.rows||[]).find(row=>norm(disp(row.name))===norm(select.value)&&row.dept===entry.dept&&!row.isCoverage);if(existing){existing.shifts=existing.shifts||{};existing.shifts[today()]=[...(existing.shifts[today()]||[]),...shifts.map(sh=>({...sh,desc:'Covering for '+entry.name}))];}else rec.grid.rows.push({name:select.value,dept:entry.dept,job:'',shifts:{[today()]:shifts.map(sh=>({...sh,desc:'Covering for '+entry.name}))},isCoverage:true,coverageFor:entry.name});await dbPut(rec);}else{entry.coverageUpdated=false;alert('The original shift time was not available, so the replacement is recorded without changing the schedule.');}
      }
      save();renderCallins();await loadSchedules();renderCoverageOnRoster();snapshot();if(typeof renderStoreSnapshot==='function')renderStoreSnapshot();
     };card.append(assign);
