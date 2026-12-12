@@ -4257,14 +4257,45 @@ footer{position:static!important;left:auto!important;right:auto!important;bottom
  }
  function deepDueInfo(d){const value=d.nextDeepDue;if(!value)return null;const due=new Date(value+'T00:00:00'),now=new Date();now.setHours(0,0,0,0);if(Number.isNaN(due.getTime()))return null;const days=Math.round((due-now)/86400000);return {days,kind:days<0?'overdue':days<=7?'soon':'upcoming',label:days<0?'Overdue since '+due.toLocaleDateString():days===0?'Due today':days<=7?'Due '+due.toLocaleDateString():'Due '+due.toLocaleDateString()};}
  function renderCards(){
-  const root=$('gsmDepartmentCards');if(!root)return;root.innerHTML='';
-  let list=data.departments.filter(d=>d&&d.active!==false&&d.name);
-  if(filter==='attention')list=list.filter(d=>status(d)==='Needs attention'||status(d)==='Critical');
-  if(filter==='critical')list=list.filter(d=>status(d)==='Critical');
-  if(filter==='schedule')list=list.filter(d=>status(d)==='On schedule');
-  list.sort((a,b)=>(status(a)==='Critical'?-1:0)-(status(b)==='Critical'?-1:0)||(b.pinned-a.pinned)||(data.sortMode==='custom'?data.departments.indexOf(a)-data.departments.indexOf(b):a.name.localeCompare(b.name)));$('gsmDeptSort').value=data.sortMode;const inactive=$('gsmInactiveDepartments');if(inactive)inactive.innerHTML=data.departments.filter(d=>!d.active).map(d=>'<div class="gsm-dept-row"><strong>'+esc(d.name)+'</strong> <button type="button" class="secondary" data-reactivate="'+esc(d.id)+'">Reactivate</button></div>').join('')||'<p class="muted">No inactive departments.</p>';inactive?.querySelectorAll('[data-reactivate]').forEach(b=>b.onclick=()=>{const d=dept(b.dataset.reactivate);if(d){d.active=true;persist();}});
-  list.forEach(d=>{const w=todayWalk(d),wrap=document.createElement('div'),card=document.createElement('button');wrap.className='gsm-dept-card-wrap';wrap.style.cssText='display:flex;flex-direction:column;gap:6px;min-width:0';card.type='button';card.className='gsm-dept-card '+(status(d)==='Critical'?'critical':status(d)==='Needs attention'?'attention':'');const due=deepDueInfo(d),count=openIssues(d).length;card.innerHTML='<strong>'+esc(d.name)+'</strong>'+badge(status(d),status(d)==='Critical'?'red':status(d)==='Needs attention'?'yellow':'green')+'<span class="muted">'+(w?.completed?'Quick Walk complete':w?'Quick Walk in progress':'Quick Walk not started')+'</span><span class="muted">'+pendingTasks(d).length+' unfinished tasks</span>'+(due?'<span class="gsm-deep-due '+due.kind+'">Deep Inspection: '+esc(due.label)+'</span>':'<span class="gsm-deep-due">Deep Inspection: Not scheduled</span>');card.onclick=()=>openDepartment(d.id);wrap.appendChild(card);const issueButton=document.createElement('button');issueButton.type='button';issueButton.className='secondary';issueButton.style.cssText='width:100%;text-align:left;justify-content:space-between';issueButton.innerHTML='<span>'+count+' open issue'+(count===1?'':'s')+'</span><span aria-hidden="true">View issues →</span>';issueButton.disabled=count===0;issueButton.onclick=()=>{issueFilter='open';openDepartment(d.id);const detail=$('gsmDepartmentDetail');detail.querySelectorAll('[data-issue-filter]').forEach(x=>x.classList.toggle('active',x.dataset.issueFilter==='open'));renderIssueList(d);const issueCard=detail.querySelector('#gsmDeptIssues')?.closest('.card');issueCard?.scrollIntoView({behavior:'smooth',block:'start'});};wrap.appendChild(issueButton);root.appendChild(wrap);});
-  if(!list.length)root.innerHTML='<p class="muted">No departments match this filter.</p>';
+  const root=$('gsmDepartmentCards');if(!root)return;
+  const inactive=$('gsmInactiveDepartments'),sort=$('gsmDeptSort');
+  try{
+   root.replaceChildren();
+   if(!Array.isArray(data.departments))data.departments=[];
+   data.departments.forEach((d,i)=>{
+    if(!d||typeof d!=='object'||Array.isArray(d))return;
+    d.name=String(d.name||('Department '+(i+1))).trim();
+    if(!d.id)d.id='d'+(i+1);
+    d.active=d.active!==false;
+    d.pinned=d.pinned===true;
+    ['quickWalks','deepInspections','issues','tasks','managerTasks','walkNotRequired'].forEach(k=>{if(!Array.isArray(d[k]))d[k]=[];});
+   });
+   let list=data.departments.filter(d=>d&&d.active!==false&&d.name);
+   const safeStatus=d=>{try{return status(d);}catch(e){console.error('Department status failed for '+d.name,e);return 'Walk pending';}};
+   if(filter==='attention')list=list.filter(d=>['Needs attention','Critical'].includes(safeStatus(d)));
+   if(filter==='critical')list=list.filter(d=>safeStatus(d)==='Critical');
+   if(filter==='schedule')list=list.filter(d=>safeStatus(d)==='On schedule');
+   list.sort((a,b)=>(safeStatus(a)==='Critical'?-1:0)-(safeStatus(b)==='Critical'?-1:0)||((b.pinned===true?1:0)-(a.pinned===true?1:0))||(data.sortMode==='custom'?data.departments.indexOf(a)-data.departments.indexOf(b):String(a.name).localeCompare(String(b.name))));
+   if(sort)sort.value=data.sortMode==='custom'?'custom':'alpha';
+   if(inactive){inactive.innerHTML=data.departments.filter(d=>d&&d.active===false).map(d=>'<div class="gsm-dept-row"><strong>'+esc(d.name)+'</strong> <button type="button" class="secondary" data-reactivate="'+esc(d.id)+'">Reactivate</button></div>').join('')||'<p class="muted">No inactive departments.</p>';inactive.querySelectorAll('[data-reactivate]').forEach(b=>b.onclick=()=>{const d=dept(b.dataset.reactivate);if(d){d.active=true;persist();}});}
+   list.forEach(d=>{
+    try{
+     const w=todayWalk(d),wrap=document.createElement('div'),card=document.createElement('button'),state=safeStatus(d),due=deepDueInfo(d),count=openIssues(d).length;
+     wrap.className='gsm-dept-card-wrap';wrap.style.cssText='display:flex;flex-direction:column;gap:6px;min-width:0';
+     card.type='button';card.className='gsm-dept-card '+(state==='Critical'?'critical':state==='Needs attention'?'attention':'');
+     card.innerHTML='<strong>'+esc(d.name)+'</strong>'+badge(state,state==='Critical'?'red':state==='Needs attention'?'yellow':'green')+'<span class="muted">'+(w?.completed?'Quick Walk complete':w?'Quick Walk in progress':'Quick Walk not started')+'</span><span class="muted">'+pendingTasks(d).length+' unfinished tasks</span>'+(due?'<span class="gsm-deep-due '+due.kind+'">Deep Inspection: '+esc(due.label)+'</span>':'<span class="gsm-deep-due">Deep Inspection: Not scheduled</span>');
+     card.onclick=()=>openDepartment(d.id);wrap.appendChild(card);
+     const issueButton=document.createElement('button');issueButton.type='button';issueButton.className='secondary';issueButton.style.cssText='width:100%;text-align:left;justify-content:space-between';issueButton.innerHTML='<span>'+count+' open issue'+(count===1?'':'s')+'</span><span aria-hidden="true">View issues →</span>';issueButton.disabled=count===0;
+     issueButton.onclick=()=>{issueFilter='open';openDepartment(d.id);const detail=$('gsmDepartmentDetail');detail.querySelectorAll('[data-issue-filter]').forEach(x=>x.classList.toggle('active',x.dataset.issueFilter==='open'));renderIssueList(d);const issueCard=detail.querySelector('#gsmDeptIssues')?.closest('.card');issueCard?.scrollIntoView({behavior:'smooth',block:'start'});};
+     wrap.appendChild(issueButton);root.appendChild(wrap);
+    }catch(cardError){console.error('Could not render department '+d.name,cardError);const fallback=document.createElement('div');fallback.className='gsm-dept-row';fallback.textContent=d.name+' · Details temporarily unavailable';root.appendChild(fallback);}
+   });
+   if(!list.length)root.innerHTML='<p class="muted">No departments match this filter.</p>';
+  }catch(error){
+   console.error('Department cards could not be rendered',error);
+   root.innerHTML='<p class="muted">Department list encountered a display error. Your saved department data has not been cleared.</p>';
+   if(inactive)inactive.innerHTML='<p class="muted">Inactive department list unavailable.</p>';
+  }
  }
  function renderTop(){
   const active=data.departments.filter(d=>d.active),completed=active.filter(d=>todayWalk(d)?.completed).length,issues=active.reduce((n,d)=>n+openIssues(d).length,0),tasks=active.reduce((n,d)=>n+pendingTasks(d).length,0);
