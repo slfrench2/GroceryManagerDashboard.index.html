@@ -87,6 +87,9 @@ function renderCallins(){
     options.forEach(x=>{const o=document.createElement('option');o.value=x.name;o.textContent=x.name+' · '+x.label;select.append(o);});label.append(select);card.append(label);
     const assign=document.createElement('button');assign.type='button';assign.className='secondary';assign.textContent='Assign replacement';assign.onclick=async()=>{
      if(!select.value){alert('Choose a replacement first.');return;}
+     const rosterNow=roster(),shiftRanges=(entry.scheduledShift||'').split(';').map(t=>{const m=t.match(/(\\d{1,2}:\\d{2}\\s?[AP]M)\\s*[–-]\\s*(\\d{1,2}:\\d{2}\\s?[AP]M)/i);if(!m)return null;let a=timeToMin(m[1]),b=timeToMin(m[2]);if(b<=a)b+=1440;return {a,b};}).filter(Boolean);
+     const conflicts=[];(rosterNow?.order||[]).filter(d=>d!==entry.dept).forEach(d=>(rosterNow.groups[d]||[]).forEach(p=>{if(norm(disp(p.name))!==norm(disp(select.value)))return;(p.shifts||[]).forEach(sh=>{const m=String(sh.t||'').match(/(\\d{1,2}:\\d{2}\\s?[AP]M)\\s*[–-]\\s*(\\d{1,2}:\\d{2}\\s?[AP]M)/i);if(!m)return;let a=timeToMin(m[1]),b=timeToMin(m[2]);if(b<=a)b+=1440;if(shiftRanges.some(x=>a<x.b&&x.a<b))conflicts.push(d+' ('+sh.t+')');});}));
+     if(conflicts.length&&!confirm(select.value+' is already scheduled in '+conflicts.join(', ')+'. This may leave that department short. Continue anyway?'))return;
      entry.replacementName=select.value;entry.status='coverage found';
      entry.coverageUpdated=confirm('Update '+select.value+"'s schedule to cover this shift?");
      if(entry.coverageUpdated){
@@ -105,7 +108,7 @@ function addCallin(){
  const v=$('callinEmployee').value,p=(state.employeeDirectory||[]).find(x=>'emp:'+x.id===v);
  const name=p?.name||$('callinName').value.trim();if(!name){alert('Select an employee.');return;}
  const type=$('callinType').value,dept=$('callinDept').value.trim(),r=roster(),person=(r?.groups?.[dept]||[]).find(x=>norm(x.name)===norm(name)),scheduledShift=(person?.shifts||[]).map(x=>x.t).filter(Boolean).join('; '),entry={id:'p3ci-'+Date.now(),name,type,dept,sched:$('callinSched').value,scheduledShift,arrived:$('callinArrived').value,reason:CALLIN_LABEL[type]||type,notes:$('callinReason').value.trim(),coverageNotes:$('callinCoverage').value.trim(),expectedReturn:$('p3ExpectedReturnDate')?.value||'',status:'reported',logged:fmtDateTime(new Date()),date:today(),time:new Date().toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}),replacementName:'',coverageUpdated:false};
- state.callIns=state.callIns||[];state.callIns.push(entry);reassignTasks(entry);
+ state.callIns=state.callIns||[];state.callIns.push(entry);if(type!=='late')reassignTasks(entry);
  ['callinEmployee','callinName','callinDept','callinSched','callinArrived','callinReason','callinCoverage','p3ExpectedReturnDate'].forEach(id=>{if($(id))$(id).value='';});
  save();renderCallins();renderSchedules();snapshot();if(typeof renderStoreSnapshot==='function')renderStoreSnapshot();
 }
