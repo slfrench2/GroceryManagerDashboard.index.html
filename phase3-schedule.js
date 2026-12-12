@@ -117,6 +117,16 @@ function p3bSettings(){
  const s=settings(),mins=s.minimums||{},intro=document.createElement('p');intro.className='muted';intro.textContent='Set the minimum number of associates scheduled at any point during the day. Each person is counted once per department.';root.append(intro);
  departments().forEach(dept=>{const row=document.createElement('div');row.className='grid';row.style.cssText='grid-template-columns:1fr 90px;align-items:center;margin:6px 0';const label=document.createElement('label');label.textContent=dept;const input=document.createElement('input');input.type='number';input.min='0';input.max='99';input.value=String(mins[dept]||0);input.setAttribute('aria-label','Minimum staffing for '+dept);input.onchange=()=>{const v=settings();v.minimums=v.minimums||{};v.minimums[dept]=Math.max(0,Number(input.value)||0);saveSettings(v);p3bWeekly();};row.append(label,input);root.append(row);});
 }
+
+function updateStaffingSnapshot(){
+ const el=$('gsmP3StaffingSnapshotDetail');if(!el)return;
+ const r=getRoster(dayNow()),mins=settings().minimums||{};
+ if(!r){el.textContent='Import a weekly PDF to check minimums';return;}
+ const under=[];
+ r.order.forEach(dept=>{const n=new Set((r.groups[dept]||[]).filter(p=>!p.isCoverage).map(p=>norm(disp(p.name)))).size,m=Number(mins[dept]||0);if(m>0&&n<m)under.push(dept+' ('+n+'/'+m+')');});
+ el.textContent=under.length?'Below minimum: '+under.join(', '):'All departments meet minimums';
+}
+
 function trimOverlapping(newRec){
  const incoming=new Set(newRec.grid?.dates||[]),pending=[];
  if(!incoming.size)return Promise.resolve();
@@ -203,7 +213,7 @@ function install(){
  if(!$('gsmP3StaffingSettings')){const c=document.createElement('div');c.className='card';c.innerHTML='<h2>Schedule Settings · Minimum Staffing</h2><div id="gsmP3StaffingSettings"></div>';$('schedule').append(c);}
  $('schedImport').onclick=importPdf;
  const oldRoster=renderRoster;renderRoster=p3bRenderRoster;
- const oldSchedules=renderSchedules;renderSchedules=function(){oldSchedules();p3bWeekly();p3bSettings();};
+ const oldSchedules=renderSchedules;renderSchedules=function(){oldSchedules();p3bWeekly();p3bSettings();updateStaffingSnapshot();};
  const oldSnapshot=renderStoreSnapshot;renderStoreSnapshot=function(){oldSnapshot();const rr=getRoster(dayNow()),seen=new Set();rr?.order.forEach(d=>(rr.groups[d]||[]).forEach(p=>seen.add(norm(disp(p.name)))));const el=$('snapshotAssociates');if(el)el.textContent=String(seen.size);};
  loadSchedules().then(pruneOldSchedules);
 }
