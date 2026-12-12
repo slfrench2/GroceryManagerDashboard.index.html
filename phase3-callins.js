@@ -140,7 +140,7 @@ function patchReport(){
  };
 }
 function install(){
- callInText=function(){const xs=state.callIns||[];return 'CALL-INS — '+new Date().toLocaleDateString()+(xs.length?'\n'+xs.map(x=>'• '+x.name+' — '+(CALLIN_LABEL[x.type]||x.type)+(x.dept?' ('+x.dept+')':'')+(x.scheduledShift?' · '+x.scheduledShift:'')+(x.replacementName?' · Covering: '+x.replacementName:'')).join('\n'):'\nNone logged.');};
+ callInText=function(){const xs=state.callIns||[];return 'CALL-INS — '+new Date().toLocaleDateString()+(xs.length?'\n'+xs.map(x=>'• '+x.name+' — '+(CALLIN_LABEL[x.type]||x.type)+(x.dept?' ('+x.dept+')':'')+(x.sched?' · '+fmt12(x.sched):'')+(x.replacementName?' · Covering: '+x.replacementName:'')).join('\n'):'\nNone logged.');};
  ensureHistory();CALLIN_LABEL.sick='Sick';CALLIN_LABEL.personal='Personal';CALLIN_LABEL.emergency='Emergency';CALLIN_LABEL.late='Late arrival';CALLIN_LABEL.transportation='Transportation';CALLIN_LABEL.other='Other';
  if(state.callInsDate!==today()){state.callInsDate=today();state.callIns=[];}
  state.callIns=(state.callIns||[]).map(x=>({...x,date:x.date||today(),time:x.time||x.logged||''}));
