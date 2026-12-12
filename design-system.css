@@ -241,3 +241,37 @@ html[data-theme="light"] { color-scheme: light; }
     transition-duration: .01ms !important;
   }
 }
+
+/* Shared neutral component family used across operations, people and reporting. */
+.snapshot-row, .task-item, .sched-entry, .coaching-record, .callin-entry,
+.event-item, .department-status-row, .nav-group, .quick-action,
+.gsm-select-menu, .gsm-dt-dialog, .gsm-voice-task-result,
+.gsm-dept-reference-section {
+  background: var(--gsm-ds-surface-subtle) !important;
+  color: var(--gsm-ds-text) !important;
+  border-color: var(--gsm-ds-border) !important;
+}
+.snapshot-row :is(strong,b,h3), .task-item :is(strong,b,h3),
+.sched-entry :is(strong,b,h3), .coaching-record :is(strong,b,h3),
+.callin-entry :is(strong,b,h3), .event-item :is(strong,b,h3),
+.department-status-row :is(strong,b,h3), .nav-group summary,
+.quick-action :is(strong,b), .gsm-voice-task-result :is(strong,b) {
+  color: var(--gsm-ds-text) !important;
+  -webkit-text-fill-color: var(--gsm-ds-text) !important;
+}
+.snapshot-row :is(.muted,.small,small), .task-item :is(.muted,.small,small),
+.sched-entry :is(.muted,.small,small), .coaching-record :is(.muted,.small,small),
+.callin-entry :is(.muted,.small,small), .event-item :is(.muted,.small,small),
+.department-status-row :is(.muted,.small,small), .nav-group :is(.muted,.small,small),
+.quick-action :is(.muted,.small,small), .gsm-voice-task-result :is(.muted,.small,small) {
+  color: var(--gsm-ds-text-muted) !important;
+  -webkit-text-fill-color: var(--gsm-ds-text-muted) !important;
+}
+.teamsbox {
+  background: var(--gsm-ds-info-soft) !important;
+  border-color: var(--gsm-ds-border) !important;
+}
+.editing-banner, .callbox, .warnbox {
+  background: var(--gsm-ds-warning-soft) !important;
+  border-color: var(--gsm-ds-border) !important;
+}
