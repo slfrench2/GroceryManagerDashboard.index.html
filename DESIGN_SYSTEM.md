@@ -98,3 +98,9 @@ Cyberpunk is the first isolated theme addition. It uses a near-black technical i
 - Graphite-and-signal-blue operational command-center treatment.
 - Structured panels, crisp blue navigation, and clearly differentiated success, warning, and alert colors.
 - Light mode uses cool technical neutrals; dark mode uses deep graphite surfaces and high-contrast blue accents.
+
+
+## Synthwave — Retro Arcade
+- Midnight violet surfaces with electric pink and cyan accents.
+- Retro-futurist glow is reserved for selected navigation and primary actions; text and operational data remain high-contrast.
+- Light mode uses pale lavender surfaces with vivid arcade accents; dark mode carries the full neon palette.
