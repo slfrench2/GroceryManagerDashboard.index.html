@@ -4091,6 +4091,13 @@ footer{position:static!important;left:auto!important;right:auto!important;bottom
   .home-dashboard-main>#storeSnapshot,
   .home-dashboard-main>#dueCard,
   .home-dashboard-main>.dashboard-lower-grid,
+  /* Keep dynamically inserted manager cards in the desktop grid instead of leaving orphaned columns. */
+  .home-dashboard-main>#gsm10Staffing{grid-column:1/-1;min-width:0}
+  .home-dashboard-main>#gsm10Closeout,
+  .home-dashboard-main>#gsm10Backup{grid-column:span 6;min-width:0}
+  .home-dashboard-main>#gsm10Staffing,
+  .home-dashboard-main>#gsm10Closeout,
+  .home-dashboard-main>#gsm10Backup{align-self:stretch}
   .home-dashboard-main>#backupBanner{grid-column:1/-1}
   .home-dashboard-main>.dashboard-lower-grid{
     display:grid;
