@@ -27,7 +27,7 @@ function getRoster(day){
  order.forEach(d=>groups[d].sort((a,b)=>Math.min(...a.shifts.map(x=>x.t?timeToMin(x.t.split('–')[0]):99999))-Math.min(...b.shifts.map(x=>x.t?timeToMin(x.t.split('–')[0]):99999))||disp(a.name).localeCompare(disp(b.name))));
  return {rec,order,groups};
 }
-function called(name,day){return day===dayNow()&&(state.callIns||[]).find(x=>norm(x.name)===norm(disp(name))&&x.type!=='tardy');}
+function called(name,day){return day===dayNow()&&(state.callIns||[]).find(x=>norm(x.name)===norm(disp(name))&&x.type!=='late'&&x.type!=='tardy');}
 function overlap(person,day,roster){
  const mine=(person.shifts||[]).map(x=>range(x.t)).filter(Boolean);
  if(!mine.length)return false;
@@ -69,7 +69,7 @@ function p3bRenderRoster(day){
    members.forEach(p=>{
     const card=document.createElement('div');card.className='callin-entry';
     const top=document.createElement('div');top.className='row';const name=document.createElement('strong');name.textContent=disp(p.name);top.append(name);
-    const ci=called(p.name,day);
+    const ci=(state.callIns||[]).find(x=>day===dayNow()&&norm(x.name)===norm(disp(p.name)));
     if(p.isCoverage){const badge=document.createElement('span');badge.className='pill good';badge.textContent='Covering';top.append(badge);}
     else if(ci){const badge=document.createElement('span');badge.className='pill '+(ci.type==='late'?'warn':'bad');badge.textContent=ci.type==='late'?'Late arrival':'Called In';top.append(badge);card.style.borderLeft='4px solid '+(ci.type==='late'?'var(--amber)':'var(--red)');}
     else{const badge=document.createElement('span');badge.className='pill '+(working(p.shifts)?'good':'');badge.textContent=working(p.shifts)?'Working now':'Not currently working';top.append(badge);}
