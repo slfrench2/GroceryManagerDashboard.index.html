@@ -267,16 +267,29 @@ async function importPdf(){
  const f=$('schedFile').files[0],status=$('schedStatus'),btn=$('schedImport'),kind=$('schedKind').value||'daily';
  if(!f){status.textContent='Choose a PDF or a photo of the schedule first.';return;}
  if(!$('schedImportDate').value){status.textContent=kind==='weekly'?'Choose any date covered by the PDF.':'Choose the schedule date.';return;}
- const isPdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name);
- btn.disabled=true;status.textContent=isPdf?'Reading PDF…':'Preparing schedule image…';
+ const isPdf=f.type==='application/pdf'||/\\.pdf$/i.test(f.name);
+ btn.disabled=true;status.textContent=isPdf?'Reading PDF and importing shifts…':'Preparing schedule image…';
  try{
   let pages=[],total=1,grid=null;
-  if(isPdf){const parsed=await pdfToImages(f);pages=parsed.pages;total=parsed.total;grid=parsed.grid||null;}
-  else pages=[await imageToDataUrl(f)];
-  const rec={id:'p3s-'+Date.now(),kind,date:$('schedImportDate').value,title:$('schedTitle').value.trim(),fileName:f.name,pages,total,grid,pdf:isPdf?f:null,created:new Date().toISOString()};
-  if(grid){buildReview(rec);status.textContent='Review any uncertain or missing entries, then confirm the schedule.';}
-  else{buildReview(rec);status.textContent='No editable shift rows were detected. You can still save the file as a schedule reference.';}
- }catch(e){status.textContent='Could not read this file. For a PDF, connect to the internet and try again. '+(e.message||'');}
+  if(isPdf){
+   const parsed=await pdfToImages(f);pages=parsed.pages;total=parsed.total;grid=parsed.grid||null;
+   const rec={id:'p3s-'+Date.now(),kind,date:$('schedImportDate').value,title:$('schedTitle').value.trim(),fileName:f.name,pages,total,grid,pdf:f,created:new Date().toISOString()};
+   if(grid?.dates?.length&&grid?.rows?.length)await trimOverlapping(rec);
+   await dbPut(rec);
+   schedDate=parseYmd(rec.date);
+   await loadSchedules();
+   $('schedFile').value='';$('schedTitle').value='';
+   status.textContent=grid?.rows?.length
+    ?'Imported '+pages.length+' page(s). Read '+grid.rows.length+' employee rows across '+grid.dates.length+' dates. Daily and Weekly Schedule are ready.'
+    :'Imported '+pages.length+' page(s), but no editable shift rows were detected. The PDF is saved as a reference; existing schedule data was not replaced.';
+   if(idbDown)status.textContent+=' Your browser is blocking persistent storage; this import may be lost when the page is closed or reloaded.';
+   return;
+  }
+  pages=[await imageToDataUrl(f)];
+  const rec={id:'p3s-'+Date.now(),kind,date:$('schedImportDate').value,title:$('schedTitle').value.trim(),fileName:f.name,pages,total,grid:null,pdf:null,created:new Date().toISOString()};
+  buildReview(rec);
+  status.textContent='Review the photo schedule entries, then confirm to save.';
+ }catch(e){status.textContent='Could not import this file. '+(e.message||'Please try again.');}
  finally{btn.disabled=false;}
 }
 async function pruneOldSchedules(){const prev=weekStartOf(new Date());prev.setDate(prev.getDate()-7);const min=ymd(prev);let changed=false;for(const rec of schedules.slice()){const ds=rec.grid?.dates||[rec.date].filter(Boolean);if(ds.length&&ds.every(d=>d<min)){await dbDel(rec.id);changed=true;}}if(changed)await loadSchedules();}
