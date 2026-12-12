@@ -4603,4 +4603,102 @@ const observer=new MutationObserver(install);observer.observe(document.body,{chi
 <script src="phase3-schedule.js"></script>
 <script src="phase3-callins.js"></script>
 <script src="phase3-dashboard.js"></script>
+
+<style id="store-snapshot-dashboard-consistency">
+/* Scoped visual alignment: Store Snapshot only. No data, markup, or behavior changes. */
+#storeSnapshot{
+  background:linear-gradient(145deg,#1b1b25,#121218);
+  border:1px solid #343442;
+  border-radius:21px;
+  padding:18px;
+  box-shadow:0 8px 24px #0005;
+}
+#storeSnapshot .reference-section-title{gap:12px;margin-bottom:14px}
+#storeSnapshot .reference-section-title .section-symbol{
+  width:42px;height:42px;border-radius:12px;
+  background:#153b27;color:#47e77a;font-size:24px;
+}
+#storeSnapshot .reference-section-title h2{
+  margin:0;color:#f6f6fb;font-size:clamp(19px,2.4vw,27px);
+}
+#storeSnapshot .snapshot-metrics{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;margin:0;
+}
+#storeSnapshot .snapshot-metrics .metric{
+  box-sizing:border-box;position:relative;display:block;
+  width:100%;min-width:0;min-height:104px;
+  padding:15px 14px 14px 62px!important;
+  overflow:hidden;text-align:left;
+  color:#f4f4f8;background:linear-gradient(145deg,#23232e,#17171f);
+  border:1px solid #343442;border-radius:16px;
+  box-shadow:0 5px 14px #0003;
+}
+#storeSnapshot .snapshot-metrics .metric:before{
+  content:"";position:absolute;left:13px;top:18px;
+  width:36px;height:36px;border-radius:11px;
+  background:#153b27;z-index:0;
+}
+#storeSnapshot .snapshot-metrics .metric:after{
+  position:absolute;left:22px;top:20px;
+  color:#47e77a;font-size:23px;font-weight:850;
+  z-index:0;pointer-events:none;
+}
+#storeSnapshot .snapshot-metrics .metric:nth-child(1):after{content:"♟"}
+#storeSnapshot .snapshot-metrics .metric:nth-child(2):after{content:"✓"}
+#storeSnapshot .snapshot-metrics .metric:nth-child(3):after{content:"!"}
+#storeSnapshot .snapshot-metrics .metric:nth-child(4):after{content:"▤"}
+#storeSnapshot .snapshot-metrics .metric>*{position:relative;z-index:1}
+#storeSnapshot .snapshot-metrics .metric .muted{
+  display:block;color:#b8b8c7;font-size:13px;line-height:1.3;
+}
+#storeSnapshot .snapshot-metrics .value{
+  display:block;margin-top:5px;color:#f7f7fb;
+  font-size:clamp(24px,3vw,32px);font-weight:850;line-height:1.15;
+}
+#storeSnapshot .snapshot-action-hint{color:#9bdaa9;font-size:10px}
+#storeSnapshot .snapshot-action:hover{
+  transform:translateY(-2px);background:#252d29;
+  border-color:#39794e;box-shadow:0 7px 18px #0004;
+}
+#storeSnapshot .snapshot-action:focus-visible{
+  outline:2px solid #47e77a;outline-offset:3px;
+}
+#storeSnapshot .snapshot-checklist{padding-bottom:13px!important}
+#storeSnapshot .snapshot-checklist .snapshot-progress{
+  position:static;width:100%;height:8px;margin:9px 0 0;
+  background:#343b36;border-radius:99px;overflow:hidden;
+}
+#storeSnapshot .snapshot-checklist .snapshot-progress span{
+  background:linear-gradient(90deg,#2eaa5c,#55e27c);
+}
+#storeSnapshot .snapshot-checklist .snapshot-sales-foot{
+  position:static;display:flex;justify-content:flex-end;
+  margin-top:5px;color:#a8efbd;font-size:11px;
+}
+@media(min-width:980px){
+  #storeSnapshot .snapshot-metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+}
+@media(max-width:600px){
+  #storeSnapshot{padding:14px;border-radius:16px}
+  #storeSnapshot .snapshot-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #storeSnapshot .snapshot-metrics .metric{min-height:94px;padding:12px 9px 12px 54px!important;border-radius:14px}
+  #storeSnapshot .snapshot-metrics .metric:before{left:9px;top:16px;width:34px;height:34px}
+  #storeSnapshot .snapshot-metrics .metric:after{left:17px;top:17px;font-size:22px}
+  #storeSnapshot .snapshot-metrics .metric .muted{font-size:11px}
+  #storeSnapshot .snapshot-metrics .value{font-size:23px}
+  #storeSnapshot .snapshot-action-hint{display:block;float:none;margin-top:2px;font-size:9px}
+}
+[data-theme="light"] #storeSnapshot{
+  background:#fff;border-color:#d9d9e2;box-shadow:0 5px 18px #102b1c0d;
+}
+[data-theme="light"] #storeSnapshot .reference-section-title h2{color:#20202a}
+[data-theme="light"] #storeSnapshot .snapshot-metrics .metric{
+  background:#f1f1f6;border-color:#dddde6;color:#20202a;box-shadow:none;
+}
+[data-theme="light"] #storeSnapshot .snapshot-metrics .metric .muted{color:#555565}
+[data-theme="light"] #storeSnapshot .snapshot-metrics .value{color:#20202a}
+[data-theme="light"] #storeSnapshot .snapshot-action:hover{background:#eaf4ec;border-color:#a8cdb1}
+</style>
+
 </body></html>
