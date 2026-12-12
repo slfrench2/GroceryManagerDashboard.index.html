@@ -35,7 +35,7 @@ function peakCoverage(rows,date){
   const name=norm(disp(p.name));if(!name)return;
   const exception=date===day()&&(state.callIns||[]).find(x=>norm(disp(x.name))===name&&x.status!=='resolved'&&(x.type==='no-show'||x.type==='late'||x.type!=='late'));
   if(exception&&(exception.type!=='late'||!exception.arrived))return;
-  const spans=(p.shifts||[]).map(sh=>{const m=String(sh.t||'').match(/(\d{1,2}):(\d{2})\s?([AP]M)\s*[–-]\s*(\d{1,2}):(\d{2})\s?([AP]M)/i);if(!m)return null;const cv=(h,mm,ap)=>((Number(h)%12)+(ap.toUpperCase()==='PM'?12:0))*60+Number(mm);const start=cv(m[1],m[2],m[3]);let end=cv(m[4],m[5],m[6]);if(end<=start)end+=1440;return {start,end};}).filter(Boolean);
+  const spans=(p.shifts||[]).filter(sh=>sh.assignmentType!=='staffing-credit').map(sh=>{const m=String(sh.t||'').match(/(\d{1,2}):(\d{2})\s?([AP]M)\s*[–-]\s*(\d{1,2}):(\d{2})\s?([AP]M)/i);if(!m)return null;const cv=(h,mm,ap)=>((Number(h)%12)+(ap.toUpperCase()==='PM'?12:0))*60+Number(mm);const start=cv(m[1],m[2],m[3]);let end=cv(m[4],m[5],m[6]);if(end<=start)end+=1440;return {start,end};}).filter(Boolean);
   people.set(name,spans.length?spans:[{start:0,end:1440}]);
  });
  if(!people.size)return 0;
