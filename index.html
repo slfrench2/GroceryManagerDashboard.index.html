@@ -1727,9 +1727,13 @@ function parseSchedulePage(rawItems,carry){
      const raw=s.desc.trim(),m=raw.match(/^([^/]+)\s*\/\s*(.+)$/);
      if(m){s.dept=m[1].trim();s.jobDesc=m[2].trim();s.crossDepartment=s.dept.toLowerCase()!==dept.toLowerCase();s.assignmentType=s.crossDepartment?'staffing-credit':'working';}
      else{
-      const code=raw.match(/^(PHOLH|OFF|NO\s*PAY)$/i);
       s.jobDesc=raw;
-      if(code){s.desc=code[1].toUpperCase().replace(/\s+/g,' ');s.assignmentType='non-working';}
+      const paid=raw.match(/^PHOLH(?:\s+([\d.]+))?/i),off=/\bOFF\b/i.test(raw),nopay=raw.match(/\bNO\s*PAY\b(?:\s+([\d.]+))?/i);
+      if(paid||off||nopay){
+       const labels=[];if(paid)labels.push('Paid Time Off');if(off)labels.push('Off');if(nopay)labels.push('No Pay');
+       const hours=(paid?.[1]||nopay?.[1]||'');s.nonWorkingLabel=labels.join(' · ')+(hours?' ('+hours+' hours)':'');
+       s.desc=labels.join(' / ');s.assignmentType='non-working';
+      }
      }
     }
    });
