@@ -35,8 +35,11 @@ function reassignTasks(entry){
 }
 function ensureHistory(){
  state.callInHistory=Array.isArray(state.callInHistory)?state.callInHistory:[];
- const cutoff=new Date();cutoff.setDate(cutoff.getDate()-90);const key=ymd(cutoff);
- if(state.callInsDate&&state.callInsDate!==today()&&Array.isArray(state.callIns)&&state.callIns.length){state.callInHistory.push(...state.callIns.map(x=>({...x,date:x.date||state.callInsDate})));}
+ if(state.callInsDate&&state.callInsDate!==today()&&Array.isArray(state.callIns)&&state.callIns.length){
+  const prior=state.callIns.map(x=>({...x,date:x.date||state.callInsDate,status:'resolved',autoClosed:true,closedAt:new Date().toISOString()}));
+  const ids=new Set(state.callInHistory.map(x=>x.id));state.callInHistory.push(...prior.filter(x=>!ids.has(x.id)));
+ }
+ const cutoff=new Date();cutoff.setFullYear(cutoff.getFullYear()-1);const key=ymd(cutoff);
  state.callInHistory=state.callInHistory.filter(x=>String(x.date||'')>=key);
 }
 function snapshot(){
@@ -55,7 +58,7 @@ function renderCoverageOnRoster(){ /* Coverage shifts are displayed directly in 
 function renderCallins(){
  const root=$('callinList');if(!root)return;
  fillCallinEmployees();const other=$('callinEmployee')?.querySelector('option[value="__other"]');if(other)other.remove();const list=state.callIns||[];
- $('callinAbsent').textContent=String(list.filter(x=>x.type!=='late').length);$('callinNcns').textContent='0';$('callinTardy').textContent=String(list.filter(x=>x.type==='late').length);$('callinCount').textContent=list.length+' today';
+ $('callinAbsent').textContent=String(list.filter(x=>x.type!=='late'&&x.type!=='no-show').length);$('callinNcns').textContent=String(list.filter(x=>x.type==='no-show').length);$('callinTardy').textContent=String(list.filter(x=>x.type==='late').length);$('callinCount').textContent=list.length+' today';
  const tab=document.querySelector('.nav button[data-tab="callins"]');if(tab)tab.textContent='Call-ins'+(list.length?' ('+list.length+')':'');
  root.innerHTML='';
  const uncovered=list.filter(x=>x.type!=='late'&&!x.replacementName&&x.status!=='resolved').length;
@@ -126,7 +129,7 @@ function directButtons(){
 function setupForm(){
  fillCallinEmployees=function(){const sel=$('callinEmployee');if(!sel)return;const prev=sel.value;sel.innerHTML='';const add=(v,t)=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.append(o);};add('','Select an employee…');(state.employeeDirectory||[]).slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(p=>add('emp:'+p.id,p.name));sel.value=[...sel.options].some(o=>o.value===prev)?prev:'';};
  if($('callinName'))$('callinName').style.display='none';
- const type=$('callinType');if(type){type.innerHTML='<option value="sick">Sick</option><option value="personal">Personal</option><option value="emergency">Emergency</option><option value="late">Late arrival</option><option value="transportation">Transportation</option><option value="other">Other</option>';const label=document.querySelector('label[for="callinType"]');if(label)label.textContent='Reason';}
+ const type=$('callinType');if(type){type.innerHTML='<option value="sick">Call-In · Sick</option><option value="personal">Call-In · Personal</option><option value="emergency">Call-In · Emergency</option><option value="transportation">Call-In · Transportation</option><option value="other">Call-In · Other</option><option value="late">Late Arrival</option><option value="no-show">No-Show</option>';const label=document.querySelector('label[for="callinType"]');if(label)label.textContent='Reason';}
  const notesLabel=document.querySelector('label[for="callinReason"]');if(notesLabel)notesLabel.textContent='Manager notes (optional)';
  const coverageLabel=document.querySelector('label[for="callinCoverage"]');if(coverageLabel)coverageLabel.textContent='Coverage arrangements (optional)';
  const arrivedLabel=document.querySelector('label[for="callinArrived"]');if(arrivedLabel)arrivedLabel.textContent='Actual arrival time';
@@ -149,7 +152,7 @@ function patchReport(){
 }
 function install(){
  callInText=function(){const xs=state.callIns||[];return 'CALL-INS — '+new Date().toLocaleDateString()+(xs.length?'\n'+xs.map(x=>'• '+x.name+' — '+(CALLIN_LABEL[x.type]||x.type)+(x.dept?' ('+x.dept+')':'')+(x.sched?' · '+fmt12(x.sched):'')+(x.replacementName?' · Covering: '+x.replacementName:'')+(x.status?' · '+x.status:'')+(x.expectedReturn?' · Return '+x.expectedReturn:'')).join('\n'):'\nNone logged.');};
- ensureHistory();CALLIN_LABEL.sick='Sick';CALLIN_LABEL.personal='Personal';CALLIN_LABEL.emergency='Emergency';CALLIN_LABEL.late='Late arrival';CALLIN_LABEL.transportation='Transportation';CALLIN_LABEL.other='Other';
+ ensureHistory();CALLIN_LABEL.sick='Call-In · Sick';CALLIN_LABEL.personal='Call-In · Personal';CALLIN_LABEL.emergency='Call-In · Emergency';CALLIN_LABEL.late='Late Arrival';CALLIN_LABEL.no-show='No-Show';CALLIN_LABEL.transportation='Call-In · Transportation';CALLIN_LABEL.other='Call-In · Other';
  if(state.callInsDate!==today()){state.callInsDate=today();state.callIns=[];}
  state.callIns=(state.callIns||[]).map(x=>({...x,date:x.date||today(),time:x.time||x.logged||''}));
  setupForm();patchReport();
