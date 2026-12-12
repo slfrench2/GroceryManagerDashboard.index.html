@@ -130,8 +130,10 @@ function install(){
   $('employeePhone').insertAdjacentElement('afterend',label);label.insertAdjacentElement('afterend',box);
  }
  ['employeeDays','employeeAvailableFrom','employeeAvailableTo','employeeAvailabilityNotes'].forEach(id=>{document.querySelectorAll('[name="'+id+'"],#'+id).forEach(el=>{const wrap=el.closest('.availability-days')||el.closest('.grid')||el.closest('label')||el;wrap.style.display='none';});});
+ const daysWrap=document.querySelector('.availability-days');if(daysWrap?.previousElementSibling?.tagName==='LABEL')daysWrap.previousElementSibling.style.display='none';
  const oldAvailLabel=document.querySelector('label[for="employeeAvailabilityNotes"]');if(oldAvailLabel)oldAvailLabel.style.display='none';
  if(card&&!$('p3CsvWrap')){const w=document.createElement('div');w.id='p3CsvWrap';w.style.cssText='margin-top:14px;padding-top:12px;border-top:1px solid var(--line)';w.innerHTML='<strong>Import employee list</strong><p class="small muted">Supports CSV, Excel (.xlsx/.xls), and text-based PDF lists. Use Name, Department, and Phone columns when available.</p><input id="p3EmployeeCsv" type="file" accept=".csv,.xlsx,.xls,.pdf,text/csv,application/pdf"><div class="small" id="p3CsvStatus" aria-live="polite"></div>';card.append(w);$('p3EmployeeCsv').addEventListener('change',e=>{if(e.target.files[0])importCsv(e.target.files[0]);});}
+ const oldImport=$('importEmployeesBtn');if(oldImport){oldImport.textContent='Import employee list';oldImport.onclick=()=>$('p3EmployeeCsv')?.click();}if($('employeeImportPanel'))$('employeeImportPanel').style.display='none';
  $('showEmployeeForm').onclick=()=>{editing=null;open(null);};$('cancelEmployeeEdit').onclick=close;$('saveEmployeeProfile').onclick=saveEmployee;
  if(typeof renderEmployeeDirectory==='function')renderEmployeeDirectory=render;
  render();
