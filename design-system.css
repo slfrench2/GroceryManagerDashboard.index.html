@@ -455,3 +455,59 @@ html[data-theme="dark"][data-gsm-template="cyberpunk"] :is(.metric .value,.snaps
   -webkit-text-fill-color:#22e6ff !important;
   text-shadow:0 0 12px rgb(34 230 255 / 28%) !important;
 }
+
+
+/* Black Label — Luxury Editorial. A deliberate departure from neon:
+   warm ivory, ink-black surfaces, restrained champagne-gold details. */
+html[data-gsm-template="blacklabel"] {
+  --bg:#f2eee6; --card:#fffdf8; --ink:#211f1b; --muted:#6f695e; --line:#d8d0c1;
+  --accent:#9a7840; --green:#9a7840; --green2:#71552c; --red:#a33d35; --amber:#9a6a20;
+  --theme-card:#fffdf8; --theme-control:#eee8dc; --theme-input:#fffdf8; --theme-surface:#f6f1e8;
+  --theme-header:#211f1b; --theme-header2:#302b23; --theme-header-ink:#fffdf8; --theme-header-muted:#d8cdb8;
+  --theme-on-accent:#fffdf8; --theme-accent2:#b4945a; --focus-ring:#8c672e;
+  --gsm-ui-accent:#9a7840; --gsm-ui-accent-2:#71552c; --gsm-ui-accent-soft:#eee5d5;
+  --gsm-ds-radius-sm:2px; --gsm-ds-radius-md:3px; --gsm-ds-radius-lg:4px;
+  --gsm-ds-shadow-card:0 3px 14px rgb(45 37 25 / 7%);
+}
+html[data-theme="dark"][data-gsm-template="blacklabel"] {
+  color-scheme:dark;
+  --bg:#11110f; --card:#1b1a17; --ink:#f4efe5; --muted:#c0b7a7; --line:#494235;
+  --theme-card:#1b1a17; --theme-control:#28251f; --theme-input:#151410; --theme-surface:#211f1a;
+  --theme-header:#0c0c0a; --theme-header2:#201d17; --theme-header-ink:#f8f3e9; --theme-header-muted:#c9bea9;
+  --accent:#c3a36a; --green:#c3a36a; --green2:#a8874e; --theme-on-accent:#17140e; --theme-accent2:#d8bd88;
+  --gsm-ui-accent:#c3a36a; --gsm-ui-accent-2:#d8bd88; --gsm-ui-accent-soft:#332b1d; --focus-ring:#e3c98f;
+  --gsm-ds-text:#f4efe5; --gsm-ds-text-muted:#c0b7a7; --gsm-ds-border:#494235;
+  --gsm-ds-accent:#c3a36a; --gsm-ds-accent-strong:#d8bd88; --gsm-ds-accent-soft:#332b1d;
+  --gsm-ds-on-accent:#17140e; --gsm-ds-focus:#e3c98f; --gsm-ds-surface:#1b1a17;
+  --gsm-ds-surface-raised:#211f1a; --gsm-ds-surface-subtle:#201e19; --gsm-ds-control:#28251f; --gsm-ds-input:#151410;
+  --gsm-ds-radius-sm:2px; --gsm-ds-radius-md:3px; --gsm-ds-radius-lg:4px;
+  --gsm-ds-shadow-card:0 5px 20px rgb(0 0 0 / 28%);
+}
+/* Editorial treatment: fine rules, restrained metallic accent, no glow or gradients. */
+html[data-gsm-template="blacklabel"] :is(.card,#storeSnapshot,.gsm10-card,.gsm-dept-card,.gsm-dept-reference-section) {
+  border:1px solid var(--line);
+  border-top:2px solid var(--theme-accent2);
+  border-radius:3px;
+  box-shadow:var(--gsm-ds-shadow-card);
+}
+html[data-gsm-template="blacklabel"] :is(.section-kicker,.page-context-kicker) {
+  color:var(--theme-accent2);
+  letter-spacing:.14em;
+  text-transform:uppercase;
+}
+html[data-gsm-template="blacklabel"] :is(.nav button,.nav-subtabs button) {
+  border-radius:2px;
+  letter-spacing:.035em;
+}
+html[data-gsm-template="blacklabel"] :is(.nav button.active,.nav-subtabs button.active) {
+  border:1px solid var(--theme-accent2);
+  box-shadow:inset 0 -2px 0 var(--theme-accent2);
+}
+html[data-gsm-template="blacklabel"] .gsm-theme-choice.selected {
+  border-color:var(--theme-accent2);
+  box-shadow:0 0 0 1px var(--theme-accent2);
+}
+.preview-blacklabel{background:linear-gradient(135deg,#171613,#393124)!important}
+.preview-blacklabel i:nth-child(1){background:#eee6d6!important}
+.preview-blacklabel i:nth-child(2){background:#b4945a!important}
+.preview-blacklabel i:nth-child(3){background:#fffdf8!important}
