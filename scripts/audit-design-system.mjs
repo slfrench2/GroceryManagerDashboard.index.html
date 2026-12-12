@@ -55,7 +55,8 @@ function contrastRatio(foreground, background) {
 for (const [name, foreground, background] of contrastCases) {
   assert(contrastRatio(foreground, background) >= 4.5, `Secondary text fails WCAG AA in ${name}.`);
 }
-\nfunction balanced(source, open, close) {
+
+function balanced(source, open, close) {
   let depth = 0;
   for (const char of source) {
     if (char === open) depth++;
