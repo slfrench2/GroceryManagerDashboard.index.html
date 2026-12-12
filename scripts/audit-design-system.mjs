@@ -43,7 +43,18 @@ const contrastCases = [
   ["arctic light", "#4b6782", "#dcecf9"],
   ["arctic dark", "#bdd3e8", "#263e55"],
 ];
-function luminance(hex) {
+
+const primaryContrastCases = [
+  ["store light", "#17231b", "#eef4ef"], ["store dark", "#e6efe8", "#1d2b22"],
+  ["neon light", "#30213d", "#f4edf8"], ["neon dark", "#fff4ff", "#241333"],
+  ["fantasy light", "#34283e", "#f2edf6"], ["fantasy dark", "#fff4df", "#30203d"],
+  ["pastel light", "#50334f", "#f9e1f0"], ["pastel dark", "#fff0fa", "#38263a"],
+  ["cyber light", "#183449", "#eaf4fa"], ["cyber dark", "#effaff", "#16334d"],
+  ["earth light", "#303f2e", "#dce7d0"], ["earth dark", "#f0f5e9", "#2d3a27"],
+  ["gold light", "#393326", "#eee4cc"], ["gold dark", "#fff5df", "#30291d"],
+  ["arctic light", "#203b59", "#dcecf9"], ["arctic dark", "#eff7ff", "#263e55"],
+];
+\nfunction luminance(hex) {
   const values = hex.slice(1).match(/../g).map(value => parseInt(value, 16) / 255);
   const linear = values.map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4);
   return .2126 * linear[0] + .7152 * linear[1] + .0722 * linear[2];
