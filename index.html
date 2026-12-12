@@ -1449,6 +1449,59 @@ html[data-theme="light"][data-gsm-template="neon"] .gsm-deep-schedule>p{
  color:var(--muted)!important;
 }
 </style>
+
+<style id="gsm-light-theme-contrast-final-pass">
+/* Light palettes: remove legacy dark surfaces and restore readable theme text in nested dashboard cards. */
+html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) #gsmDepartmentHomeCard .gsm-dept-stat,
+html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) #departmentManagement .gsm-dept-stat,
+html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) #departmentManagement .gsm-dept-card,
+html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) .gsm-deep-schedule,
+html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) #gsm10Staffing .gsm10-stat,
+html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) #gsm10Closeout .gsm10-stat,
+html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) #gsm10Backup .gsm10-stat,
+html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) .morning-report,
+html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) #morningCallTasks .task,
+html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) #morningDayTasks .task{
+ background:var(--theme-surface,var(--soft,var(--card)))!important;
+ color:var(--ink)!important;border-color:var(--line)!important;
+ text-shadow:none!important;box-shadow:none!important;
+}
+html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) #gsmDepartmentHomeCard .gsm-dept-stat *,
+html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) #departmentManagement .gsm-dept-stat *,
+html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) #departmentManagement .gsm-dept-card *,
+html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) .gsm-deep-schedule .row *,
+html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) #gsm10Staffing .gsm10-stat *,
+html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) #gsm10Closeout .gsm10-stat *,
+html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) #gsm10Backup .gsm10-stat *,
+html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) .morning-report h1,
+html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) .morning-report h2,
+html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) .morning-report h3,
+html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) .morning-report strong,
+html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) .morning-report label,
+html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) #morningCallTasks .task *,
+html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) #morningDayTasks .task *{
+ color:var(--ink)!important;opacity:1!important;text-shadow:none!important;
+}
+html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) .gsm-deep-schedule>p,
+html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) .morning-report p,
+html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) .morning-report .small,
+html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) .morning-report em{
+ color:var(--muted)!important;opacity:1!important;
+}
+html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) #gsm10Closeout .gsm10-content,
+html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) #gsm10Closeout .gsm10-content label,
+html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) #gsm10Closeout .gsm10-content strong{
+ color:var(--ink)!important;opacity:1!important;text-shadow:none!important;
+}
+html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) #gsm10Closeout .gsm10-content input:not([type="checkbox"]),
+html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) #gsm10Closeout .gsm10-content textarea,
+html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) .morning-report input:not([type="checkbox"]),
+html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) .morning-report textarea{
+ background:var(--theme-input,var(--card))!important;color:var(--ink)!important;border-color:var(--line)!important;
+}
+html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) #gsm10Closeout .gsm10-content input[type="checkbox"],
+html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) .morning-report input[type="checkbox"]{accent-color:var(--gsm-ui-accent,var(--accent))}
+</style>
 </head>
 <body>
 <header class="manager-header"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M5 9h8l6 34h31l7-24H17M23 50a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm25 0a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM21 25h34M23 34h29" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="brand-copy"><h1>Grocery Store Manager</h1><div class="brand-subtitle">Store Operations Dashboard</div><div class="header-meta"><span id="todayDate"></span><span id="currentTime"></span></div></div><button type="button" class="gsm-help-button" id="gsmQuickHelp" aria-label="Help and quick answers" title="Help">?</button><span class="store-status" title="Dashboard ready" aria-label="Dashboard ready"></span></header>
