@@ -93,3 +93,8 @@ The dashboard began with a large set of inline styles and theme-specific overrid
 
 ## Cyberpunk theme preview
 Cyberpunk is the first isolated theme addition. It uses a near-black technical interface, neon cyan and electric magenta highlights, acid-yellow focus accents, angular panels, and hard illuminated edges. It does not use glass blur or soft gradient surfaces. Black Label is the second isolated addition. It uses warm ivory, ink-black surfaces, restrained champagne-gold accents, fine rules, and editorial spacing. It avoids neon glow and gradients. The remaining four proposed themes stay out of the preview until each is reviewed.
+
+## Mission Control — Operations Center
+- Graphite-and-signal-blue operational command-center treatment.
+- Structured panels, crisp blue navigation, and clearly differentiated success, warning, and alert colors.
+- Light mode uses cool technical neutrals; dark mode uses deep graphite surfaces and high-contrast blue accents.
