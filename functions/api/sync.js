@@ -95,3 +95,7 @@ export async function onRequestPut({ request, env }) {
       }, 409);
     }
     return json({ ok: true, result: { type: item.type, key: item.key, version: item.expected + 1 } });
+  } catch {
+    return json({ ok: false, error: "Synchronization write failed. No local data was changed; check cloud status before retrying." }, 500);
+  }
+}
