@@ -3181,19 +3181,37 @@ $('taskClearDone').onclick=()=>{const n=state.tasks.filter(t=>t.done).length;if(
 tPhotoAll().then(rows=>{rows.forEach(r=>taskPhotoCache[r.id]=r.photos);renderTasks();}).catch(()=>{});
 
 /* ===== Import employees from schedule ===== */
-function scheduleStaff(){
- const out=new Map();
+function scheduleStaffReview(){
+ const accepted=new Map(),rejected=new Map();
+ const validScheduleName=value=>{
+  const s=String(value||'').replace(/\s+/g,' ').trim();
+  return /^[A-Za-z][A-Za-z'’.-]*(?:\s+[A-Za-z'’.-]+)*,\s*[A-Za-z][A-Za-z'’.-]*(?:\s+[A-Za-z0-9'’.-]+){0,2}$/.test(s)&&!/[\/\\0-9]/.test(s);
+ };
  (schedules||[]).forEach(rec=>{
-  if(!rec.grid||!rec.grid.rows)return;
+  if(!rec.grid||!Array.isArray(rec.grid.rows))return;
   rec.grid.rows.forEach(r=>{
-   const parts=String(r.name||'').split(','),last=(parts[0]||'').trim(),rest=parts.slice(1).join(' ').trim();
+   const raw=String(r.name||'').replace(/\s+/g,' ').trim();
+   if(!raw)return;
+   if(!validScheduleName(raw)){
+    const reason=/[\/\\]/.test(raw)?'Looks like a department/path label, not a person.':/^\d|[0-9]/.test(raw)?'Contains schedule numbers or shift information.':'Does not match the schedule employee-name format.';
+    const key=raw.toLowerCase();
+    if(!rejected.has(key))rejected.set(key,{raw,reason});
+    return;
+   }
+   const parts=raw.split(','),last=(parts[0]||'').trim(),rest=parts.slice(1).join(' ').trim();
    const display=(rest?rest+' '+last:last).replace(/\s+/g,' ').trim();
    if(!display)return;
    const k=nameKey(display);
-   if(!out.has(k))out.set(k,{name:display,dept:r.dept||'',job:r.job||''});
+   if(!accepted.has(k))accepted.set(k,{name:display,departments:new Set(),jobs:new Set()});
+   const item=accepted.get(k);
+   if(r.dept)item.departments.add(String(r.dept).trim());
+   if(r.job)item.jobs.add(String(r.job).trim());
   });
  });
- return [...out.values()].sort((a,b)=>a.name.localeCompare(b.name));
+ return {
+  staff:[...accepted.values()].map(x=>({name:x.name,departments:[...x.departments],jobs:[...x.jobs]})).sort((a,b)=>a.name.localeCompare(b.name)),
+  rejected:[...rejected.values()].sort((a,b)=>a.raw.localeCompare(b.raw))
+ };
 }
 function sameStaffName(a,b){
  const x=nameKey(a).split(' '),y=nameKey(b).split(' '),[sm,lg]=x.length<=y.length?[x,y]:[y,x];
@@ -3203,45 +3221,64 @@ function closeEmployeeImport(){const pn=$('employeeImportPanel');pn.style.displa
 function openEmployeeImport(){
  const pn=$('employeeImportPanel');pn.innerHTML='';pn.style.display='block';
  const note=t=>{const p=document.createElement('p');p.className='muted';p.textContent=t;return p;};
- const staff=scheduleStaff();
+ const review=scheduleStaffReview(),staff=review.staff;
  if(!staff.length){
-  pn.append(note('No names found yet. Import a weekly schedule as a PDF in the Schedule tab first (photos and screenshots can’t be read for names), then tap "Read daily shifts" if it asks.'));
+  pn.append(note('No reliable employee names were found. Import a weekly schedule first, then review the source schedule. Nothing has been added.'));
+  if(review.rejected.length){
+   const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Rejected entries ('+review.rejected.length+')';details.append(summary);
+   review.rejected.forEach(x=>{const p=note(x.raw+' — '+x.reason);details.append(p);});pn.append(details);
+  }
   const c=document.createElement('button');c.type='button';c.className='secondary';c.textContent='Close';c.onclick=closeEmployeeImport;pn.append(c);return;
  }
  const existing=state.employeeDirectory||[];
  const fresh=staff.filter(p=>!existing.some(e=>sameStaffName(e.name,p.name)));
- const have=staff.length-fresh.length;
- if(!fresh.length){
-  pn.append(note('Everyone on the imported schedule ('+staff.length+') is already in your employee list.'));
-  const c=document.createElement('button');c.type='button';c.className='secondary';c.textContent='Close';c.onclick=closeEmployeeImport;pn.append(c);return;
- }
- const box=document.createElement('div');box.style.cssText='border:1px solid var(--line);border-radius:12px;padding:10px;background:#fbfdfb';
- const h=document.createElement('strong');h.textContent=fresh.length+' new associate'+(fresh.length===1?'':'s')+' found on the schedule';box.append(h);
- if(have){const d=document.createElement('div');d.className='small';d.textContent=have+' already in your list were skipped.';box.append(d);}
- const sa=document.createElement('button');sa.type='button';sa.className='secondary';sa.style.marginTop='8px';sa.textContent='Select / clear all';
+ const already=staff.length-fresh.length;
+ const heading=document.createElement('strong');heading.textContent='Review employee names before importing';pn.append(heading);
+ pn.append(note(staff.length+' valid names found · '+fresh.length+' new · '+already+' already in the directory · '+review.rejected.length+' rejected'));
+ const box=document.createElement('div');box.style.cssText='border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px;background:var(--surface,var(--card))';
+ const sa=document.createElement('button');sa.type='button';sa.className='secondary';sa.style.marginTop='8px';sa.textContent='Select / clear new employees';
  const boxes=[];
  sa.onclick=()=>{const all=boxes.every(b=>b.checked);boxes.forEach(b=>b.checked=!all);};
  box.append(sa);
- fresh.forEach(p=>{
-  const lab=document.createElement('label');lab.className='day-choice';lab.style.cssText='margin:6px 0 0;align-items:flex-start';
-  const cb=document.createElement('input');cb.type='checkbox';cb.checked=true;boxes.push(cb);
-  const tx=document.createElement('span');tx.textContent=p.name;
-  const sub=[p.dept,p.job].filter(Boolean).join(' · ');
+ staff.forEach(p=>{
+  const isExisting=existing.some(e=>sameStaffName(e.name,p.name));
+  const lab=document.createElement('label');lab.className='day-choice';lab.style.cssText='margin:8px 0 0;align-items:flex-start';
+  const cb=document.createElement('input');cb.type='checkbox';cb.checked=!isExisting;cb.disabled=isExisting;if(!isExisting)boxes.push(cb);
+  const tx=document.createElement('span');tx.textContent=p.name+(isExisting?' · Already in directory':'');
+  const sub=[p.departments.join(', '),p.jobs.join(', ')].filter(Boolean).join(' · ');
   if(sub){const sm=document.createElement('div');sm.className='small';sm.textContent=sub;tx.append(sm);}
   lab.append(cb,tx);box.append(lab);
  });
- const add=document.createElement('button');add.type='button';add.className='primary';add.textContent='Add selected';
+ pn.append(box);
+ if(review.rejected.length){
+  const details=document.createElement('details');details.style.cssText='margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:10px';
+  const summary=document.createElement('summary');summary.textContent='Rejected / uncertain entries ('+review.rejected.length+') — not imported';details.append(summary);
+  review.rejected.forEach(x=>{const p=note(x.raw+' — '+x.reason);p.style.margin='8px 0';details.append(p);});pn.append(details);
+ }
+ const add=document.createElement('button');add.type='button';add.className='primary';add.textContent='Confirm and import selected';
  add.onclick=()=>{
-  const picked=fresh.filter((_,i)=>boxes[i].checked);
-  if(!picked.length){alert('Select at least one associate.');return;}
+  const picked=fresh.filter((_,i)=>boxes[i]?.checked);
+  if(!picked.length){alert('Select at least one new associate to import.');return;}
   state.employeeDirectory=state.employeeDirectory||[];
   const base=Date.now();
-  picked.forEach((p,i)=>state.employeeDirectory.push({id:(base+i).toString(),name:p.name,phone:'',days:[],from:'',to:'',notes:'',dept:p.dept,job:p.job}));
+  picked.forEach((p,i)=>{
+   const departments=[...new Set(p.departments.filter(Boolean))];
+   const jobs=[...new Set(p.jobs.filter(Boolean))];
+   const match=state.employeeDirectory.find(e=>sameStaffName(e.name,p.name));
+   if(match){
+    const merged=[...new Set([...(match.departments||[]),match.dept||'',...(match.secondaryDepartments||[]),...departments].filter(Boolean))];
+    match.departments=merged;match.secondaryDepartments=merged.filter(d=>d!==match.dept);
+    if(!match.job&&jobs.length)match.job=jobs[0];
+   }else{
+    const primary=departments[0]||'';
+    state.employeeDirectory.push({id:(base+i).toString(),name:p.name,phone:'',days:[],from:'',to:'',notes:'',dept:primary,job:jobs[0]||'',departments,secondaryDepartments:departments.filter(d=>d!==primary)});
+   }
+  });
   save();renderEmployeeDirectory();closeEmployeeImport();
-  alert('Added '+picked.length+' associate'+(picked.length===1?'':'s')+'. Phone numbers aren’t on the schedule, so tap Edit on each person to add theirs.');
+  alert('Imported '+picked.length+' employee profile'+(picked.length===1?'':'s')+'. Rejected entries were left out. Add phone numbers and verify department details in each profile.');
  };
  const cn=document.createElement('button');cn.type='button';cn.className='secondary';cn.style.cssText='width:100%;margin-top:8px';cn.textContent='Cancel';cn.onclick=closeEmployeeImport;
- pn.append(box,add,cn);
+ pn.append(add,cn);
 }
 $('importEmployeesBtn').onclick=()=>{if($('employeeImportPanel').style.display==='block')closeEmployeeImport();else openEmployeeImport();};
 
