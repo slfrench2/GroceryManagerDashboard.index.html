@@ -51,8 +51,8 @@ export async function onRequestPut({ request, env }) {
   if (access.response) return access.response;
   let body;
   try { body = await request.json(); } catch { return json({ ok: false, error: "Request body must be valid JSON." }, 400); }
-  if (!Array.isArray(body.records) || body.records.length < 1 || body.records.length > 100) {
-    return json({ ok: false, error: "Submit between 1 and 100 records per batch." }, 400);
+  if (!Array.isArray(body.records) || body.records.length !== 1) {
+    return json({ ok: false, error: "Submit exactly one record per write until multi-record transaction support is enabled." }, 400);
   }
 
   const seen = new Set();
@@ -73,37 +73,25 @@ export async function onRequestPut({ request, env }) {
   }
 
   try {
-    // D1 batch runs these conditional upserts as one transaction. A stale
-    // version changes zero rows; no partial batch is committed.
-    const statements = normalized.map(item => env.DB.prepare(
+    const item = normalized[0];
+    const result = await env.DB.prepare(
       "INSERT INTO sync_records (store_id,record_type,record_key,payload_json,version,updated_by) " +
       "VALUES (?1,?2,?3,?4,1,?5) " +
       "ON CONFLICT(store_id,record_type,record_key) DO UPDATE SET " +
       "payload_json=excluded.payload_json, version=sync_records.version+1, updated_by=excluded.updated_by, " +
       "updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now'), deleted_at=NULL " +
       "WHERE sync_records.version=?6"
-    ).bind(access.storeId, item.type, item.key, item.payload, access.userId, item.expected));
+    ).bind(access.storeId, item.type, item.key, item.payload, access.userId, item.expected).run();
 
-    const results = await env.DB.batch(statements);
-    const saved = results.every(result => result && result.meta && result.meta.changes === 1);
-    if (!saved) {
+    if (!result.meta || result.meta.changes !== 1) {
       const current = await env.DB.prepare(
-        "SELECT record_type,record_key,version,payload_json FROM sync_records WHERE store_id=?1"
-      ).bind(access.storeId).all();
-      const currentMap = new Map((current.results || []).map(row => [
-        row.record_type + "\u0000" + row.record_key,
-        { version: row.version, data: JSON.parse(row.payload_json) }
-      ]));
+        "SELECT version,payload_json FROM sync_records WHERE store_id=?1 AND record_type=?2 AND record_key=?3"
+      ).bind(access.storeId, item.type, item.key).first();
       return json({
-        ok: false, conflicts: normalized.filter((item, i) => !results[i] || !results[i].meta || results[i].meta.changes !== 1)
-          .map(item => ({ type: item.type, key: item.key, current: currentMap.get(item.type + "\u0000" + item.key) || null })),
-        error: "One or more records changed elsewhere. No records in this batch were saved."
+        ok: false,
+        conflict: true,
+        current: current ? { version: current.version, data: JSON.parse(current.payload_json) } : null,
+        error: "This record changed elsewhere. Nothing was overwritten."
       }, 409);
     }
-    return json({ ok: true, results: normalized.map(item => ({
-      type: item.type, key: item.key, ok: true, version: item.expected + 1
-    })) });
-  } catch {
-    return json({ ok: false, error: "Synchronization batch could not be saved. No local data was changed; check the cloud before retrying." }, 500);
-  }
-}
+    return json({ ok: true, result: { type: item.type, key: item.key, version: item.expected + 1 } });
