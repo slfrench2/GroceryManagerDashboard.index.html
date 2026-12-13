@@ -5136,73 +5136,7 @@ footer{position:static!important;left:auto!important;right:auto!important;bottom
   $('gsmWalkOverview').innerHTML=active.map(d=>'<div class="gsm-dept-row"><strong>'+esc(d.name)+'</strong><span class="muted"> · '+(todayWalk(d)?.completed?'Complete':todayWalk(d)?'In progress':'Not started')+'</span></div>').join('');
   $('gsmIssueOverview').innerHTML=active.flatMap(d=>openIssues(d).map(x=>'<div class="gsm-dept-row"><strong>'+esc(d.name)+' — '+esc(x.title)+'</strong> '+badge(x.priority,x.priority==='Critical'?'red':x.priority==='High'?'yellow':'green')+'</div>')).join('')||'<p class="muted">No open department issues.</p>';
   $('gsmWorkOverview').innerHTML=active.map(d=>'<div class="gsm-dept-row"><strong>'+esc(d.name)+'</strong><span class="muted"> · '+pendingTasks(d).length+' unfinished of '+(d.tasks.length+d.managerTasks.length)+' tasks</span></div>').join('');$('gsmWorkOverview').insertAdjacentHTML('beforeend','<button type="button" class="secondary" id="gsmPrintCombinedWork">Print Combined Manager Work-List Summary</button>');$('gsmPrintCombinedWork').onclick=()=>{const win=window.open('','_blank');if(!win){alert('Allow pop-ups to print the combined summary.');return;}const blocks=active.map(d=>'<h2>'+esc(d.name)+'</h2><h3>Associate Assignments</h3><ul>'+activeWorkTasks(d).filter(t=>d.tasks.includes(t)&&!t.done).map(t=>'<li>'+esc(t.title)+' — '+esc(t.priority||'Normal')+(t.minutes?' ('+t.minutes+' min)':'')+'</li>').join('')+'</ul><h3>Manager Responsibilities</h3><ul>'+activeWorkTasks(d).filter(t=>d.managerTasks.includes(t)&&!t.done).map(t=>'<li>'+esc(t.title)+' — '+esc(t.priority||'Normal')+'</li>').join('')+'</ul>').join('');win.document.write('<html><head><title>Combined Manager Work-List Summary</title><style>body{font:14px Arial;padding:28px}h2{border-bottom:2px solid #333;padding-bottom:5px}li{padding:5px 0}</style></head><body><h1>Combined Manager Work-List Summary</h1><p>'+today()+'</p>'+blocks+'\n
-<style>
-#gsmCloudSync{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0;padding:10px 12px;border:1px solid var(--border,#d7dee8);border-radius:12px;background:var(--card,#fff);font-size:13px}
-#gsmCloudSyncStatus{flex:1;min-width:180px;color:var(--muted,#64748b)}
-#gsmCloudSync button{min-height:36px}
-</style>
-<section id="gsmCloudSync" aria-label="Cloud sync">
- <strong>Cloud sync</strong>
- <span id="gsmCloudSyncStatus" role="status" aria-live="polite">Connected account · Check cloud before uploading.</span>
- <button type="button" class="secondary" id="gsmCloudCheck">Check sync</button>
- <button type="button" class="primary" id="gsmCloudUpload" disabled>Upload this device</button>
-</section>
-<script id="gsmCloudSyncClient">
-(function(){
- const status=document.getElementById('gsmCloudSyncStatus');
- const check=document.getElementById('gsmCloudCheck');
- const upload=document.getElementById('gsmCloudUpload');
- if(!status||!check||!upload)return;
- const APP_KEY='groceryManagerAppV1';
- let cloudRecords=null, localState=null, cloudEmpty=false, busy=false;
- const say=t=>status.textContent=t;
- async function request(url,options){
-  const response=await fetch(url,{credentials:'same-origin',cache:'no-store',...options});
-  let body={};try{body=await response.json()}catch(e){}
-  if(!response.ok)throw new Error(body.error||('Request failed ('+response.status+')'));
-  return body;
- }
- async function readLocal(){
-  let state={};
-  try{state=JSON.parse(localStorage.getItem(APP_KEY)||'{}')}catch(e){throw new Error('This device’s saved dashboard data could not be read safely.');}
-  if(!state||typeof state!=='object'||Array.isArray(state))throw new Error('The saved dashboard data has an unexpected format.');
-  return state;
- }
- async function checkCloud(){
-  if(busy)return;busy=true;upload.disabled=true;check.disabled=true;say('Checking cloud records…');
-  try{
-   const result=await request('/api/sync');
-   cloudRecords=result.records||[];
-   cloudEmpty=cloudRecords.length===0;
-   localState=await readLocal();
-   if(cloudEmpty){
-    say('Cloud is ready and empty. Your device data has not been uploaded or changed.');
-    upload.disabled=false;
-   }else{
-    say(cloudRecords.length+' cloud record(s) found. No local data was changed. Automatic merging is not enabled yet.');
-   }
-  }catch(e){say('Sync check failed: '+e.message);}
-  finally{busy=false;check.disabled=false;}
- }
- async function uploadLocal(){
-  if(busy||!cloudEmpty||!localState)return;
-  if(!confirm('Upload a snapshot of this device’s main dashboard data to Store 056 cloud storage? This will not replace local data. Continue only if this is the device whose data you want to seed the cloud with.'))return;
-  busy=true;upload.disabled=true;check.disabled=true;say('Preparing a safe upload…');
-  try{
-   const payload=JSON.stringify(localState);
-   if(payload.length>250000)throw new Error('The main dashboard data is larger than the current 250 KB record limit. Nothing was uploaded.');
-   const result=await request('/api/sync',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({records:[{type:'app_state',key:'main',version:0,data:localState}]})});
-   if(!result.ok)throw new Error('The cloud reported a conflict. Local data was left unchanged.');
-   cloudEmpty=false;
-   say('Local dashboard snapshot uploaded successfully. This is a one-time seed; two-way syncing is not enabled yet.');
-  }catch(e){say('Upload stopped: '+e.message);}
-  finally{busy=false;check.disabled=false;upload.disabled=true;}
- }
- check.addEventListener('click',checkCloud);
- upload.addEventListener('click',uploadLocal);
- checkCloud();
-})();
-</script>
+
 
 </body></html>');win.document.close();win.print();};
   const scores=active.flatMap(d=>d.deepInspections.filter(x=>x.completed&&x.score).map(x=>({name:d.name,score:Number(x.score),date:x.date})));
@@ -6050,4 +5984,71 @@ html[data-theme="light"][data-gsm-template="neon"] #departmentManagement .gsm-de
 })();
 </script>
 <style id="gsm-design-system-import">@import url("design-system.css");</style>
+<style>
+#gsmCloudSync{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0;padding:10px 12px;border:1px solid var(--border,#d7dee8);border-radius:12px;background:var(--card,#fff);font-size:13px}
+#gsmCloudSyncStatus{flex:1;min-width:180px;color:var(--muted,#64748b)}
+#gsmCloudSync button{min-height:36px}
+</style>
+<section id="gsmCloudSync" aria-label="Cloud sync">
+ <strong>Cloud sync</strong>
+ <span id="gsmCloudSyncStatus" role="status" aria-live="polite">Connected account · Check cloud before uploading.</span>
+ <button type="button" class="secondary" id="gsmCloudCheck">Check sync</button>
+ <button type="button" class="primary" id="gsmCloudUpload" disabled>Upload this device</button>
+</section>
+<script id="gsmCloudSyncClient">
+(function(){
+ const status=document.getElementById('gsmCloudSyncStatus');
+ const check=document.getElementById('gsmCloudCheck');
+ const upload=document.getElementById('gsmCloudUpload');
+ if(!status||!check||!upload)return;
+ const APP_KEY='groceryManagerAppV1';
+ let cloudRecords=null, localState=null, cloudEmpty=false, busy=false;
+ const say=t=>status.textContent=t;
+ async function request(url,options){
+  const response=await fetch(url,{credentials:'same-origin',cache:'no-store',...options});
+  let body={};try{body=await response.json()}catch(e){}
+  if(!response.ok)throw new Error(body.error||('Request failed ('+response.status+')'));
+  return body;
+ }
+ async function readLocal(){
+  let state={};
+  try{state=JSON.parse(localStorage.getItem(APP_KEY)||'{}')}catch(e){throw new Error('This device’s saved dashboard data could not be read safely.');}
+  if(!state||typeof state!=='object'||Array.isArray(state))throw new Error('The saved dashboard data has an unexpected format.');
+  return state;
+ }
+ async function checkCloud(){
+  if(busy)return;busy=true;upload.disabled=true;check.disabled=true;say('Checking cloud records…');
+  try{
+   const result=await request('/api/sync');
+   cloudRecords=result.records||[];
+   cloudEmpty=cloudRecords.length===0;
+   localState=await readLocal();
+   if(cloudEmpty){
+    say('Cloud is ready and empty. Your device data has not been uploaded or changed.');
+    upload.disabled=false;
+   }else{
+    say(cloudRecords.length+' cloud record(s) found. No local data was changed. Automatic merging is not enabled yet.');
+   }
+  }catch(e){say('Sync check failed: '+e.message);}
+  finally{busy=false;check.disabled=false;}
+ }
+ async function uploadLocal(){
+  if(busy||!cloudEmpty||!localState)return;
+  if(!confirm('Upload a snapshot of this device’s main dashboard data to Store 056 cloud storage? This will not replace local data. Continue only if this is the device whose data you want to seed the cloud with.'))return;
+  busy=true;upload.disabled=true;check.disabled=true;say('Preparing a safe upload…');
+  try{
+   const payload=JSON.stringify(localState);
+   if(payload.length>250000)throw new Error('The main dashboard data is larger than the current 250 KB record limit. Nothing was uploaded.');
+   const result=await request('/api/sync',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({records:[{type:'app_state',key:'main',version:0,data:localState}]})});
+   if(!result.ok)throw new Error('The cloud reported a conflict. Local data was left unchanged.');
+   cloudEmpty=false;
+   say('Local dashboard snapshot uploaded successfully. This is a one-time seed; two-way syncing is not enabled yet.');
+  }catch(e){say('Upload stopped: '+e.message);}
+  finally{busy=false;check.disabled=false;upload.disabled=true;}
+ }
+ check.addEventListener('click',checkCloud);
+ upload.addEventListener('click',uploadLocal);
+ checkCloud();
+})();
+</script>
 </body></html>
