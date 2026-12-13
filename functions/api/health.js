@@ -25,7 +25,7 @@ async function verifyAccessJwt(request, env) {
   const teamDomain = String(env.ACCESS_TEAM_DOMAIN || "").replace(/\/+$/, "");
   const audience = String(env.ACCESS_AUD || "").trim();
   if (!teamDomain || !audience) {
-    return { ok: false, configurationError: true };
+    return { ok: false, reason: "configuration_missing" };
   }
 
   let expectedIssuer;
@@ -34,33 +34,34 @@ async function verifyAccessJwt(request, env) {
     if (expectedIssuer.protocol !== "https:" || expectedIssuer.pathname !== "/" ||
         expectedIssuer.search || expectedIssuer.hash || expectedIssuer.username ||
         expectedIssuer.password) {
-      return { ok: false, configurationError: true };
+      return { ok: false, reason: "configuration_missing" };
     }
   } catch {
-    return { ok: false, configurationError: true };
+    return { ok: false, reason: "configuration_missing" };
   }
 
   const token = request.headers.get("cf-access-jwt-assertion");
-  if (!token || token.length > 12000) return { ok: false };
+  if (!token) return { ok: false, reason: "access_token_missing" };
+  if (token.length > 12000) return { ok: false, reason: "access_token_invalid" };
 
   try {
     const parts = token.split(".");
-    if (parts.length !== 3) return { ok: false };
+    if (parts.length !== 3) return { ok: false, reason: "access_token_invalid" };
 
     const header = decodeJsonPart(parts[0]);
     const claims = decodeJsonPart(parts[1]);
-    if (header.alg !== "RS256" || typeof header.kid !== "string") return { ok: false };
-    if (claims.iss !== teamDomain) return { ok: false };
+    if (header.alg !== "RS256" || typeof header.kid !== "string") return { ok: false, reason: "access_token_invalid" };
+    if (claims.iss !== teamDomain) return { ok: false, reason: "access_token_invalid" };
 
     const audiences = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
-    if (!audiences.includes(audience)) return { ok: false };
+    if (!audiences.includes(audience)) return { ok: false, reason: "access_token_invalid" };
 
     const now = Math.floor(Date.now() / 1000);
-    if (!Number.isFinite(claims.exp) || claims.exp <= now) return { ok: false };
-    if (claims.nbf !== undefined && (!Number.isFinite(claims.nbf) || claims.nbf > now + 60)) return { ok: false };
-    if (claims.iat !== undefined && (!Number.isFinite(claims.iat) || claims.iat > now + 60)) return { ok: false };
-    if (claims.type !== "app") return { ok: false };
-    if (typeof claims.email !== "string" || !claims.email.trim()) return { ok: false };
+    if (!Number.isFinite(claims.exp) || claims.exp <= now) return { ok: false, reason: "access_token_invalid" };
+    if (claims.nbf !== undefined && (!Number.isFinite(claims.nbf) || claims.nbf > now + 60)) return { ok: false, reason: "access_token_invalid" };
+    if (claims.iat !== undefined && (!Number.isFinite(claims.iat) || claims.iat > now + 60)) return { ok: false, reason: "access_token_invalid" };
+    if (claims.type !== "app") return { ok: false, reason: "access_token_invalid" };
+    if (typeof claims.email !== "string" || !claims.email.trim()) return { ok: false, reason: "access_token_invalid" };
 
     const certsUrl = teamDomain + "/cdn-cgi/access/certs";
     const certsResponse = await fetch(certsUrl, {
@@ -73,7 +74,7 @@ async function verifyAccessJwt(request, env) {
     const jwk = Array.isArray(jwks.keys)
       ? jwks.keys.find(key => key.kid === header.kid && key.kty === "RSA" && (!key.alg || key.alg === "RS256"))
       : null;
-    if (!jwk) return { ok: false };
+    if (!jwk) return { ok: false, reason: "access_token_invalid" };
 
     const publicKey = await crypto.subtle.importKey(
       "jwk",
@@ -91,11 +92,11 @@ async function verifyAccessJwt(request, env) {
       signature,
       signedContent
     );
-    if (!signatureValid) return { ok: false };
+    if (!signatureValid) return { ok: false, reason: "access_token_invalid" };
 
     return { ok: true, email: claims.email.trim().toLowerCase() };
   } catch {
-    return { ok: false };
+    return { ok: false, reason: "access_token_invalid" };
   }
 }
 
@@ -103,12 +104,12 @@ export async function onRequestGet({ request, env }) {
   const auth = await verifyAccessJwt(request, env);
   if (!auth.ok) {
     if (auth.configurationError) {
-      return json({ ok: false, error: "Preview authentication is not fully configured." }, 503);
+      return json({ ok: false, diagnostic: "configuration_missing", error: "Preview authentication is not fully configured." }, 503);
     }
     if (auth.verificationUnavailable) {
       return json({ ok: false, error: "Identity verification is temporarily unavailable." }, 503);
     }
-    return json({ ok: false, error: "Authentication required." }, 403);
+    return json({ ok: false, diagnostic: auth.reason || "access_token_invalid", error: auth.reason === "access_token_missing" ? "Cloudflare Access token was not forwarded to the health endpoint." : "Cloudflare Access token was received but could not be validated." }, 403);
   }
 
   if (!env.DB) {
