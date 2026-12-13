@@ -6051,4 +6051,78 @@ html[data-theme="light"][data-gsm-template="neon"] #departmentManagement .gsm-de
  checkCloud();
 })();
 </script>
+
+<section id="gsmCloudInventory" class="gsm-card" style="margin:12px 0;padding:16px;border:1px solid var(--border-color,rgba(255,255,255,.12));border-radius:14px;background:var(--card-bg,rgba(35,35,48,.92));">
+ <div style="font-weight:800;margin-bottom:6px">Additional cloud data</div>
+ <div id="gsmCloudInventoryStatus" class="small" style="margin-bottom:12px">Scan this browser for department data, closeouts, preferences, and schedules. Nothing is uploaded during a scan.</div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap">
+  <button type="button" class="secondary" id="gsmCloudInventoryScan">Scan device data</button>
+  <button type="button" class="primary" id="gsmCloudInventoryUpload" disabled>Upload missing records</button>
+ </div>
+ <div class="small" style="margin-top:10px;opacity:.8">Task photos and other binary attachments are held for the separate secure file-storage phase.</div>
+</section>
+<script id="gsmCloudInventoryClient">
+(function(){
+ const root=document.getElementById('gsmCloudInventory'),status=document.getElementById('gsmCloudInventoryStatus');
+ const scanBtn=document.getElementById('gsmCloudInventoryScan'),uploadBtn=document.getElementById('gsmCloudInventoryUpload');
+ if(!root||!status||!scanBtn||!uploadBtn)return;
+ let pending=[],cloudMap=new Map(),busy=false,scanned=false;
+ const say=t=>status.textContent=t;
+ const readJSON=(key,fallback)=>{const raw=localStorage.getItem(key);if(raw===null)return fallback;try{return JSON.parse(raw)}catch(e){throw new Error('Saved browser data for '+key+' is not valid JSON. No data was uploaded.')}};
+ async function allFromDb(dbName,storeName){
+  if(!('indexedDB'in window))return [];
+  const db=await new Promise((resolve,reject)=>{const req=indexedDB.open(dbName);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);req.onupgradeneeded=()=>{req.transaction.abort();reject(new Error('Storage not initialized'));};});
+  if(!db.objectStoreNames.contains(storeName)){db.close();return [];}
+  const rows=await new Promise((resolve,reject)=>{const tx=db.transaction(storeName,'readonly'),req=tx.objectStore(storeName).getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error);});
+  db.close();return rows;
+ }
+ async function scan(){
+  if(busy)return;busy=true;scanBtn.disabled=true;uploadBtn.disabled=true;pending=[];scanned=false;say('Scanning this browser…');
+  try{
+   const local=[
+    ['department_management','main','gsmDepartmentManagementV1'],
+    ['daily_closeouts','main','gsmDailyCloseoutsV1'],
+    ['home_card_states','main','gsmHomeCardStatesV1']
+   ];
+   for(const [type,key,storageKey] of local){const raw=localStorage.getItem(storageKey);if(raw!==null)pending.push({type,key,version:0,data:readJSON(storageKey,{})});}
+   const prefs={};
+   for(const [name,key] of [['display','gsmPrefs'],['home_layout','gsmHomeLayoutV1'],['remember_section','gsmRememberSectionV1'],['last_section','gsmLastSectionV1'],['onboarding','gsmGettingStartedV1']]){
+    const raw=localStorage.getItem(key);if(raw!==null)prefs[name]=name==='remember_section'||name==='last_section'?raw:readJSON(key,{});
+   }
+   if(Object.keys(prefs).length)pending.push({type:'preferences',key:'browser',version:0,data:prefs});
+   let schedules=[];try{schedules=await allFromDb('gsmSchedules','schedules')}catch(e){if(e&&e.message!=='Storage not initialized')throw e;}
+   for(const rec of schedules){if(!rec||typeof rec.id!=='string')continue;pending.push({type:'schedules',key:rec.id,version:0,data:rec});}
+   let photoCount=0;try{const photos=await allFromDb('gsmTasks','photos');photoCount=photos.length;}catch(e){if(e&&e.message!=='Storage not initialized')throw e;}
+   const cloud=await fetch('/api/sync',{credentials:'same-origin',cache:'no-store'});const result=await cloud.json();if(!cloud.ok||!result.ok)throw new Error(result.error||'Could not check existing cloud records.');
+   cloudMap=new Map((result.records||[]).map(r=>[r.type+'\u0000'+r.key,r]));
+   const missing=pending.filter(r=>!cloudMap.has(r.type+'\u0000'+r.key));
+   scanned=true;uploadBtn.disabled=missing.length===0;
+   say('Scan complete: '+pending.length+' local record(s), '+cloudMap.size+' cloud record(s), '+missing.length+' missing record(s). '+(photoCount?'Found '+photoCount+' photo collection(s), held back until secure attachment storage is ready. ':'')+'No local data was changed.');
+  }catch(e){say('Scan stopped: '+e.message+' No local data was changed.');}
+  finally{busy=false;scanBtn.disabled=false;}
+ }
+ async function uploadMissing(){
+  if(busy||!scanned)return;
+  const missing=pending.filter(r=>!cloudMap.has(r.type+'\u0000'+r.key));
+  if(!missing.length){say('There are no missing records to upload.');uploadBtn.disabled=true;return;}
+  if(!confirm('Upload '+missing.length+' missing structured record(s) to Store 056? Existing cloud records will be skipped, not replaced. Your browser data will not be changed. Continue?'))return;
+  busy=true;scanBtn.disabled=true;uploadBtn.disabled=true;
+  try{
+   for(let i=0;i<missing.length;i++){
+    const rec=missing[i];say('Uploading record '+(i+1)+' of '+missing.length+'…');
+    const response=await fetch('/api/sync',{method:'PUT',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({records:[rec]})});
+    const body=await response.json();
+    if(response.status===409){throw new Error('Cloud record '+rec.type+'/'+rec.key+' already changed. It was not overwritten. Run Scan again to review.');}
+    if(!response.ok||!body.ok)throw new Error(body.error||('Upload failed for '+rec.type+'/'+rec.key+'.'));
+    cloudMap.set(rec.type+'\u0000'+rec.key,{...rec,version:body.result.version});
+   }
+   say('Uploaded '+missing.length+' additional record(s). Existing cloud records were left alone. Run Scan again to verify. Automatic two-way sync is still off.');
+   scanned=false;
+  }catch(e){say('Upload paused: '+e.message+' Earlier individual records, if any, may already have uploaded; nothing was deleted or pulled onto this device. Run Scan to see the current cloud inventory.');scanned=false;}
+  finally{busy=false;scanBtn.disabled=false;}
+ }
+ scanBtn.addEventListener('click',scan);uploadBtn.addEventListener('click',uploadMissing);
+})();
+</script>
+
 </body></html>
