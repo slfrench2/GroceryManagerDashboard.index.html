@@ -127,50 +127,33 @@ async function employeeImportRows(file){
   return XLSX.utils.sheet_to_json(sheet,{header:1,defval:'',raw:false});
  }
  if(ext==='pdf'||file.type==='application/pdf'){
-  const lib=await loadPdfJs(),pdf=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise,all=[];
-  const wallEntries=new Map(),wallRejected=[];let wallScheduleDetected=false,currentDepartment='';
-  const employeeStart=/^([A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ'’.-]*,\s*[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ'’.-]*(?:\s+[A-Za-z])?)(?=\s|$)/u;
-  for(let pageNo=1;pageNo<=Math.min(pdf.numPages,20);pageNo++){
-   const page=await pdf.getPage(pageNo),tc=await page.getTextContent();
-   const lines=groupEmployeePdfLines((tc.items||[]).filter(x=>x.str&&x.str.trim())).sort((a,b)=>b.y-a.y);
-   lines.forEach(line=>{if(line.text)all.push([line.text]);});
-   // MyTime Wall Schedule pages can combine the Employee/Job headings into
-   // different text items, and continuation pages may omit both headings.
-   // Identify the department from its path when present, then carry it forward.
-   const pathLine=lines.find(line=>/^Kroger\/Retail\/Supermarket\//i.test(line.text));
-   if(pathLine){
-    currentDepartment=pathLine.text.slice(pathLine.text.lastIndexOf('/')+1).trim();
-    wallScheduleDetected=true;
+  // Reuse the exact PDF extraction pipeline already used by Daily/Weekly Schedules.
+  // This keeps employee import aligned with the parser proven to read this Wall Schedule.
+  if(typeof extractGridFromFile!=='function')throw new Error('The shared schedule PDF reader is unavailable. Refresh the dashboard and try again.');
+  const grid=await extractGridFromFile(file);
+  if(!grid||!Array.isArray(grid.rows)||!grid.rows.length){
+   return {kind:'wallSchedule',items:[],rejected:[{raw:file.name,reason:'The schedule reader did not find employee rows. Try the same PDF in Daily/Weekly Schedules to confirm it can be read.'}]};
+  }
+  const entries=new Map(),rejected=[];
+  grid.rows.forEach(row=>{
+   const raw=String(row.name||'').replace(/\s+/g,' ').trim();
+   const dept=String(row.dept||'').trim();
+   if(!validWallScheduleEmployeeName(raw)){
+    if(raw)rejected.push({raw,reason:'The shared schedule reader returned a value that is not a complete employee name.'});
+    return;
    }
-   if(lines.some(line=>/\bEmployee\b/i.test(line.text)&&/\bJob\b/i.test(line.text)))wallScheduleDetected=true;
-   lines.forEach(line=>{
-    // Employee names begin in the first (left-most) schedule column. The
-    // printed-for name in the page header is far to the right and is ignored.
-    if(!line.items.length||line.items[0].x>100||/^\s*Printed for\b/i.test(line.text))return;
-    const match=line.text.match(employeeStart);
-    if(!match)return;
-    const raw=match[1].replace(/\s+/g,' ').trim();
-    if(!validWallScheduleEmployeeName(raw)){
-     wallRejected.push({raw,reason:'Does not match the employee-name format.'});
-     return;
-    }
-    if(!currentDepartment){
-     wallRejected.push({raw,reason:'The schedule department heading could not be identified.'});
-     return;
-    }
-    const name=displayName(raw),key=norm(name);
-    if(!wallEntries.has(key))wallEntries.set(key,{name,departments:[],phone:''});
-    const entry=wallEntries.get(key);
-    if(!entry.departments.includes(currentDepartment))entry.departments.push(currentDepartment);
-   });
-  }
-  if(wallScheduleDetected){
-   const uniqueRejected=new Map();wallRejected.forEach(x=>{const k=x.raw.toLowerCase();if(!uniqueRejected.has(k))uniqueRejected.set(k,x);});
-   return {kind:'wallSchedule',items:[...wallEntries.values()].sort((a,b)=>a.name.localeCompare(b.name)),rejected:[...uniqueRejected.values()]};
-  }
-  return all;
+   if(!dept||/[\/\\]/.test(dept)){
+    rejected.push({raw,reason:'The schedule department could not be identified; this row was not imported.'});
+    return;
+   }
+   const name=displayName(raw),key=norm(name);
+   if(!entries.has(key))entries.set(key,{name,departments:[],phone:''});
+   const item=entries.get(key);
+   if(!item.departments.includes(dept))item.departments.push(dept);
+  });
+  return {kind:'wallSchedule',items:[...entries.values()].sort((a,b)=>a.name.localeCompare(b.name)),rejected};
  }
- throw new Error('Use a CSV, Excel (.xlsx/.xls), or text-based PDF file.');
+ throw new Error('Use a CSV, Excel (.xlsx/.xls), or PDF file.');
 }
 let pendingEmployeeImportRows=[];
 function closeEmployeeImportReview(){
