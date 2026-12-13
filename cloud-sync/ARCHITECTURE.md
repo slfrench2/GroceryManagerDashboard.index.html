@@ -49,3 +49,15 @@ The existing JSON backup includes the main state, schedules, task photos, daily 
 - Do not overwrite local data during initial migration. Make a downloadable backup and show a migration preview first.
 - Do not merge this branch or change the production deployment as part of the foundation work.
 - Corporate UKG / GoSpotCheck data is outside this personal sync scope and requires separate authorization.
+
+
+## Implementation notes (Preview branch)
+
+- The first Store 056 seed is the `app_state/main` record. It is preserved; later migration must not replace it silently.
+- The API currently permits one record per write. Each write is a single conditional SQLite upsert using the caller's expected version. A stale version returns HTTP 409 with the current cloud record and does not overwrite it.
+- Multi-record batches are intentionally rejected for now. A sequence of per-record writes can be retried safely only after each record's returned version is recorded; do not describe the current API as an atomic multi-record transaction.
+- The API checks the authenticated membership role server-side and only allows the Store 056 manager role in this initial single-manager rollout.
+- Current structured data sources identified in `index.html`: main state, Department Management, daily closeouts, home-card state, display preferences, home layout, last-section/onboarding preferences, and the schedules IndexedDB store.
+- Task photos are in a separate IndexedDB store and may contain binary images. They are not migrated through the JSON record endpoint; implement R2 object upload/download and metadata references before including them.
+- A future client adapter must scan and report local/cloud inventory first, back up before any pull, upload only missing records on initial migration, and never overwrite local records automatically when a version conflict exists.
+- Automatic background synchronization is not enabled by this implementation.
