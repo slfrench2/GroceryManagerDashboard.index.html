@@ -3893,6 +3893,21 @@ document.querySelectorAll('.nav-group [data-tab]').forEach(tab=>{
  document.querySelectorAll('#workspaceAlertList,#workspaceActivityList,#departmentStatusList,#coachingRecords,#employeeDirectory,#taskList,#stockList').forEach(node=>emptyObserver.observe(node,{childList:true}));
 })();
 
+
+/* Bind the 9 AM call editor after all page controls are initialized. */
+const morningChecklistButton=document.getElementById('editMorningCall');
+if(morningChecklistButton){
+ morningChecklistButton.addEventListener('click',function(event){
+  event.preventDefault();
+  try{
+   if(typeof openMorningCallChecklistEditor==='function')openMorningCallChecklistEditor();
+   else alert('The 9 AM Call checklist editor could not start. Please refresh the dashboard.');
+  }catch(error){
+   console.error('9 AM Call checklist editor failed:',error);
+   alert('The 9 AM Call checklist editor could not open. Your saved checklist has not been changed.');
+  }
+ });
+}
 </script>
 
 
@@ -5108,25 +5123,7 @@ footer{position:static!important;left:auto!important;right:auto!important;bottom
   const active=data.departments.filter(d=>d.active);
   $('gsmWalkOverview').innerHTML=active.map(d=>'<div class="gsm-dept-row"><strong>'+esc(d.name)+'</strong><span class="muted"> · '+(todayWalk(d)?.completed?'Complete':todayWalk(d)?'In progress':'Not started')+'</span></div>').join('');
   $('gsmIssueOverview').innerHTML=active.flatMap(d=>openIssues(d).map(x=>'<div class="gsm-dept-row"><strong>'+esc(d.name)+' — '+esc(x.title)+'</strong> '+badge(x.priority,x.priority==='Critical'?'red':x.priority==='High'?'yellow':'green')+'</div>')).join('')||'<p class="muted">No open department issues.</p>';
-  $('gsmWorkOverview').innerHTML=active.map(d=>'<div class="gsm-dept-row"><strong>'+esc(d.name)+'</strong><span class="muted"> · '+pendingTasks(d).length+' unfinished of '+(d.tasks.length+d.managerTasks.length)+' tasks</span></div>').join('');$('gsmWorkOverview').insertAdjacentHTML('beforeend','<button type="button" class="secondary" id="gsmPrintCombinedWork">Print Combined Manager Work-List Summary</button>');$('gsmPrintCombinedWork').onclick=()=>{const win=window.open('','_blank');if(!win){alert('Allow pop-ups to print the combined summary.');return;}const blocks=active.map(d=>'<h2>'+esc(d.name)+'</h2><h3>Associate Assignments</h3><ul>'+activeWorkTasks(d).filter(t=>d.tasks.includes(t)&&!t.done).map(t=>'<li>'+esc(t.title)+' — '+esc(t.priority||'Normal')+(t.minutes?' ('+t.minutes+' min)':'')+'</li>').join('')+'</ul><h3>Manager Responsibilities</h3><ul>'+activeWorkTasks(d).filter(t=>d.managerTasks.includes(t)&&!t.done).map(t=>'<li>'+esc(t.title)+' — '+esc(t.priority||'Normal')+'</li>').join('')+'</ul>').join('');win.document.write('<html><head><title>Combined Manager Work-List Summary</title><style>body{font:14px Arial;padding:28px}h2{border-bottom:2px solid #333;padding-bottom:5px}li{padding:5px 0}</style></head><body><h1>Combined Manager Work-List Summary</h1><p>'+today()+'</p>'+blocks+'<script id="gsmMorningCallChecklistClickFix">
-(function(){
- 'use strict';
- // Capture the 9 AM button before any other handler can swallow or replace it.
- document.addEventListener('click',function(event){
-  const button=event.target&&event.target.closest?event.target.closest('#editMorningCall'):null;
-  if(!button)return;
-  event.preventDefault();
-  event.stopImmediatePropagation();
-  try{
-   if(typeof openMorningCallChecklistEditor==='function')openMorningCallChecklistEditor();
-   else alert('The 9 AM Call checklist editor could not start. Please refresh the dashboard.');
-  }catch(error){
-   console.error('9 AM Call checklist editor failed:',error);
-   alert('The 9 AM Call checklist editor could not open. Your saved checklist has not been changed.');
-  }
- },true);
-})();
-</script>
+  $('gsmWorkOverview').innerHTML=active.map(d=>'<div class="gsm-dept-row"><strong>'+esc(d.name)+'</strong><span class="muted"> · '+pendingTasks(d).length+' unfinished of '+(d.tasks.length+d.managerTasks.length)+' tasks</span></div>').join('');$('gsmWorkOverview').insertAdjacentHTML('beforeend','<button type="button" class="secondary" id="gsmPrintCombinedWork">Print Combined Manager Work-List Summary</button>');$('gsmPrintCombinedWork').onclick=()=>{const win=window.open('','_blank');if(!win){alert('Allow pop-ups to print the combined summary.');return;}const blocks=active.map(d=>'<h2>'+esc(d.name)+'</h2><h3>Associate Assignments</h3><ul>'+activeWorkTasks(d).filter(t=>d.tasks.includes(t)&&!t.done).map(t=>'<li>'+esc(t.title)+' — '+esc(t.priority||'Normal')+(t.minutes?' ('+t.minutes+' min)':'')+'</li>').join('')+'</ul><h3>Manager Responsibilities</h3><ul>'+activeWorkTasks(d).filter(t=>d.managerTasks.includes(t)&&!t.done).map(t=>'<li>'+esc(t.title)+' — '+esc(t.priority||'Normal')+'</li>').join('')+'</ul>').join('');win.document.write('<html><head><title>Combined Manager Work-List Summary</title><style>body{font:14px Arial;padding:28px}h2{border-bottom:2px solid #333;padding-bottom:5px}li{padding:5px 0}</style></head><body><h1>Combined Manager Work-List Summary</h1><p>'+today()+'</p>'+blocks+'
 </body></html>');win.document.close();win.print();};
   const scores=active.flatMap(d=>d.deepInspections.filter(x=>x.completed&&x.score).map(x=>({name:d.name,score:Number(x.score),date:x.date})));
   $('gsmPerformanceOverview').innerHTML='<p class="muted">Completed deep inspections recorded: '+scores.length+'. Recent report summaries are calculated from saved department records on this device.</p>'+scores.slice(-12).reverse().map(x=>'<div class="gsm-dept-row"><strong>'+esc(x.name)+'</strong> · Score '+x.score+'/5 <span class="muted">'+esc(x.date)+'</span></div>').join('')+'<button type="button" class="secondary" id="gsmPrintWeekly">Print Performance Summary</button>';
