@@ -103,7 +103,7 @@ async function verifyAccessJwt(request, env) {
 export async function onRequestGet({ request, env }) {
   const auth = await verifyAccessJwt(request, env);
   if (!auth.ok) {
-    if (auth.configurationError) {
+    if (auth.reason === "configuration_missing") {
       return json({ ok: false, diagnostic: "configuration_missing", error: "Preview authentication is not fully configured." }, 503);
     }
     if (auth.verificationUnavailable) {
