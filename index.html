@@ -2195,41 +2195,53 @@ $('resetMorningCall').onclick=()=>{
 };
 
 function openMorningCallChecklistEditor(){
- const editor=window.gsmChecklistEditor;
- if(!editor||typeof editor.open!=='function'){
-  alert('The checklist editor is not available yet. Please refresh the dashboard and try again.');
-  return;
- }
  if(!Array.isArray(morningReportGroups)||morningReportGroups.length<2||morningReportGroups.some(group=>!Array.isArray(group)||!Array.isArray(group[1]))){
   alert('The 9 AM Call checklist could not be loaded. Your saved checklist data has not been changed.');
   return;
  }
- const labels=['Daily report-out (every day)','Day-specific checklist (Sunday–Saturday)'];
- const edited=[];
- const editGroup=i=>{
-  editor.open({
-   title:'Edit '+labels[i],
-   items:morningReportGroups[i][1].map(item=>({title:String(item[0]||''),description:String(item[1]||'')})),
-   requireOne:true,
-   onSave:rows=>{
-    edited[i]=rows.map(item=>[item.title,item.description]);
-    if(i===0){
-     // Open the second editor only after the first has closed. This avoids
-     // nested modal focus/overlay issues on mobile browsers.
-     window.setTimeout(()=>editGroup(1),0);
-     return true;
-    }
-    if(!confirm('Save your customized morning call checklists? Today’s 9 AM Call checkmarks and notes will reset so they do not become attached to changed items.'))return false;
-    morningReportGroups.forEach((group,index)=>{group[1]=edited[index];});
-    state.customMorningReportGroups=morningReportGroups.map(group=>[group[0],group[1].map(item=>[item[0],item[1]])]);
-    state.morningCallChecks={};state.morningCallNotes={};
-    save();renderMorningCall();
-    alert('Your 9 AM Call checklists have been saved on this device.');
-    return true;
-   }
-  });
+ // Self-contained editor: does not depend on the shared editor script or its load state.
+ const backdrop=document.createElement('div');backdrop.className='gsm-checklist-editor-backdrop';backdrop.style.zIndex='10050';
+ const dialog=document.createElement('section');dialog.className='gsm-checklist-editor';dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-label','Edit 9 AM Call checklists');
+ const heading=document.createElement('h2');heading.textContent='Edit 9 AM Call checklists';
+ const intro=document.createElement('p');intro.className='gsm-editor-intro';intro.textContent='Update the daily report-out and the day-specific checklist. Add or remove items as needed.';
+ const groupsRoot=document.createElement('div'),rowInputs=[];
+ const groupLabels=['Daily report-out | Complete every day','Day-specific checklist | Complete today’s line'];
+ function makeRow(groupIndex,item){
+  const row=document.createElement('div');row.className='gsm-checklist-row';
+  const fields=document.createElement('div');fields.className='gsm-checklist-row-fields';
+  const titleLabel=document.createElement('label');titleLabel.textContent='Item title';
+  const title=document.createElement('input');title.type='text';title.maxLength=180;title.placeholder='Enter checklist item';title.value=String(item.title||'');titleLabel.append(title);
+  const descLabel=document.createElement('label');descLabel.textContent='Description (optional)';
+  const desc=document.createElement('textarea');desc.maxLength=500;desc.placeholder='Add details if needed';desc.value=String(item.description||'');descLabel.append(desc);
+  fields.append(titleLabel,descLabel);
+  const remove=document.createElement('button');remove.type='button';remove.className='gsm-remove-item';remove.textContent='Remove';remove.onclick=()=>row.remove();
+  row.append(fields,remove);rowInputs[groupIndex].append(row);
+ }
+ groupLabels.forEach((label,index)=>{
+  const section=document.createElement('section');section.style.marginTop='14px';
+  const title=document.createElement('h3');title.textContent=label;title.style.cssText='font-size:14px;margin:0 0 8px';
+  const list=document.createElement('div');rowInputs[index]=list;
+  morningReportGroups[index][1].forEach(item=>makeRow(index,{title:item[0],description:item[1]}));
+  const add=document.createElement('button');add.type='button';add.className='gsm-editor-add';add.textContent='+ Add item';add.onclick=()=>{makeRow(index,{title:'',description:''});list.lastElementChild.querySelector('input').focus();};
+  section.append(title,list,add);groupsRoot.append(section);
+ });
+ const actions=document.createElement('div');actions.className='gsm-editor-actions';
+ const cancel=document.createElement('button');cancel.type='button';cancel.className='secondary';cancel.textContent='Cancel';
+ const saveButton=document.createElement('button');saveButton.type='button';saveButton.className='primary';saveButton.textContent='Save changes';actions.append(cancel,saveButton);
+ dialog.append(heading,intro,groupsRoot,actions);backdrop.append(dialog);document.body.append(backdrop);
+ function close(){backdrop.remove();document.removeEventListener('keydown',onKey);}
+ function onKey(event){if(event.key==='Escape'){event.preventDefault();close();}}
+ document.addEventListener('keydown',onKey);cancel.onclick=close;
+ saveButton.onclick=()=>{
+  const updated=rowInputs.map(list=>[...list.querySelectorAll('.gsm-checklist-row')].map(row=>({title:row.querySelector('input').value.trim(),description:row.querySelector('textarea').value.trim()})));
+  if(updated.some(items=>items.some(item=>!item.title))){alert('Please enter a title for each item, or remove the empty row.');return;}
+  if(updated.some(items=>items.length===0)){alert('Keep at least one item in each checklist.');return;}
+  if(!confirm('Save both 9 AM Call checklists? Today’s checkmarks and notes will reset so they do not become attached to changed items.'))return;
+  updated.forEach((items,index)=>{morningReportGroups[index][1]=items.map(item=>[item.title,item.description]);});
+  state.customMorningReportGroups=morningReportGroups.map(group=>[group[0],group[1].map(item=>[item[0],item[1]])]);
+  state.morningCallChecks={};state.morningCallNotes={};save();renderMorningCall();close();
  };
- editGroup(0);
+ heading.tabIndex=-1;heading.focus();
 }
 
 $('addPriority').onclick=()=>addFrom('priority','priorities','priorityList');
