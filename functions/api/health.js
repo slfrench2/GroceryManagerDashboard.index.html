@@ -51,16 +51,35 @@ async function verifyAccessJwt(request, env) {
     const header = decodeJsonPart(parts[0]);
     const claims = decodeJsonPart(parts[1]);
     if (header.alg !== "RS256" || typeof header.kid !== "string") return { ok: false, reason: "token_header_invalid" };
-    if (claims.iss !== teamDomain) {
-      let receivedIssuerHost = "unparseable";
-      try {
-        receivedIssuerHost = new URL(String(claims.iss)).host || "missing-host";
-      } catch {}
+    let receivedIssuer;
+    try {
+      receivedIssuer = new URL(String(claims.iss));
+    } catch {
       return {
         ok: false,
         reason: "token_issuer_mismatch",
         expectedIssuerHost: expectedIssuer.host,
-        receivedIssuerHost
+        receivedIssuerHost: "unparseable"
+      };
+    }
+    if (
+      receivedIssuer.protocol !== "https:" ||
+      receivedIssuer.origin !== expectedIssuer.origin ||
+      (receivedIssuer.pathname !== "/" && receivedIssuer.pathname !== "") ||
+      receivedIssuer.search ||
+      receivedIssuer.hash ||
+      receivedIssuer.username ||
+      receivedIssuer.password
+    ) {
+      return {
+        ok: false,
+        reason: "token_issuer_mismatch",
+        expectedIssuerHost: expectedIssuer.host,
+        receivedIssuerHost: receivedIssuer.host || "missing-host",
+        receivedIssuerProtocol: receivedIssuer.protocol,
+        receivedIssuerPath: receivedIssuer.pathname,
+        receivedIssuerHasQuery: Boolean(receivedIssuer.search),
+        receivedIssuerHasFragment: Boolean(receivedIssuer.hash)
       };
     }
 
