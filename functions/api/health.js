@@ -42,26 +42,26 @@ async function verifyAccessJwt(request, env) {
 
   const token = request.headers.get("cf-access-jwt-assertion");
   if (!token) return { ok: false, reason: "access_token_missing" };
-  if (token.length > 12000) return { ok: false, reason: "access_token_invalid" };
+  if (token.length > 12000) return { ok: false, reason: "token_too_large" };
 
   try {
     const parts = token.split(".");
-    if (parts.length !== 3) return { ok: false, reason: "access_token_invalid" };
+    if (parts.length !== 3) return { ok: false, reason: "token_malformed" };
 
     const header = decodeJsonPart(parts[0]);
     const claims = decodeJsonPart(parts[1]);
-    if (header.alg !== "RS256" || typeof header.kid !== "string") return { ok: false, reason: "access_token_invalid" };
-    if (claims.iss !== teamDomain) return { ok: false, reason: "access_token_invalid" };
+    if (header.alg !== "RS256" || typeof header.kid !== "string") return { ok: false, reason: "token_header_invalid" };
+    if (claims.iss !== teamDomain) return { ok: false, reason: "token_issuer_mismatch" };
 
     const audiences = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
-    if (!audiences.includes(audience)) return { ok: false, reason: "access_token_invalid" };
+    if (!audiences.includes(audience)) return { ok: false, reason: "token_audience_mismatch" };
 
     const now = Math.floor(Date.now() / 1000);
-    if (!Number.isFinite(claims.exp) || claims.exp <= now) return { ok: false, reason: "access_token_invalid" };
-    if (claims.nbf !== undefined && (!Number.isFinite(claims.nbf) || claims.nbf > now + 60)) return { ok: false, reason: "access_token_invalid" };
-    if (claims.iat !== undefined && (!Number.isFinite(claims.iat) || claims.iat > now + 60)) return { ok: false, reason: "access_token_invalid" };
-    if (claims.type !== "app") return { ok: false, reason: "access_token_invalid" };
-    if (typeof claims.email !== "string" || !claims.email.trim()) return { ok: false, reason: "access_token_invalid" };
+    if (!Number.isFinite(claims.exp) || claims.exp <= now) return { ok: false, reason: "token_expired_or_missing_expiry" };
+    if (claims.nbf !== undefined && (!Number.isFinite(claims.nbf) || claims.nbf > now + 60)) return { ok: false, reason: "token_not_yet_valid" };
+    if (claims.iat !== undefined && (!Number.isFinite(claims.iat) || claims.iat > now + 60)) return { ok: false, reason: "token_issued_in_future" };
+    if (claims.type !== "app") return { ok: false, reason: "token_type_unexpected" };
+    if (typeof claims.email !== "string" || !claims.email.trim()) return { ok: false, reason: "token_email_missing" };
 
     const certsUrl = teamDomain + "/cdn-cgi/access/certs";
     const certsResponse = await fetch(certsUrl, {
@@ -74,7 +74,7 @@ async function verifyAccessJwt(request, env) {
     const jwk = Array.isArray(jwks.keys)
       ? jwks.keys.find(key => key.kid === header.kid && key.kty === "RSA" && (!key.alg || key.alg === "RS256"))
       : null;
-    if (!jwk) return { ok: false, reason: "access_token_invalid" };
+    if (!jwk) return { ok: false, reason: "signing_key_not_found" };
 
     const publicKey = await crypto.subtle.importKey(
       "jwk",
@@ -92,11 +92,11 @@ async function verifyAccessJwt(request, env) {
       signature,
       signedContent
     );
-    if (!signatureValid) return { ok: false, reason: "access_token_invalid" };
+    if (!signatureValid) return { ok: false, reason: "signature_invalid" };
 
     return { ok: true, email: claims.email.trim().toLowerCase() };
   } catch {
-    return { ok: false, reason: "access_token_invalid" };
+    return { ok: false, reason: "token_validation_exception" };
   }
 }
 
@@ -109,7 +109,7 @@ export async function onRequestGet({ request, env }) {
     if (auth.verificationUnavailable) {
       return json({ ok: false, error: "Identity verification is temporarily unavailable." }, 503);
     }
-    return json({ ok: false, diagnostic: auth.reason || "access_token_invalid", error: auth.reason === "access_token_missing" ? "Cloudflare Access token was not forwarded to the health endpoint." : "Cloudflare Access token was received but could not be validated." }, 403);
+    return json({ ok: false, diagnostic: auth.reason || "access_token_invalid", error: auth.reason === "access_token_missing" ? "Cloudflare Access token was not forwarded to the health endpoint." : "Cloudflare Access token validation failed. The diagnostic identifies the failed check; no token contents are returned." }, 403);
   }
 
   if (!env.DB) {
