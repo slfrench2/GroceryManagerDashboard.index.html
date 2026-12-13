@@ -51,7 +51,18 @@ async function verifyAccessJwt(request, env) {
     const header = decodeJsonPart(parts[0]);
     const claims = decodeJsonPart(parts[1]);
     if (header.alg !== "RS256" || typeof header.kid !== "string") return { ok: false, reason: "token_header_invalid" };
-    if (claims.iss !== teamDomain) return { ok: false, reason: "token_issuer_mismatch" };
+    if (claims.iss !== teamDomain) {
+      let receivedIssuerHost = "unparseable";
+      try {
+        receivedIssuerHost = new URL(String(claims.iss)).host || "missing-host";
+      } catch {}
+      return {
+        ok: false,
+        reason: "token_issuer_mismatch",
+        expectedIssuerHost: expectedIssuer.host,
+        receivedIssuerHost
+      };
+    }
 
     const audiences = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
     if (!audiences.includes(audience)) return { ok: false, reason: "token_audience_mismatch" };
