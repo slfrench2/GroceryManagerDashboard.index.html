@@ -230,14 +230,15 @@ function renderEmployeeImportReview(parsed,rejected,fileName){
  const add=document.createElement('button');add.type='button';add.className='primary';add.style.flex='1';add.textContent='Confirm and import selected';
  add.disabled=!pendingEmployeeImportRows.length;
  add.onclick=()=>{
-  const selected=[];
+  const selected=[];let invalid=false;
   controls.forEach(control=>{
    if(!control.cb.checked)return;
    const name=displayName(control.nameInput.value),deptList=control.deptInput.value.split(/[,;|]/).map(x=>x.trim()).filter(Boolean),phone=control.phoneInput.value.trim();
-   if(!validImportedEmployeeName(name,false)){alert('Please correct the employee name "'+name+'". Store paths, headings, numbers, and shift text cannot be imported as names.');control.nameInput.focus();return;}
-   if(!deptList.length){alert('Add at least one department for '+name+'.');control.deptInput.focus();return;}
+   if(!validImportedEmployeeName(name,false)){invalid=true;alert('Please correct the employee name "'+name+'". Store paths, headings, numbers, and shift text cannot be imported as names.');control.nameInput.focus();return;}
+   if(!deptList.length||deptList.some(d=>/[\/\\]/.test(d))){invalid=true;alert('Enter valid department names (not a store path) for '+name+'.');control.deptInput.focus();return;}
    selected.push({name,departments:deptList,phone});
   });
+  if(invalid)return;
   if(!selected.length){alert('Select at least one valid employee to import.');return;}
   let added=0,updated=0;
   selected.forEach(item=>{
@@ -310,7 +311,7 @@ function install(){
  ['employeeDays','employeeAvailableFrom','employeeAvailableTo','employeeAvailabilityNotes'].forEach(id=>{document.querySelectorAll('[name="'+id+'"],#'+id).forEach(el=>{const wrap=el.closest('.availability-days')||el.closest('.grid')||el.closest('label')||el;wrap.style.display='none';});});
  const daysWrap=document.querySelector('.availability-days');if(daysWrap?.previousElementSibling?.tagName==='LABEL')daysWrap.previousElementSibling.style.display='none';
  const oldAvailLabel=document.querySelector('label[for="employeeAvailabilityNotes"]');if(oldAvailLabel)oldAvailLabel.style.display='none';
- if(card&&!$('p3CsvWrap')){const w=document.createElement('div');w.id='p3CsvWrap';w.style.cssText='margin-top:14px;padding-top:12px;border-top:1px solid var(--line)';w.innerHTML='<strong>Import employee list</strong><p class="small muted">Supports CSV, Excel (.xlsx/.xls), and text-based PDF lists. Use Name, Department, and Phone columns when available.</p><input id="p3EmployeeCsv" type="file" accept=".csv,.xlsx,.xls,.pdf,text/csv,application/pdf"><div class="small" id="p3CsvStatus" aria-live="polite"></div>';card.append(w);$('p3EmployeeCsv').addEventListener('change',e=>{if(e.target.files[0])importCsv(e.target.files[0]);});}
+ if(card&&!$('p3CsvWrap')){const w=document.createElement('div');w.id='p3CsvWrap';w.style.cssText='margin-top:14px;padding-top:12px;border-top:1px solid var(--line)';w.innerHTML='<strong>Import employee list</strong><p class="small muted">Supports MyTime Wall Schedule PDFs, CSV, and Excel (.xlsx/.xls). Wall Schedule PDFs use the Employee column and department section headings; review everything before importing.</p><input id="p3EmployeeCsv" type="file" accept=".csv,.xlsx,.xls,.pdf,text/csv,application/pdf"><div class="small" id="p3CsvStatus" aria-live="polite"></div><div id="p3EmployeeImportReview"></div>';card.append(w);$('p3EmployeeCsv').addEventListener('change',e=>{if(e.target.files[0])importCsv(e.target.files[0]);});}
  const oldImport=$('importEmployeesBtn');if(oldImport){oldImport.textContent='Import employee list';oldImport.onclick=()=>$('p3EmployeeCsv')?.click();}if($('employeeImportPanel'))$('employeeImportPanel').style.display='none';
  $('showEmployeeForm').onclick=()=>{editing=null;open(null);};$('cancelEmployeeEdit').onclick=close;$('saveEmployeeProfile').onclick=saveEmployee;
  if(typeof renderEmployeeDirectory==='function')renderEmployeeDirectory=render;
