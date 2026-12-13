@@ -1687,14 +1687,14 @@ html[data-theme="light"] .nav button.active{
 <section class="panel" id="morningcall">
 <div class="card">
 <div class="row" style="margin-bottom:10px"><div style="min-width:0"><h2 style="margin:0">Morning conference call</h2><div class="small" id="morningCallSummary"></div></div><button class="secondary" id="toggleMorningCall" type="button" aria-expanded="true" aria-controls="morningCallBody" style="flex:none">▲ Minimize</button></div>
-<div class="callbox" id="morningCallBody"><div class="row"><strong>Scheduled call</strong><span class="pill">Morning</span></div>
+<div class="callbox" id="scheduledCallBody"><div class="row"><strong>Scheduled call</strong><span class="pill">Morning</span></div>
 <label for="calltime">Call time</label><input type="time" id="calltime">
 <label for="calltopic">Call / meeting details</label><input id="calltopic" placeholder="Daily corporate / district call">
 <label for="callReminder">Reminder before call</label>
 <select id="callReminder"><option value="0">No reminder</option><option value="10">10 minutes before</option><option value="15">15 minutes before</option><option value="30">30 minutes before</option><option value="60">1 hour before</option></select>
 <div id="callCountdown" style="margin-top:10px;padding:10px 12px;border-radius:10px;background:#f6f9f6;border:1px solid var(--line);font-weight:700;font-size:13px"></div>
 <button class="secondary" id="downloadCallIcs" type="button" style="width:100%;margin-top:8px">📅 Add this daily call to my calendar (.ics)</button>
-<p class="small">Before the call: review sales, labor, staffing, inventory issues and customer concerns. After the call: record announcements, decisions, owners and due dates.</p>
+<p class="small">Before the call: review sales, labor, staffing, inventory issues and customer concerns. After the call: record announcements, decisions, owners and due dates.</p></div>
 <div class="morning-report" style="margin-top:16px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface)">
   <div class="row" style="align-items:center"><h3 style="margin:0">JAYC FOODS | 9 AM DAILY CALL</h3><span class="pill" id="morningCallProgress">0% complete</span></div>
   <p class="small" style="margin:5px 0 10px"><strong>RALLY:</strong> Sales • Great Store Conditions • Composite • Customer Experience • In Stock<br><em>Store Leader reports unless not working or ASL is hosting | Effective 10/26/26</em></p>
@@ -2984,7 +2984,7 @@ $('downloadCallIcs').onclick=()=>{
 };
 function applyMorningCollapse(){
  const c=!!state.morningCollapsed;
- $('morningCallBody').style.display=c?'none':'';
+ $('scheduledCallBody').style.display=c?'none':'';
  const btn=$('toggleMorningCall');
  btn.textContent=c?'▼ Expand':'▲ Minimize';
  btn.setAttribute('aria-expanded',c?'false':'true');
