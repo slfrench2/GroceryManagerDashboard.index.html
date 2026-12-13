@@ -120,7 +120,17 @@ export async function onRequestGet({ request, env }) {
     if (auth.verificationUnavailable) {
       return json({ ok: false, error: "Identity verification is temporarily unavailable." }, 503);
     }
-    return json({ ok: false, diagnostic: auth.reason || "access_token_invalid", error: auth.reason === "access_token_missing" ? "Cloudflare Access token was not forwarded to the health endpoint." : "Cloudflare Access token validation failed. The diagnostic identifies the failed check; no token contents are returned." }, 403);
+    return json({
+      ok: false,
+      diagnostic: auth.reason || "access_token_invalid",
+      ...(auth.reason === "token_issuer_mismatch" ? {
+        expectedIssuerHost: auth.expectedIssuerHost,
+        receivedIssuerHost: auth.receivedIssuerHost
+      } : {}),
+      error: auth.reason === "access_token_missing"
+        ? "Cloudflare Access token was not forwarded to the health endpoint."
+        : "Cloudflare Access token validation failed. The diagnostic identifies the failed check; no token contents are returned."
+    }, 403);
   }
 
   if (!env.DB) {
