@@ -129,45 +129,40 @@ async function employeeImportRows(file){
  if(ext==='pdf'||file.type==='application/pdf'){
   const lib=await loadPdfJs(),pdf=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise,all=[];
   const wallEntries=new Map(),wallRejected=[];let wallScheduleDetected=false,currentDepartment='';
+  const employeeStart=/^([A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ'’.-]*,\s*[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ'’.-]*(?:\s+[A-Za-z])?)(?=\s|$)/u;
   for(let pageNo=1;pageNo<=Math.min(pdf.numPages,20);pageNo++){
-   const page=await pdf.getPage(pageNo),tc=await page.getTextContent(),items=(tc.items||[]).filter(x=>x.str&&x.str.trim());
-   const lines=groupEmployeePdfLines(items);
+   const page=await pdf.getPage(pageNo),tc=await page.getTextContent();
+   const lines=groupEmployeePdfLines((tc.items||[]).filter(x=>x.str&&x.str.trim())).sort((a,b)=>b.y-a.y);
+   lines.forEach(line=>{if(line.text)all.push([line.text]);});
+   // MyTime Wall Schedule pages can combine the Employee/Job headings into
+   // different text items, and continuation pages may omit both headings.
+   // Identify the department from its path when present, then carry it forward.
    const pathLine=lines.find(line=>/^Kroger\/Retail\/Supermarket\//i.test(line.text));
    if(pathLine){
-    const cut=pathLine.text.lastIndexOf('/');
-    if(cut>=0)currentDepartment=pathLine.text.slice(cut+1).trim();
-   }
-   const employeeHeader=items.find(x=>String(x.str||'').trim().toLowerCase()==='employee');
-   const jobHeader=items.find(x=>String(x.str||'').trim().toLowerCase()==='job');
-   if(employeeHeader&&jobHeader){
+    currentDepartment=pathLine.text.slice(pathLine.text.lastIndexOf('/')+1).trim();
     wallScheduleDetected=true;
-    const empX=Number(employeeHeader.transform?.[4]||0)+Number(employeeHeader.width||0)/2;
-    const jobX=Number(jobHeader.transform?.[4]||0)+Number(jobHeader.width||0)/2;
-    const employeeColumnRight=(empX+jobX)/2;
-    const headerY=Number(employeeHeader.transform?.[5]||0);
-    lines.forEach(line=>{
-     if(!(line.y<headerY-3))return;
-     const left=line.items.filter(x=>x.center<employeeColumnRight);
-     if(!left.length)return;
-     const raw=left.map(x=>x.text).join(' ').replace(/\s+/g,' ').trim();
-     if(!raw)return;
-     if(/^Kroger\/Retail\/Supermarket\//i.test(raw)||/^(employee|job|total|page|wall schedule)$/i.test(raw))return;
-     if(!validWallScheduleEmployeeName(raw)){
-      if(/[A-Za-z]{2}/.test(raw))wallRejected.push({raw,reason:/[\/\\]/.test(raw)?'Store or department path, not an employee name.':/\d/.test(raw)?'Contains schedule numbers.':'Does not match the employee-name column format.'});
-      return;
-     }
-     if(!currentDepartment){
-      wallRejected.push({raw,reason:'The schedule department heading could not be identified.'});
-      return;
-     }
-     const name=displayName(raw),key=norm(name);
-     if(!wallEntries.has(key))wallEntries.set(key,{name,departments:[],phone:''});
-     const entry=wallEntries.get(key);
-     if(!entry.departments.includes(currentDepartment))entry.departments.push(currentDepartment);
-    });
-   }else{
-    lines.sort((a,b)=>b.y-a.y).forEach(line=>{if(line.text)all.push([line.text]);});
    }
+   if(lines.some(line=>/\bEmployee\b/i.test(line.text)&&/\bJob\b/i.test(line.text)))wallScheduleDetected=true;
+   lines.forEach(line=>{
+    // Employee names begin in the first (left-most) schedule column. The
+    // printed-for name in the page header is far to the right and is ignored.
+    if(!line.items.length||line.items[0].x>100||/^\s*Printed for\b/i.test(line.text))return;
+    const match=line.text.match(employeeStart);
+    if(!match)return;
+    const raw=match[1].replace(/\s+/g,' ').trim();
+    if(!validWallScheduleEmployeeName(raw)){
+     wallRejected.push({raw,reason:'Does not match the employee-name format.'});
+     return;
+    }
+    if(!currentDepartment){
+     wallRejected.push({raw,reason:'The schedule department heading could not be identified.'});
+     return;
+    }
+    const name=displayName(raw),key=norm(name);
+    if(!wallEntries.has(key))wallEntries.set(key,{name,departments:[],phone:''});
+    const entry=wallEntries.get(key);
+    if(!entry.departments.includes(currentDepartment))entry.departments.push(currentDepartment);
+   });
   }
   if(wallScheduleDetected){
    const uniqueRejected=new Map();wallRejected.forEach(x=>{const k=x.raw.toLowerCase();if(!uniqueRejected.has(k))uniqueRejected.set(k,x);});
@@ -175,7 +170,7 @@ async function employeeImportRows(file){
   }
   return all;
  }
- throw new Error('Use a CSV, Excel (.xlsx/.xls), or PDF file.');
+ throw new Error('Use a CSV, Excel (.xlsx/.xls), or text-based PDF file.');
 }
 let pendingEmployeeImportRows=[];
 function closeEmployeeImportReview(){
