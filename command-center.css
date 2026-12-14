@@ -13,6 +13,10 @@
   --cc-muted:#a4b7bd;
   --cc-sidebar:clamp(188px,14vw,222px);
 }
+/* Enhancements are opt-in to the dark Store theme; other themes retain their own UI. */
+.cc-brand-badge,.cc-store-badge,.cc-notification-button,.cc-quick-access,
+.cc-snapshot-metrics,.cc-dept-visual,.cc-dept-statuses,.cc-sales-kpis,
+.cc-labor-visual,.cc-staffing-visual,.cc-closeout-meter{display:none}
 @media (min-width:1100px){
   html[data-theme="dark"][data-gsm-template="store"] body{
     background:var(--cc-bg)!important;
@@ -305,6 +309,22 @@
     display:block!important;color:#fff!important;font-size:21px!important;font-weight:900!important;
   }
   html[data-theme="dark"][data-gsm-template="store"] #gsmDepartmentHomeCard .gsm-dept-stat .muted{font-size:9px!important}
+  html[data-theme="dark"][data-gsm-template="store"] .home-dashboard-main .cc-ring{
+    --cc-pct:0%;position:relative!important;display:grid!important;place-items:center!important;
+    border-radius:50%!important;background:conic-gradient(var(--cc-green) var(--cc-pct),#35464e 0)!important;
+  }
+  html[data-theme="dark"][data-gsm-template="store"] .home-dashboard-main .cc-ring:before{
+    content:"";position:absolute;inset:9px;border-radius:50%;background:#111b20;border:1px solid #2e4249;
+  }
+  html[data-theme="dark"][data-gsm-template="store"] .home-dashboard-main .cc-ring>div{
+    position:relative;z-index:1;text-align:center;
+  }
+  html[data-theme="dark"][data-gsm-template="store"] .home-dashboard-main .cc-ring strong{
+    display:block;color:#fff;font-size:21px;font-weight:900;
+  }
+  html[data-theme="dark"][data-gsm-template="store"] .home-dashboard-main .cc-ring span{
+    display:block;color:#a8bec1;font-size:8px;
+  }
   html[data-theme="dark"][data-gsm-template="store"] .cc-dept-visual{
     display:flex!important;align-items:center!important;justify-content:center!important;margin:6px 0 8px!important;
   }
@@ -532,6 +552,25 @@
   html[data-theme="dark"][data-gsm-template="store"] #gsm10Closeout .gsm10-checks input:checked:after{
     content:"✓"!important;position:absolute!important;inset:-1px!important;display:grid!important;place-items:center!important;
     color:#062014!important;font-size:11px!important;font-weight:1000!important;line-height:1!important;
+  }
+  html[data-theme="dark"][data-gsm-template="store"] #gsm10Closeout .cc-closeout-meter{
+    display:grid!important;gap:5px!important;padding:8px 10px!important;
+    border:1px solid #2f4249!important;border-radius:9px!important;background:#17242a!important;
+  }
+  html[data-theme="dark"][data-gsm-template="store"] #gsm10Closeout .cc-closeout-meter-head{
+    display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;
+  }
+  html[data-theme="dark"][data-gsm-template="store"] #gsm10Closeout .cc-closeout-meter-head strong{
+    color:#20e775!important;font-size:17px!important;
+  }
+  html[data-theme="dark"][data-gsm-template="store"] #gsm10Closeout .cc-closeout-meter-head span{
+    color:#a7bbc0!important;font-size:8px!important;
+  }
+  html[data-theme="dark"][data-gsm-template="store"] #gsm10Closeout .cc-closeout-meter-track{
+    height:5px!important;overflow:hidden!important;border-radius:8px!important;background:#33444b!important;
+  }
+  html[data-theme="dark"][data-gsm-template="store"] #gsm10Closeout .cc-closeout-meter-track i{
+    display:block!important;height:100%!important;border-radius:8px!important;background:linear-gradient(90deg,#12b957,#4cff91)!important;
   }
   html[data-theme="dark"][data-gsm-template="store"] #gsm10Closeout .gsm-closeout-progress{
     display:grid!important;grid-template-columns:42px minmax(0,1fr)!important;align-items:center!important;
