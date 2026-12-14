@@ -1830,7 +1830,7 @@ html[data-theme="light"] .nav button.active{
 <div class="card"><h2>Import a schedule</h2>
 <p class="muted">Choose a PDF (or a photo / screenshot) of a schedule. Pages are saved on this device so you can view them anytime, even offline.</p>
 <label for="schedFile">PDF or image</label><input id="schedFile" type="file" accept="application/pdf,image/*">
-<div class="grid"><div><label for="schedKind">Type</label><select id="schedKind"><option value="daily">Daily schedule</option><option value="weekly">Weekly schedule</option></select></div><div><label for="schedImportDate" id="schedImportDateLabel">Schedule date</label><input type="date" id="schedImportDate"></div></div>
+<label for="schedImportDate">Week of</label><input type="date" id="schedImportDate"><p class="small">Choose any date within the week printed on the schedule.</p>
 <label for="schedTitle">Label (optional)</label><input id="schedTitle" placeholder="e.g. Front end, Produce, Store schedule">
 <button class="primary" id="schedImport" type="button">Import schedule</button>
 <p class="small" id="schedStatus" style="margin-top:8px"></p>
@@ -2939,8 +2939,6 @@ $('schedToday').onclick=()=>{schedDate=new Date();renderSchedules();};
 $('schedDate').onchange=()=>{if($('schedDate').value){schedDate=parseYmd($('schedDate').value);renderSchedules();}};
 $('weekStart').onchange=()=>{state.weekStart=Number($('weekStart').value)||0;save();renderSchedules();};
 $('schedImportDate').value=ymd(new Date());
-function syncImportLabel(){$('schedImportDateLabel').textContent=$('schedKind').value==='weekly'?'Any date in that week':'Schedule date';}
-$('schedKind').onchange=syncImportLabel;syncImportLabel();
 $('schedImport').onclick=async()=>{
  const f=$('schedFile').files[0],status=$('schedStatus'),btn=$('schedImport');
  if(!f){status.textContent='Choose a PDF or a photo of the schedule first.';return;}
@@ -2952,7 +2950,7 @@ $('schedImport').onclick=async()=>{
   let pages,total=1,grid=null;
   if(isPdf){({pages,total,grid}=await pdfToImages(f));}else{pages=[await imageToDataUrl(f)];}
   stage='saving on this device';
-  const rec={id:Date.now().toString(),kind:$('schedKind').value,date,title:$('schedTitle').value.trim(),fileName:f.name,pages,total,grid:grid||null,pdf:isPdf?f:null,created:new Date().toISOString()};
+  const rec={id:Date.now().toString(),kind:'weekly',date,title:$('schedTitle').value.trim(),fileName:f.name,pages,total,grid:grid||null,pdf:isPdf?f:null,created:new Date().toISOString()};
   try{await dbPut(rec);}catch(e1){rec.pdf=null;await dbPut(rec);}
   schedDate=parseYmd(date);await loadSchedules();
   $('schedFile').value='';$('schedTitle').value='';
