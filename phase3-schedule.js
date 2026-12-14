@@ -431,6 +431,22 @@ function p3bLabor(){
   const ok=document.createElement('button');ok.type='button';ok.className='primary';ok.textContent='Confirm & Import';const cancel=document.createElement('button');cancel.type='button';cancel.className='secondary';cancel.textContent='Cancel';box.append(ok,cancel);preview.append(box);
   ok.onclick=()=>{const all=laborForecasts();all[data.weekStart]={store:String(data.store),departments:Object.fromEntries(Object.entries(data.departments).map(([n,v])=>[n,String(v.weekly)])),dailyStore:data.daily,dailyDepartments:Object.fromEntries(Object.entries(data.departments).map(([n,v])=>[n,v.daily])),source:f.name,importedAt:new Date().toISOString()};saveLaborForecasts(all);schedDate=parseYmd(data.weekStart);if($('schedDate'))$('schedDate').value=data.weekStart;p3bLabor();};cancel.onclick=()=>{preview.innerHTML='';input.value='';};
  }catch(e){preview.textContent='Could not read CSV: '+e.message;preview.style.color='var(--red)';}};
+ const pulse=$('gsmLaborPulseCard');
+ if(pulse){
+  const fmt=n=>Number(n).toFixed(1),signed=n=>(n>0?'+':'')+fmt(n);
+  const put=(id,value)=>{const el=$(id);if(el)el.textContent=value;};
+  const day=dayNow(),todayActual=actual.daily[day]||0,todayForecast=week.dailyStore?.[day],weekForecast=week.store===''||week.store===undefined?null:Number(week.store),variance=weekForecast===null?null:actual.storeHours-weekForecast;
+  put('gsmLaborPulseWeek',new Date(key+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'})+' – '+new Date(days[6]+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}));
+  put('gsmLaborPulseScheduled',fmt(actual.storeHours));
+  put('gsmLaborPulseForecast',weekForecast===null?'—':fmt(weekForecast));
+  put('gsmLaborPulseVariance',variance===null?'—':signed(variance));
+  put('gsmLaborPulseVarianceLabel',variance===null?'Import a forecast':variance>0?'hours over forecast':variance<0?'hours under forecast':'on forecast');
+  const vEl=$('gsmLaborPulseVariance');if(vEl)vEl.style.color=variance===null?'var(--muted)':variance>0?'var(--red)':variance<0?'var(--green2)':'var(--ink)';
+  put('gsmLaborPulseToday',"Today: "+fmt(todayActual)+" scheduled hours"+(todayForecast===undefined?' · no daily forecast':" · "+fmt(todayForecast)+" forecast · "+signed(todayActual-Number(todayForecast))+" variance"));
+  const list=$('gsmLaborPulseDepartments');if(list){list.innerHTML='';const rows=Object.entries(week.departments||{}).map(([name,hours])=>({name,forecast:Number(hours),scheduled:actual.totals[name]||0,variance:(actual.totals[name]||0)-Number(hours)})).sort((a,b)=>Math.abs(b.variance)-Math.abs(a.variance)).slice(0,3);
+   rows.forEach(r=>{const line=document.createElement('div');line.className='gsm-labor-pulse-dept';const n=document.createElement('span');n.textContent=r.name;const val=document.createElement('strong');val.textContent=signed(r.variance)+' hrs';val.style.color=r.variance>0?'var(--red)':r.variance<0?'var(--green2)':'var(--ink)';line.append(n,val);list.append(line);});
+  }
+ }
  const storeForecast=week.store===''||week.store===undefined?null:Number(week.store),store=document.createElement('div');store.className='metric';store.style.marginTop='12px';store.innerHTML='<div class="muted">Store scheduled hours</div><div class="value">'+actual.storeHours.toFixed(1)+'</div>';root.append(store);
  const sv=document.createElement('p');sv.className='small';sv.textContent=storeForecast===null?'No store forecast imported.': 'Store variance: '+(actual.storeHours-storeForecast>=0?'+':'')+(actual.storeHours-storeForecast).toFixed(1)+' hours';root.append(sv);
  const heading=document.createElement('h3');heading.textContent='Department labor';root.append(heading);
