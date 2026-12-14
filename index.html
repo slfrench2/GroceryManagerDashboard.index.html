@@ -1676,6 +1676,19 @@ html[data-theme="light"] .nav button.active{
  window.gsmChecklistEditor={open};
 })();
 </script>
+<style id="gsm-labor-pulse-home-style">
+.gsm-labor-pulse{min-width:0}.gsm-labor-pulse .reference-section-title{display:flex;align-items:center;gap:10px}.gsm-labor-pulse .reference-section-title>.pill{margin-left:auto}
+.gsm-labor-pulse-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0}
+.gsm-labor-pulse-metrics>div{min-width:0;padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--soft);display:flex;flex-direction:column;gap:4px}
+.gsm-labor-pulse-metrics small,.gsm-labor-pulse-metrics span{font-size:11px;color:var(--muted)}
+.gsm-labor-pulse-metrics strong{font-size:clamp(19px,2.5vw,27px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.gsm-labor-pulse-today{font-size:13px;padding:10px 12px;border-radius:11px;background:var(--soft);margin-bottom:10px}
+.gsm-labor-pulse-depts{display:grid;gap:6px;margin:8px 0 12px}.gsm-labor-pulse-depts:empty{display:none}
+.gsm-labor-pulse-dept{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:7px 2px;border-bottom:1px solid var(--line)}
+.gsm-labor-pulse-dept strong{font-variant-numeric:tabular-nums}
+.gsm-labor-pulse .sales-link{width:100%;margin-top:5px}
+@media(max-width:480px){.gsm-labor-pulse-metrics{gap:6px}.gsm-labor-pulse-metrics>div{padding:9px 7px}.gsm-labor-pulse-metrics strong{font-size:19px}}
+</style>
 </head>
 <body>
 <header class="manager-header"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M5 9h8l6 34h31l7-24H17M23 50a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm25 0a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM21 25h34M23 34h29" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="brand-copy"><h1>Grocery Store Manager</h1><div class="brand-subtitle">Store Operations Dashboard</div><div class="header-meta"><span id="todayDate"></span><span id="currentTime"></span></div></div><button type="button" class="gsm-help-button" id="gsmQuickHelp" aria-label="Help and quick answers" title="Help">?</button><span class="store-status" title="Dashboard ready" aria-label="Dashboard ready"></span></header>
@@ -1739,6 +1752,17 @@ html[data-theme="light"] .nav button.active{
   <div class="sales-history" id="salesHistory"><span class="muted">No recent sales history recorded.</span></div>
   <button type="button" class="secondary sales-link" onclick="goTab('report')">Open Sales &amp; report →</button>
  </div>
+ <section class="card gsm-labor-pulse" id="gsmLaborPulseCard" data-home-widget="labor">
+  <div class="reference-section-title"><span class="section-symbol green">◷</span><div><div class="section-kicker">WORKFORCE</div><h2>Labor Pulse</h2></div><span class="pill" id="gsmLaborPulseWeek">This week</span></div>
+  <div class="gsm-labor-pulse-metrics">
+   <div><small>Scheduled</small><strong id="gsmLaborPulseScheduled">—</strong><span>hours this week</span></div>
+   <div><small>Forecast</small><strong id="gsmLaborPulseForecast">—</strong><span>hours this week</span></div>
+   <div><small>Variance</small><strong id="gsmLaborPulseVariance">—</strong><span id="gsmLaborPulseVarianceLabel">Import a forecast</span></div>
+  </div>
+  <div class="gsm-labor-pulse-today" id="gsmLaborPulseToday">Today's labor: waiting for schedule data</div>
+  <div class="gsm-labor-pulse-depts" id="gsmLaborPulseDepartments"></div>
+  <button type="button" class="secondary sales-link" onclick="goTab('schedule');setTimeout(()=>document.getElementById('gsmP3LaborPlanning')?.scrollIntoView({behavior:'smooth',block:'start'}),350)">Open Labor Planning →</button>
+ </section>
  <div hidden aria-hidden="true" id="departmentStatus"><div id="departmentStatusList"></div></div>
 </div>
 <div class="card workspace-alerts" id="workspaceAlertCenter"><div class="row"><h2>Priority alert center</h2><span class="pill warn" id="workspaceAlertTotal">0</span></div><div id="workspaceAlertList"></div></div><div class="card" id="workspaceActivityCard"><div class="row"><h2>Recent activity &amp; records</h2><span class="small">Saved records</span></div><div id="workspaceActivityList"></div></div>
