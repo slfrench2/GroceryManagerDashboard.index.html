@@ -1737,3 +1737,52 @@ html[data-theme="dark"][data-gsm-template="store"] #gsm10Staffing .cc-staffing-e
   display:none!important;
  }
 }
+
+
+/* COMMAND CENTER PASS 16 — sticky desktop sidebar with independent navigation scrolling.
+   The header remains in normal page flow. The sidebar begins below it, then sticks
+   to the viewport as the dashboard scrolls; the dashboard itself remains the page scroller. */
+@media (min-width:980px){
+ html[data-theme="dark"][data-gsm-template="store"] #storeSectionNav{
+  position:sticky!important;
+  top:0!important;
+  align-self:start!important;
+  grid-column:1!important;
+  grid-row:1 / span 100!important;
+  width:var(--cc-sidebar,248px)!important;
+  height:100vh!important;
+  max-height:100vh!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:12px 9px 12px 15px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  overflow:hidden!important;
+  overscroll-behavior:contain!important;
+  z-index:20!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #storeSectionNav>.cc-nav-scroll-region{
+  display:flex!important;
+  flex:1 1 auto!important;
+  flex-direction:column!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+  scrollbar-width:thin!important;
+  padding:0 2px 10px 0!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #storeSectionNav .cc-quick-access{
+  position:sticky!important;
+  bottom:0!important;
+  z-index:2!important;
+  display:grid!important;
+  flex:0 0 auto!important;
+  margin:8px 0 0!important;
+  padding:8px 0 2px!important;
+  background:linear-gradient(180deg,transparent 0%,var(--cc-bg) 16%)!important;
+ }
+}
