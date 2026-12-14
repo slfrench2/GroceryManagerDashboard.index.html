@@ -205,9 +205,10 @@ function p3bWeekly(){
       const line=document.createElement('div');
       if(sh.t){
        line.textContent=sh.t.replace('–',' – ');
-       const sub=document.createElement('div');sub.className='small';
-       sub.textContent=[sh.dept||dept,sh.jobDesc||''].filter(Boolean).join(' · ');
-       line.append(sub);
+       const extra=[];
+       if(sh.dept&&sh.dept!==dept)extra.push(sh.dept);
+       if(sh.jobDesc&&sh.crossDepartment)extra.push(sh.jobDesc);
+       if(extra.length){const sub=document.createElement('div');sub.className='small';sub.textContent=extra.join(' · ');line.append(sub);}
       }
       else line.textContent=sh.nonWorkingLabel||({PHOLH:'Paid Time Off',OFF:'Off','NO PAY':'No Pay'}[String(sh.desc||'').toUpperCase()]||sh.desc||'—');
       if(i)line.style.marginTop='3px';td.append(line);
