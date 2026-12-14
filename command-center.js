@@ -88,7 +88,33 @@
   let meter=card.querySelector('.cc-closeout-meter');if(!meter){meter=document.createElement('div');meter.className='cc-closeout-meter';checks.insertAdjacentElement('beforebegin',meter);}
   const sig=done+'/'+inputs.length;if(meter.dataset.sig!==sig){meter.dataset.sig=sig;meter.innerHTML='<div class="cc-closeout-meter-head"><strong>'+pct+'%</strong><span>'+done+'/'+inputs.length+' Complete</span></div><div class="cc-closeout-meter-track"><i style="width:'+pct+'%"></i></div>';}
  }
- function run(){addHeader();snapshot();sales();departments();labor();staffing();closeout();}
+ function addNotifications(){
+  const header=document.querySelector('header.manager-header');if(!header||header.querySelector('.cc-notification-button'))return;
+  const button=document.createElement('button');button.type='button';button.className='cc-notification-button';
+  button.setAttribute('aria-label','Open priority alerts');button.title='Priority alerts';
+  button.innerHTML='<span aria-hidden="true">♧</span><span class="cc-notification-count" aria-live="polite">0</span>';
+  button.addEventListener('click',()=>{$('workspaceAlertCenter')?.scrollIntoView({behavior:'smooth',block:'center'});});
+  header.insertBefore(button,header.querySelector('.cc-store-badge')||$('gsmQuickHelp')||null);
+  const badge=button.querySelector('.cc-notification-count'),total=$('workspaceAlertTotal');
+  const sync=()=>{const value=Number((text('workspaceAlertTotal').match(/\\d+/)||[])[0]||0);badge.textContent=value>99?'99+':String(value);badge.hidden=value===0;button.setAttribute('aria-label',value+' priority alert'+(value===1?'':'s')+'. Open alerts');};
+  sync();if(total)new MutationObserver(sync).observe(total,{childList:true,subtree:true,characterData:true});
+ }
+ function addQuickAccess(){
+  const nav=$('storeSectionNav');if(!nav||nav.querySelector('.cc-quick-access'))return;
+  const box=document.createElement('div');box.className='cc-quick-access';
+  box.innerHTML='<div class="cc-quick-access-title">Quick Access</div>'+
+   '<button type="button" data-tab="morningcall"><span aria-hidden="true">▣</span><span>Morning Conference Call</span></button>'+
+   '<button type="button" data-tab="schedule" data-cc-labor="1"><span aria-hidden="true">◷</span><span>Labor Planning</span></button>'+
+   '<button type="button" data-tab="departmentManagement"><span aria-hidden="true">☑</span><span>Open Walks</span></button>'+
+   '<button type="button" data-tab="tasks"><span aria-hidden="true">☷</span><span>Task List</span></button>'+
+   '<button type="button" data-tab="report"><span aria-hidden="true">▥</span><span>Reports</span></button>';
+  box.addEventListener('click',event=>{
+   const button=event.target.closest('button[data-cc-labor]');if(!button)return;
+   setTimeout(()=>document.getElementById('gsmP3LaborPlanning')?.scrollIntoView({behavior:'smooth',block:'start'}),350);
+  });
+  nav.appendChild(box);
+ }
+ function run(){addHeader();addNotifications();addQuickAccess();snapshot();sales();departments();labor();staffing();closeout();}
  let queued=false;const schedule=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;try{run()}catch(e){console.error('Command Center enhancement:',e)}})};
  run();
  const observer=new MutationObserver(schedule);observer.observe(home,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden','checked','style']});
