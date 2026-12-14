@@ -95,6 +95,30 @@ async function loadSheetJs(){
  await new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';sc.onload=resolve;sc.onerror=()=>reject(new Error('Excel reader unavailable'));document.head.append(sc);});
  return window.XLSX;
 }
+function groupEmployeePdfLines(items){
+ const lines=[];
+ (items||[]).filter(x=>x&&x.str&&String(x.str).trim()).forEach(it=>{
+  const x=Number(it.transform?.[4]||0),y=Number(it.transform?.[5]||0),width=Number(it.width||0);
+  let line=lines.find(v=>Math.abs(v.y-y)<2.5);
+  if(!line){line={y,items:[]};lines.push(line);}
+  line.items.push({text:String(it.str).trim(),x,width,center:x+width/2});
+ });
+ return lines.map(line=>{
+  line.items.sort((a,b)=>a.x-b.x);
+  return {...line,text:line.items.map(x=>x.text).join(' ').replace(/\s+/g,' ').trim()};
+ });
+}
+function validWallScheduleEmployeeName(value){
+ const s=String(value||'').replace(/\s+/g,' ').trim();
+ return /^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ'’.-]*(?:\s+[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ'’.-]*)*,\s*[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ'’.-]*(?:\s+[A-Za-zÀ-ÖØ-öø-ÿ0-9'’.-]+){0,2}$/u.test(s)
+  && !/[\/\\0-9]/.test(s);
+}
+function validImportedEmployeeName(value,allowSingle){
+ const s=String(value||'').replace(/\s+/g,' ').trim();
+ if(!s||s.length>80||/[\/\\0-9:]/.test(s)||/\b(kroger|retail|supermarket|wall schedule|employee|associate|job|total|page)\b/i.test(s))return false;
+ const parts=s.replace(/,/g,' ').split(/\s+/).filter(Boolean);
+ return parts.length>=(allowSingle?1:2)&&parts.length<=6&&parts.every(x=>/^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ'’.-]*$/.test(x));
+}
 async function employeeImportRows(file){
  const ext=(file.name.split('.').pop()||'').toLowerCase();
  if(ext==='csv')return parseCsv(await file.text());
@@ -103,47 +127,155 @@ async function employeeImportRows(file){
   return XLSX.utils.sheet_to_json(sheet,{header:1,defval:'',raw:false});
  }
  if(ext==='pdf'||file.type==='application/pdf'){
-  const lib=await loadPdfJs(),pdf=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise,all=[];
-  for(let i=1;i<=Math.min(pdf.numPages,20);i++){
-   const page=await pdf.getPage(i),tc=await page.getTextContent(),items=tc.items.filter(x=>x.str&&x.str.trim()).map(x=>({text:x.str.trim(),x:x.transform[4],y:x.transform[5]})).sort((a,b)=>b.y-a.y||a.x-b.x);
-   const lines=[];items.forEach(it=>{let line=lines.find(x=>Math.abs(x.y-it.y)<4);if(!line){line={y:it.y,parts:[]};lines.push(line);}line.parts.push(it);});
-   lines.sort((a,b)=>b.y-a.y).forEach(line=>{const text=line.parts.sort((a,b)=>a.x-b.x).map(x=>x.text).join(' ').replace(/\s+/g,' ').trim();if(text)all.push([text]);});
+  // Reuse the exact PDF extraction pipeline already used by Daily/Weekly Schedules.
+  // This keeps employee import aligned with the parser proven to read this Wall Schedule.
+  if(typeof extractGridFromFile!=='function')throw new Error('The shared schedule PDF reader is unavailable. Refresh the dashboard and try again.');
+  const grid=await extractGridFromFile(file);
+  if(!grid||!Array.isArray(grid.rows)||!grid.rows.length){
+   return {kind:'wallSchedule',items:[],rejected:[{raw:file.name,reason:'The schedule reader did not find employee rows. Try the same PDF in Daily/Weekly Schedules to confirm it can be read.'}]};
   }
-  return all;
+  const entries=new Map(),rejected=[];
+  grid.rows.forEach(row=>{
+   const raw=String(row.name||'').replace(/\s+/g,' ').trim();
+   const dept=String(row.dept||'').trim();
+   if(!validWallScheduleEmployeeName(raw)){
+    if(raw)rejected.push({raw,reason:'The shared schedule reader returned a value that is not a complete employee name.'});
+    return;
+   }
+   if(!dept||/[\/\\]/.test(dept)){
+    rejected.push({raw,reason:'The schedule department could not be identified; this row was not imported.'});
+    return;
+   }
+   const name=displayName(raw),key=norm(name);
+   if(!entries.has(key))entries.set(key,{name,departments:[],phone:''});
+   const item=entries.get(key);
+   if(!item.departments.includes(dept))item.departments.push(dept);
+  });
+  return {kind:'wallSchedule',items:[...entries.values()].sort((a,b)=>a.name.localeCompare(b.name)),rejected};
  }
  throw new Error('Use a CSV, Excel (.xlsx/.xls), or PDF file.');
+}
+let pendingEmployeeImportRows=[];
+function closeEmployeeImportReview(){
+ const root=$('p3EmployeeImportReview');if(root)root.innerHTML='';
+ pendingEmployeeImportRows=[];
+}
+function renderEmployeeImportReview(parsed,rejected,fileName){
+ const root=$('p3EmployeeImportReview');if(!root)return;
+ root.innerHTML='';pendingEmployeeImportRows=[];
+ const unique=new Map();
+ (parsed||[]).forEach(item=>{
+  const name=displayName(item.name),key=norm(name);
+  if(!name||!key)return;
+  if(!unique.has(key))unique.set(key,{name,departments:[...new Set((item.departments||[]).map(x=>String(x||'').trim()).filter(Boolean))],phone:String(item.phone||'').trim()});
+  else{
+   const existing=unique.get(key);
+   existing.departments=[...new Set(existing.departments.concat(item.departments||[]).map(x=>String(x||'').trim()).filter(Boolean))];
+   if(!existing.phone&&item.phone)existing.phone=String(item.phone).trim();
+  }
+ });
+ pendingEmployeeImportRows=[...unique.values()];
+ const panel=document.createElement('div');panel.style.cssText='margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface,var(--card))';
+ const heading=document.createElement('strong');heading.textContent='Review employee import';panel.append(heading);
+ const known=departments();
+ const summary=document.createElement('p');summary.className='small muted';
+ summary.textContent=pendingEmployeeImportRows.length+' valid employee name(s) · '+(rejected||[]).length+' rejected / uncertain entr'+((rejected||[]).length===1?'y':'ies')+'. Review names and departments before confirming.';
+ panel.append(summary);
+ const controls=[];
+ pendingEmployeeImportRows.forEach((item,index)=>{
+  const row=document.createElement('div');row.style.cssText='display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;padding:10px 0;border-top:1px solid var(--line);align-items:start';
+  const cb=document.createElement('input');cb.type='checkbox';cb.checked=true;cb.setAttribute('aria-label','Import '+item.name);cb.style.cssText='width:20px;height:20px;margin-top:24px';
+  const fields=document.createElement('div');fields.style.minWidth='0';
+  const nameLabel=document.createElement('label');nameLabel.textContent='Employee name';
+  const nameInput=document.createElement('input');nameInput.type='text';nameInput.value=item.name;nameInput.autocomplete='off';nameLabel.append(nameInput);
+  const deptLabel=document.createElement('label');deptLabel.textContent='Department(s), comma separated';
+  const deptInput=document.createElement('input');deptInput.type='text';deptInput.value=item.departments.join(', ');deptInput.placeholder=known.join(', ')||'Enter department';deptLabel.append(deptInput);
+  const phoneLabel=document.createElement('label');phoneLabel.textContent='Phone (optional)';
+  const phoneInput=document.createElement('input');phoneInput.type='tel';phoneInput.value=item.phone||'';phoneLabel.append(phoneInput);
+  const existing=state.employeeDirectory.find(p=>!p.archivedAt&&norm(displayName(p.name))===norm(item.name));
+  if(existing){const note=document.createElement('div');note.className='small muted';note.textContent='Already in directory — selected departments will be merged into this profile.';fields.append(note);}
+  fields.append(nameLabel,deptLabel,phoneLabel);row.append(cb,fields);panel.append(row);
+  controls.push({cb,nameInput,deptInput,phoneInput});
+ });
+ if(rejected&&rejected.length){
+  const details=document.createElement('details');details.style.cssText='margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:10px';
+  const summaryEl=document.createElement('summary');summaryEl.textContent='Rejected / uncertain entries ('+rejected.length+') — not imported';details.append(summaryEl);
+  rejected.forEach(item=>{const line=document.createElement('p');line.className='small muted';line.style.margin='8px 0';line.textContent=item.raw+' — '+item.reason;details.append(line);});
+  panel.append(details);
+ }
+ const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:12px';
+ const cancel=document.createElement('button');cancel.type='button';cancel.className='secondary';cancel.textContent='Cancel';cancel.onclick=()=>{closeEmployeeImportReview();$('p3EmployeeCsv').value='';};
+ const add=document.createElement('button');add.type='button';add.className='primary';add.style.flex='1';add.textContent='Confirm and import selected';
+ add.disabled=!pendingEmployeeImportRows.length;
+ add.onclick=()=>{
+  const selected=[];let invalid=false;
+  controls.forEach(control=>{
+   if(!control.cb.checked)return;
+   const name=displayName(control.nameInput.value),deptList=control.deptInput.value.split(/[,;|]/).map(x=>x.trim()).filter(Boolean),phone=control.phoneInput.value.trim();
+   if(!validImportedEmployeeName(name,false)){invalid=true;alert('Please correct the employee name "'+name+'". Store paths, headings, numbers, and shift text cannot be imported as names.');control.nameInput.focus();return;}
+   if(!deptList.length||deptList.some(d=>/[\/\\]/.test(d))){invalid=true;alert('Enter valid department names (not a store path) for '+name+'.');control.deptInput.focus();return;}
+   selected.push({name,departments:deptList,phone});
+  });
+  if(invalid)return;
+  if(!selected.length){alert('Select at least one valid employee to import.');return;}
+  let added=0,updated=0;
+  selected.forEach(item=>{
+   const match=state.employeeDirectory.find(p=>!p.archivedAt&&norm(displayName(p.name))===norm(item.name));
+   if(match){
+    const merged=[...new Set([...(match.departments||[]),match.primaryDepartment||'',...item.departments].filter(Boolean))];
+    match.departments=merged;
+    if(!match.primaryDepartment)match.primaryDepartment=merged[0]||'';
+    match.secondaryDepartments=merged.filter(x=>x!==match.primaryDepartment);
+    if(item.phone)match.phone=item.phone;
+    updated++;
+   }else{
+    const primary=item.departments[0]||'';
+    state.employeeDirectory.push({id:'emp-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),name:item.name,phone:item.phone||'',primaryDepartment:primary,secondaryDepartments:item.departments.filter(x=>x!==primary),departments:item.departments});
+    added++;
+   }
+  });
+  save();render();closeEmployeeImportReview();
+  $('p3CsvStatus').textContent='Imported '+added+' new employee(s); updated '+updated+' existing profile(s). Rejected entries were not imported.';
+  $('p3EmployeeCsv').value='';
+ };
+ panel.append(actions);actions.append(cancel,add);root.append(panel);
 }
 async function importCsv(file){
  const status=$('p3CsvStatus');status.textContent='Reading file…';
  try{
-  const rows=await employeeImportRows(file);if(rows.length<1){status.textContent='No employee rows found.';return;}
+  const imported=await employeeImportRows(file);
+  if(imported&&imported.kind==='wallSchedule'){
+   renderEmployeeImportReview(imported.items,imported.rejected,file.name);
+   status.textContent='Read MyTime Wall Schedule. Only names from the Employee column were selected; department headings were carried across continuation pages.';
+   return;
+  }
+  const rows=imported;
+  if(!Array.isArray(rows)||!rows.length){renderEmployeeImportReview([],[],file.name);status.textContent='No employee rows found.';return;}
   const first=(rows[0]||[]).map(x=>String(x||'').trim().toLowerCase()),hasHeader=first.some(x=>['name','employee','employee name','associate'].includes(x));
-  const headers=hasHeader?first:[],data=hasHeader?rows.slice(1):rows;
-  const parsed=data.map(row=>{
+  const headers=hasHeader?first:[],data=hasHeader?rows.slice(1):rows,parsed=[],rejected=[];
+  data.forEach(row=>{
    const cells=Array.isArray(row)?row.map(x=>String(x??'').trim()):[String(row||'').trim()];
+   let item;
    if(headers.length){
     const ix=(...keys)=>headers.findIndex(h=>keys.includes(h)),ni=ix('name','employee','employee name','associate'),di=ix('department','dept','departments'),pi=ix('phone','phone number','mobile');
-    if(ni>=0)return {name:cells[ni]||'',departments:di<0?[]:String(cells[di]||'').split(/[;|/]/).map(x=>x.trim()).filter(Boolean),phone:pi<0?'':cells[pi]||''};
+    if(ni>=0)item={name:cells[ni]||'',departments:di<0?[]:String(cells[di]||'').split(/[;|/]/).map(x=>x.trim()).filter(Boolean),phone:pi<0?'':cells[pi]||''};
    }
-   const raw=cells.join(' ').trim(),phone=(raw.match(/(?:\+?1[\s.-]?)?(?:\(?\d{3}\)?[\s.-]?)\d{3}[\s.-]?\d{4}/)||[])[0]||'';
-   const known=departments().sort((a,b)=>b.length-a.length),found=known.find(d=>raw.toLowerCase().includes(d.toLowerCase()));
-   const clean=phone?raw.replace(phone,' '):raw,withoutDept=found?clean.replace(new RegExp(found,'ig'),' '):clean;
-   const parts=cells.length>1?cells.filter(x=>x&&x!==phone&&!known.includes(x)):withoutDept.split(/\s{2,}|[,;|\t]/).map(x=>x.trim()).filter(Boolean);
-   return {name:(parts[0]||withoutDept).replace(/\s+/g,' ').trim(),departments:found?[found]:parts.slice(1).filter(x=>known.includes(x)),phone};
-  }).filter(x=>x.name);
-  if(!parsed.length){status.textContent='No employee names could be identified. Use a Name column in the file.';return;}
-  const missing=parsed.some(x=>!x.departments.length);let defaultDept='';if(missing){const opts=departments();if(opts.length===1)defaultDept=opts[0];else if(opts.length>1)defaultDept=prompt('Default department for imported entries without one? Choose from: '+opts.join(', '),'')||'';}
-  let added=0,updated=0,skipped=0;
-  parsed.forEach(item=>{if(!item.departments.length&&defaultDept&&departments().includes(defaultDept))item.departments=[defaultDept];if(!item.departments.length){skipped++;return;}
-   const match=find(item.name)||similar(item.name);
-   if(match){
-    if(confirm(item.name+' may match '+match.name+'. Update that existing profile?')){match.phone=item.phone||match.phone;match.departments=[...new Set((match.departments||[]).concat(item.departments))];updated++;}
-    else if(confirm('Create a separate profile for '+item.name+'?')){state.employeeDirectory.push({id:'emp-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),...item});added++;}
-    else skipped++;
-   }else if(confirm('Add '+item.name+' to the employee directory?')){state.employeeDirectory.push({id:'emp-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),...item});added++;}
-   else skipped++;
+   if(!item){
+    const raw=cells.join(' ').trim(),phone=(raw.match(/(?:\+?1[\s.-]?)?(?:\(?\d{3}\)?[\s.-]?)\d{3}[\s.-]?\d{4}/)||[])[0]||'';
+    const known=departments().sort((a,b)=>b.length-a.length),found=known.find(d=>raw.toLowerCase().includes(d.toLowerCase()));
+    const clean=phone?raw.replace(phone,' '):raw,withoutDept=found?clean.replace(new RegExp(found,'ig'),' '):clean;
+    const parts=cells.length>1?cells.filter(x=>x&&x!==phone&&!known.includes(x)):withoutDept.split(/\s{2,}|[,;|\t]/).map(x=>x.trim()).filter(Boolean);
+    item={name:(parts[0]||withoutDept).replace(/\s+/g,' ').trim(),departments:found?[found]:parts.slice(1).filter(x=>known.includes(x)),phone};
+   }
+   if(!validImportedEmployeeName(item.name,hasHeader)){
+    if(item.name)rejected.push({raw:item.name,reason:/[\/\\]/.test(item.name)?'Store or department path, not an employee name.':/\d/.test(item.name)?'Contains schedule numbers or shift details.':'Does not look like a full employee name.'});
+    return;
+   }
+   item.name=displayName(item.name);
+   parsed.push(item);
   });
-  save();render();status.textContent='Added '+added+' employee(s); updated '+updated+' existing profile(s); skipped '+skipped+'.';$('p3EmployeeCsv').value='';
+  renderEmployeeImportReview(parsed,rejected,file.name);
+  status.textContent='Review '+parsed.length+' employee name(s) and '+rejected.length+' rejected entr'+(rejected.length===1?'y':'ies')+'. Nothing has been saved yet.';
  }catch(e){status.textContent='Could not read this file: '+(e.message||'unsupported format');}
 }
 function install(){
@@ -157,8 +289,6 @@ function install(){
  ['employeeDays','employeeAvailableFrom','employeeAvailableTo','employeeAvailabilityNotes'].forEach(id=>{document.querySelectorAll('[name="'+id+'"],#'+id).forEach(el=>{const wrap=el.closest('.availability-days')||el.closest('.grid')||el.closest('label')||el;wrap.style.display='none';});});
  const daysWrap=document.querySelector('.availability-days');if(daysWrap?.previousElementSibling?.tagName==='LABEL')daysWrap.previousElementSibling.style.display='none';
  const oldAvailLabel=document.querySelector('label[for="employeeAvailabilityNotes"]');if(oldAvailLabel)oldAvailLabel.style.display='none';
- if(card&&!$('p3CsvWrap')){const w=document.createElement('div');w.id='p3CsvWrap';w.style.cssText='margin-top:14px;padding-top:12px;border-top:1px solid var(--line)';w.innerHTML='<strong>Import employee list</strong><p class="small muted">Supports CSV, Excel (.xlsx/.xls), and text-based PDF lists. Use Name, Department, and Phone columns when available.</p><input id="p3EmployeeCsv" type="file" accept=".csv,.xlsx,.xls,.pdf,text/csv,application/pdf"><div class="small" id="p3CsvStatus" aria-live="polite"></div>';card.append(w);$('p3EmployeeCsv').addEventListener('change',e=>{if(e.target.files[0])importCsv(e.target.files[0]);});}
- const oldImport=$('importEmployeesBtn');if(oldImport){oldImport.textContent='Import employee list';oldImport.onclick=()=>$('p3EmployeeCsv')?.click();}if($('employeeImportPanel'))$('employeeImportPanel').style.display='none';
  $('showEmployeeForm').onclick=()=>{editing=null;open(null);};$('cancelEmployeeEdit').onclick=close;$('saveEmployeeProfile').onclick=saveEmployee;
  if(typeof renderEmployeeDirectory==='function')renderEmployeeDirectory=render;
  render();
