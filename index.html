@@ -2881,7 +2881,7 @@ function renderWeeklyRoster(root,weekStart,weekEnd){
     const row=document.createElement('div');row.className='callin-entry gsm-week-person';
     const name=document.createElement('strong');name.textContent=person.name;row.append(name);
     if(person.job){const job=document.createElement('div');job.className='line';job.textContent=person.job;row.append(job);}
-    const shift=document.createElement('div');shift.className='line';shift.textContent=person.shift.t||person.shift.desc||'Shift time unavailable';row.append(shift);dayBox.append(row);
+    const shift=document.createElement('div');shift.className='line';shift.textContent=person.shift.t?(person.shift.t.replace('–',' – ')+(person.shift.breakText?' · '+person.shift.breakText:'')):person.shift.desc||'Shift time unavailable';row.append(shift);dayBox.append(row);
    });
   });
   root.append(dayBox);
@@ -4009,7 +4009,7 @@ if(morningChecklistButton){
   row(r,'Departments affected',affected.join(', ')||'None identified',affected.length?'gsm10-warn':'gsm10-good',()=>go('schedule'));
   const now=new Date(),ws=new Date(now);ws.setDate(now.getDate()-now.getDay());ws.setHours(0,0,0,0);const we=new Date(ws);we.setDate(ws.getDate()+6);
   const dates=(roster.rec.grid.dates||[]).filter(d=>{const x=new Date(d+'T00:00:00');return x>=ws&&x<=we;}),totals={};
-  (roster.rec.grid.rows||[]).forEach(p=>{let h=0;dates.forEach(d=>(p.shifts[d]||[]).forEach(sh=>h+=hours(sh.t)));if(h)totals[p.name]=h;});
+  (roster.rec.grid.rows||[]).forEach(p=>{let h=0;dates.forEach(d=>(p.shifts[d]||[]).forEach(sh=>h+=hours(sh)));if(h)totals[p.name]=h;});
   const risk=Object.entries(totals).filter(x=>x[1]>=35).sort((a,b)=>b[1]-a[1]);
   row(r,'Weekly hours estimate',dates.length>=5?(risk.length?risk.length+' associate(s) at 35+ hrs':'No 35+ hr schedules found'):'Full week schedule needed',risk.length?'gsm10-warn':'');
   risk.slice(0,4).forEach(([n,h])=>row(r,n,h.toFixed(1)+' hrs',h>=40?'gsm10-bad':'gsm10-warn'));
