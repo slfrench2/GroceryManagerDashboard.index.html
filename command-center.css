@@ -1610,3 +1610,56 @@ html[data-theme="dark"][data-gsm-template="store"] #gsm10Staffing .cc-staffing-e
   border-top-color:#263a3e!important;
  }
 }
+
+
+/* COMMAND CENTER PASS 13 — restore the full brand header; scroll every nav control together below it. */
+@media (min-width:1100px){
+ html[data-theme="dark"][data-gsm-template="store"] header.manager-header{
+  min-height:86px!important;height:auto!important;
+  padding:11px clamp(18px,2vw,30px)!important;
+  gap:18px!important;
+  position:sticky!important;top:0!important;z-index:60!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] header.manager-header .brand-mark{
+  width:52px!important;height:52px!important;flex-basis:52px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] header.manager-header .brand-copy h1{
+  font-size:clamp(23px,2vw,32px)!important;line-height:1.08!important;margin:0!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] header.manager-header .brand-subtitle{
+  font-size:14px!important;line-height:normal!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] header.manager-header .header-meta{
+  margin-top:4px!important;font-size:10px!important;line-height:normal!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] .cc-brand-badge{
+  flex-basis:118px!important;width:118px!important;height:56px!important;font-size:28px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] .cc-store-badge{
+  padding:9px 13px!important;gap:10px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] .cc-notification-button,
+ html[data-theme="dark"][data-gsm-template="store"] header.manager-header .gsm-help-button{
+  width:42px!important;height:42px!important;flex-basis:42px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #storeSectionNav{
+  position:fixed!important;top:86px!important;bottom:0!important;
+  background:var(--cc-bg)!important;border:0!important;box-shadow:none!important;
+  padding:12px 9px 12px!important;gap:6px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #storeSectionNav>.cc-nav-scroll-region{
+  display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+  min-height:0!important;width:100%!important;gap:7px!important;
+  overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+  scrollbar-color:#315b49 var(--cc-bg)!important;
+  background:transparent!important;padding:0 2px 12px 0!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #storeSectionNav>.cc-nav-scroll-region::-webkit-scrollbar-track{
+  background:var(--cc-bg)!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #storeSectionNav .cc-quick-access{
+  display:grid!important;flex:0 0 auto!important;flex-shrink:0!important;
+  margin:8px 0 0!important;padding:12px 0 0!important;
+  border-top:1px solid #263a3e!important;background:transparent!important;
+ }
+}
