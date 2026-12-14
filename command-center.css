@@ -641,6 +641,11 @@
 }
 @media (max-width:1099px){
   .cc-brand-badge,.cc-store-badge,.cc-notification-button,.cc-quick-access{display:none!important}
+  .home-dashboard-main{display:flex!important;flex-direction:column!important;gap:12px!important}
+  .home-dashboard-main>.dashboard-lower-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;width:100%!important}
+  .home-dashboard-main>.dashboard-lower-grid>.card{width:100%!important;min-width:0!important}
+  .sales-performance-card>.sales-performance-main{display:flex!important}
+  .sales-performance-card .sales-performance-ring{width:58px!important;height:58px!important;min-width:58px!important;flex-basis:58px!important}
 }
 @media (prefers-reduced-motion:reduce){
   .cc-ring,.cc-mini-metric,.cc-dept-chip,.cc-quick-access button{transition:none!important}
