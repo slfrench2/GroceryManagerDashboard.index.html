@@ -2687,7 +2687,7 @@ function parseSchedulePage(rawItems,carry){
  return {dates:heads.map(h=>h.key),rows,dept,continuationShifts};
 }
 function parseScheduleTextPages(pages){
- const dates=new Set(),rows=[];let dept='',lastRow=null;
+ const dates=new Set(),rows=[],warnings=[];let dept='',lastRow=null;
  pages.forEach(items=>{
   const r=parseSchedulePage(items,dept);if(!r)return;
   dept=r.dept;r.dates.forEach(d=>dates.add(d));
@@ -2698,10 +2698,10 @@ function parseScheduleTextPages(pages){
     if(!lastRow.shifts[dayKey])lastRow.shifts[dayKey]=[];
     lastRow.shifts[dayKey]=combineOvernightSegments(lastRow.shifts[dayKey].concat(incoming));
    });
-  }
+  }else if(continuationKeys.length){warnings.push('A schedule continuation was detected but could not be safely matched to an employee. Review the imported PDF pages.');}
   r.rows.forEach(row=>{rows.push(row);lastRow=row;});
  });
- return rows.length?{dates:[...dates].sort(),rows}:null;
+ return rows.length?{dates:[...dates].sort(),rows,warnings}:null;
 }
 /*PARSER-END*/
 
@@ -2956,7 +2956,7 @@ $('schedImport').onclick=async()=>{
   try{await dbPut(rec);}catch(e1){rec.pdf=null;await dbPut(rec);}
   schedDate=parseYmd(date);await loadSchedules();
   $('schedFile').value='';$('schedTitle').value='';
-  status.textContent='Imported '+pages.length+' page'+(pages.length===1?'':'s')+'.'+(total>pages.length?' (Only the first '+pages.length+' of '+total+' pages were saved.)':'')+(grid?' Read '+grid.rows.length+' shift rows for '+grid.dates.length+' day'+(grid.dates.length===1?'':'s')+'. Open the Daily view to see each day.':(isPdf?' Could not read names and shifts from this PDF, so only the pages were saved.':''));
+  status.textContent='Imported '+pages.length+' page'+(pages.length===1?'':'s')+'.'+(total>pages.length?' (Only the first '+pages.length+' of '+total+' pages were saved.)':'')+(grid?' Read '+grid.rows.length+' shift rows for '+grid.dates.length+' day'+(grid.dates.length===1?'':'s')+'. Open the Daily view to see each day.'+((grid.warnings&&grid.warnings.length)?' ⚠ '+grid.warnings.join(' '):''):'(isPdf?' Could not read names and shifts from this PDF, so only the pages were saved.':''));
   if(idbDown)status.textContent+=' ⚠ Your browser is blocking storage, so this schedule is kept for this session only and will be lost when you close or reload the page.';
  }catch(e){
   status.textContent=isPdf&&(!window.pdfjsLib)?"Couldn't load the PDF reader. Connect to the internet and try again, or import a photo/screenshot of the schedule instead.":"Couldn't import that file while "+stage+" ("+((e&&(e.message||e.name))||'unknown error')+"). Try again, or import a screenshot of the schedule instead.";
