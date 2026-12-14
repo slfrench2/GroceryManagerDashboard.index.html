@@ -2669,12 +2669,39 @@ function parseSchedulePage(rawItems,carry){
   });
   if(any.length)rows.push({dept,name:tidyName(b.name),job,shifts});
  });
- return {dates:heads.map(h=>h.key),rows,dept};
+ const continuationShifts={};
+ const firstNamedY=blocks.length?blocks[0].y:null;
+ const prefixItems=body.filter(i=>firstNamedY===null||i.y>firstNamedY+3);
+ if(prefixItems.length){
+  heads.forEach((h,ci)=>{
+   const center=centers[ci];
+   const colItems=prefixItems.filter(i=>{const cx=i.x+i.w/2;return cx>=dayLeft&&cx<=dayRight&&Math.abs(cx-center)<=spacing/2;});
+   const list=[];
+   mergeLines(colItems,2.5).forEach(line=>{
+    const matches=[...line.str.matchAll(/(\d{1,2}:\d{2}\s?[AP]M)\s*-\s*(\d{1,2}:\d{2}\s?[AP]M)/ig)];
+    matches.forEach(m=>list.push({t:m[1].replace(/\s/g,'').toUpperCase()+'–'+m[2].replace(/\s/g,'').toUpperCase(),x:/\(x-?\)/i.test(line.str),desc:''}));
+   });
+   if(list.length)continuationShifts[h.key]=list;
+  });
+ }
+ return {dates:heads.map(h=>h.key),rows,dept,continuationShifts};
 }
 function parseScheduleTextPages(pages){
- const dates=new Set(),rows=[];let dept='';
- pages.forEach(items=>{const r=parseSchedulePage(items,dept);if(!r)return;dept=r.dept;r.dates.forEach(d=>dates.add(d));r.rows.forEach(x=>rows.push(x));});
- return rows.length?{dates:[...dates].sort(),rows}:null;
+ const dates=new Set(),rows=[],warnings=[];let dept='',lastRow=null;
+ pages.forEach(items=>{
+  const r=parseSchedulePage(items,dept);if(!r)return;
+  dept=r.dept;r.dates.forEach(d=>dates.add(d));
+  const continuationKeys=Object.keys(r.continuationShifts||{});
+  if(continuationKeys.length&&lastRow&&String(lastRow.dept).toLowerCase()===String(r.dept).toLowerCase()){
+   continuationKeys.forEach(dayKey=>{
+    const incoming=r.continuationShifts[dayKey]||[];
+    if(!lastRow.shifts[dayKey])lastRow.shifts[dayKey]=[];
+    lastRow.shifts[dayKey]=combineOvernightSegments(lastRow.shifts[dayKey].concat(incoming));
+   });
+  }else if(continuationKeys.length){warnings.push('A schedule continuation was detected but could not be safely matched to an employee. Review the imported PDF pages.');}
+  r.rows.forEach(row=>{rows.push(row);lastRow=row;});
+ });
+ return rows.length?{dates:[...dates].sort(),rows,warnings}:null;
 }
 /*PARSER-END*/
 
@@ -2929,7 +2956,7 @@ $('schedImport').onclick=async()=>{
   try{await dbPut(rec);}catch(e1){rec.pdf=null;await dbPut(rec);}
   schedDate=parseYmd(date);await loadSchedules();
   $('schedFile').value='';$('schedTitle').value='';
-  status.textContent='Imported '+pages.length+' page'+(pages.length===1?'':'s')+'.'+(total>pages.length?' (Only the first '+pages.length+' of '+total+' pages were saved.)':'')+(grid?' Read '+grid.rows.length+' shift rows for '+grid.dates.length+' day'+(grid.dates.length===1?'':'s')+'. Open the Daily view to see each day.':(isPdf?' Could not read names and shifts from this PDF, so only the pages were saved.':''));
+  status.textContent='Imported '+pages.length+' page'+(pages.length===1?'':'s')+'.'+(total>pages.length?' (Only the first '+pages.length+' of '+total+' pages were saved.)':'')+(grid?' Read '+grid.rows.length+' shift rows for '+grid.dates.length+' day'+(grid.dates.length===1?'':'s')+'. Open the Daily view to see each day.'+((grid.warnings&&grid.warnings.length)?' ⚠ '+grid.warnings.join(' '):''):'(isPdf?' Could not read names and shifts from this PDF, so only the pages were saved.':''));
   if(idbDown)status.textContent+=' ⚠ Your browser is blocking storage, so this schedule is kept for this session only and will be lost when you close or reload the page.';
  }catch(e){
   status.textContent=isPdf&&(!window.pdfjsLib)?"Couldn't load the PDF reader. Connect to the internet and try again, or import a photo/screenshot of the schedule instead.":"Couldn't import that file while "+stage+" ("+((e&&(e.message||e.name))||'unknown error')+"). Try again, or import a screenshot of the schedule instead.";
