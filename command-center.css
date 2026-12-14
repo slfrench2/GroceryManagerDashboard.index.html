@@ -1234,16 +1234,20 @@
   margin-top:auto!important;
  }
  html[data-theme="dark"][data-gsm-template="store"] #gsm10Backup .gsm10-content{
-  display:flex!important;flex-direction:column!important;gap:10px!important;
- }
- html[data-theme="dark"][data-gsm-template="store"] #gsm10Backup .gsm10-actions{
-  margin-top:auto!important;padding-top:8px!important;
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  align-content:start!important;gap:9px!important;
  }
  html[data-theme="dark"][data-gsm-template="store"] #gsm10Backup .gsm10-row{
-  min-height:48px!important;align-items:center!important;
+  min-height:58px!important;align-items:center!important;padding:9px 10px!important;
+  border:1px solid #2b4149!important;border-radius:10px!important;background:#17242a!important;
  }
  html[data-theme="dark"][data-gsm-template="store"] #gsm10Backup .gsm10-content>p{
-  line-height:1.45!important;padding:10px 11px!important;
+  grid-column:1/-1!important;line-height:1.45!important;padding:10px 11px!important;margin:0!important;
+  border:1px solid #2b4149!important;border-radius:10px!important;background:#17242a!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Backup .gsm10-actions{
+  grid-column:1/-1!important;margin-top:auto!important;padding-top:5px!important;
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;
  }
 }
 html[data-theme="dark"][data-gsm-template="store"] #gsm10Staffing .cc-staffing-empty-layout{
@@ -1303,4 +1307,51 @@ html[data-theme="dark"][data-gsm-template="store"] #gsm10Staffing .cc-staffing-e
  html[data-theme="dark"][data-gsm-template="store"] #gsm10Staffing .cc-staffing-empty-layout{
   grid-template-columns:minmax(100px,.7fr) minmax(0,1.3fr)!important;
  }
+}
+
+
+/* COMMAND CENTER PASS 7 — visible closeout workflow and compact backup status. */
+@media (min-width:1100px){
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Staffing .gsm10-notehelp{display:none!important}
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Staffing .gsm10-content>button{
+  grid-column:1!important;width:100%!important;min-height:34px!important;align-self:start!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Staffing #departmentStatusList{align-self:start!important}
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Closeout .gsm10-content{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important;align-content:start!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Closeout .gsm10-checks{gap:6px!important;align-content:start!important}
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Closeout .gsm10-checks label{min-height:25px!important;font-size:10px!important}
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Closeout .gsm10-note{
+  min-height:48px!important;height:48px!important;resize:vertical!important;padding:8px 10px!important;font-size:10px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Closeout .gsm-voice-tools{
+  display:flex!important;align-items:center!important;gap:7px!important;margin:0!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Closeout .gsm-voice-tools button{
+  min-height:30px!important;padding:5px 9px!important;font-size:9px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Closeout .gsm-voice-status{font-size:9px!important}
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Closeout .gsm10-actions{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Closeout .gsm10-actions button{min-height:36px!important;font-size:10px!important}
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Closeout .gsm10-notehelp{margin:0!important;font-size:9px!important}
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Backup .gsm10-content{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-content:start!important;gap:9px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Backup .gsm10-row{
+  min-width:0!important;min-height:58px!important;display:flex!important;flex-direction:column!important;
+  align-items:flex-start!important;justify-content:center!important;gap:4px!important;padding:9px 10px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Backup .gsm10-row span,
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Backup .gsm10-row strong{max-width:100%!important;overflow-wrap:anywhere!important}
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Backup .gsm10-content>p{
+  grid-column:1/-1!important;margin:0!important;min-height:58px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Backup .gsm10-actions{
+  grid-column:1/-1!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:8px!important;margin-top:2px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Backup .gsm10-actions button{min-width:0!important;min-height:42px!important}
 }
