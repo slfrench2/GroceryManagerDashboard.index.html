@@ -4050,16 +4050,9 @@ if(morningChecklistButton){
   if(!roster){const p=document.createElement('p');p.className='muted';p.textContent='Import a schedule to see staffing coverage.';r.append(p);row(r,'Open schedule','View','',()=>go('schedule'));if(deptRoot){const h=document.createElement('h3');h.textContent='Department coverage';h.style.margin='10px 0 0';r.append(h,deptRoot);}return;}
   const people=[];roster.order.forEach(d=>(roster.groups[d]||[]).forEach(p=>people.push(p)));
   const absent=people.filter(p=>{const c=callinForPerson(p);return c&&c.type!=='tardy';}),tardy=people.filter(p=>{const c=callinForPerson(p);return c&&c.type==='tardy';});
-  const affected=roster.order.filter(d=>(roster.groups[d]||[]).some(p=>{const c=callinForPerson(p);return c&&c.type!=='tardy';}));
   stats(r,[[people.length,'Scheduled today'],[people.length-absent.length,'Scheduled after call-ins'],[absent.length,'Call-ins affecting coverage'],[tardy.length,'Tardy records']]);
-  row(r,'Departments affected',affected.join(', ')||'None identified',affected.length?'gsm10-warn':'gsm10-good',()=>go('schedule'));
-  const now=new Date(),ws=new Date(now);ws.setDate(now.getDate()-now.getDay());ws.setHours(0,0,0,0);const we=new Date(ws);we.setDate(ws.getDate()+6);
-  const dates=(roster.rec.grid.dates||[]).filter(d=>{const x=new Date(d+'T00:00:00');return x>=ws&&x<=we;}),totals={};
-  (roster.rec.grid.rows||[]).forEach(p=>{let h=0;dates.forEach(d=>(p.shifts[d]||[]).forEach(sh=>h+=hours(sh)));if(h)totals[p.name]=h;});
-  const risk=Object.entries(totals).filter(x=>x[1]>=35).sort((a,b)=>b[1]-a[1]);
-  row(r,'Weekly hours watch',dates.length>=5?(risk.length?risk.length+' associate(s) at 35+ hrs':'No 35+ hr schedules'):'Full week schedule needed',risk.length?'gsm10-warn':'',()=>go('schedule'));
-  const note=document.createElement('p');note.className='gsm10-notehelp';note.textContent='Coverage and weekly hour estimates use imported shifts; review the schedule for associate details.';r.append(note);
-  const b=document.createElement('button');b.className='secondary';b.textContent='Review schedule';b.onclick=()=>go('schedule');r.append(b);
+  const note=document.createElement('p');note.className='gsm10-notehelp';note.textContent='Call-in coverage and weekly hour details are available in the full schedule.';r.append(note);
+  const b=document.createElement('button');b.className='secondary';b.textContent='Review schedule';b.title='Review associate shifts, call-in coverage, and weekly hours';b.onclick=()=>go('schedule');r.append(b);
   if(deptRoot){const h=document.createElement('h3');h.textContent='Today’s department coverage';r.append(h,deptRoot);}
  }
  function salesIntel(){
