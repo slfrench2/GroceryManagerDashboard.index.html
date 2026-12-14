@@ -1663,3 +1663,30 @@ html[data-theme="dark"][data-gsm-template="store"] #gsm10Staffing .cc-staffing-e
   border-top:1px solid #263a3e!important;background:transparent!important;
  }
 }
+
+
+/* COMMAND CENTER PASS 14 — normal document scrolling: header and sidebar scroll away with the dashboard. */
+@media (min-width:980px){
+ html[data-theme="dark"][data-gsm-template="store"] header.manager-header{
+  position:relative!important;
+  top:auto!important;
+  z-index:1!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #storeSectionNav{
+  position:absolute!important;
+  top:86px!important;left:0!important;right:auto!important;bottom:auto!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
+  overflow:visible!important;z-index:2!important;
+  background:var(--cc-bg)!important;border:0!important;box-shadow:none!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #storeSectionNav>.cc-nav-scroll-region{
+  display:flex!important;flex:0 0 auto!important;flex-direction:column!important;
+  min-height:0!important;height:auto!important;max-height:none!important;
+  overflow:visible!important;overscroll-behavior:auto!important;
+  background:transparent!important;padding:0 2px 12px 0!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #storeSectionNav .cc-quick-access{
+  display:grid!important;flex:0 0 auto!important;flex-shrink:0!important;
+  background:transparent!important;
+ }
+}
