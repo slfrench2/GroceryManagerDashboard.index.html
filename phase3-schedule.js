@@ -395,9 +395,10 @@ function laborHoursForWeek(days){
  return {totals,daily,storeHours};
 }
 function parseLaborCsv(text){
- const sample=String(text||'').replace(/^\uFEFF/,'').split(/\r?\n/,1)[0]||'';
+ const normalized=String(text||'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+ const sample=normalized.split('\n',1)[0]||'';
  const delimiters=[',',';','\t'];const delim=delimiters.sort((x,y)=>(sample.split(y).length-sample.split(x).length))[0];
- const rows=[];let row=[],field='',quoted=false;const src=String(text||'').replace(/^\uFEFF/,'');
+ const rows=[];let row=[],field='',quoted=false;const src=normalized;
  for(let i=0;i<src.length;i++){const ch=src[i];if(quoted){if(ch==='"'&&src[i+1]==='"'){field+='"';i++;}else if(ch==='"')quoted=false;else field+=ch;}else if(ch==='"')quoted=true;else if(ch===delim){row.push(field);field='';}else if(ch==='\n'){row.push(field.replace(/\r$/,''));if(row.some(x=>String(x).trim()))rows.push(row);row=[];field='';}else field+=ch;}
  if(field.length||row.length){row.push(field.replace(/\r$/,''));if(row.some(x=>String(x).trim()))rows.push(row);}
  const clean=x=>String(x??'').replace(/^\uFEFF/,'').replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/\u00A0/g,' ').trim().replace(/^"|"$/g,'');
@@ -410,7 +411,7 @@ function parseLaborCsv(text){
  if(dateCols.length!==7)throw Error('Found '+dateCols.length+' daily date columns (expected 7). Headers detected: '+h.join(' | '));
  const dataRows=rows.slice(headerIndex+1),num=x=>{const raw=String(x??'').replace(/[$,\s]/g,'');const n=Number(raw);return raw!==''&&Number.isFinite(n)?n:0;};
  const forecast=dataRows.filter(r=>key(r[mi])==='forecasted'),summary=forecast.find(r=>key(r[di])==='summary');
- if(!summary){const examples=dataRows.slice(0,5).map(r=>'['+clean(r[di])+' | '+clean(r[mi])+' | '+clean(r[ai])+']').join('; ');throw Error('Found the headers and dates, but could not identify the Summary / Forecasted row. Sample parsed rows: '+examples);}
+ if(!summary){const examples=dataRows.slice(0,5).map(r=>'['+clean(r[di])+' | '+clean(r[mi])+' | '+clean(r[ai])+']').join('; ');throw Error('Found the headers and dates, but could not identify the Summary / Forecasted row. Parsed '+dataRows.length+' data rows using delimiter '+JSON.stringify(delim)+'. Samples: '+(examples||'none')+'.');}
  const departments={};forecast.forEach(r=>{const name=String(r[di]||'').trim();if(name&&name.toLowerCase()!=='summary')departments[name]={weekly:num(r[ai]),daily:Object.fromEntries(dateCols.map(d=>[d.date,num(r[d.i])]))};});
  return {weekStart:dateCols[0].date,dates:dateCols.map(x=>x.date),store:num(summary[ai]),daily:Object.fromEntries(dateCols.map(d=>[d.date,num(summary[d.i])])),departments};
 }
