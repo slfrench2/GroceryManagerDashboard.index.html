@@ -172,7 +172,11 @@ function p3bWeekly(){
    (roster?.groups?.[dept]||[]).forEach(person=>{
     const key=norm(disp(person.name));if(!key)return;
     if(!entries.has(key))entries.set(key,{name:person.name,job:person.job||'',days:Array.from({length:7},()=>[])});
-    entries.get(key).days[di].push(...(person.shifts||[]));
+    // If an associate works in this department at any point today, show every
+    // department segment for their full shift in this department's weekly view.
+    const allDay=(person.row?.shifts?.[days[di]]||person.shifts||[]).map(sh=>({...sh,dept:sh.dept||person.row?.dept||dept}));
+    const dayList=entries.get(key).days[di],seen=new Set(dayList.map(sh=>[sh.t||'',sh.dept||'',sh.assignmentType||'',sh.desc||''].join('|')));
+    allDay.forEach(sh=>{const sig=[sh.t||'',sh.dept||'',sh.assignmentType||'',sh.desc||''].join('|');if(!seen.has(sig)){seen.add(sig);dayList.push(sh);}});
    });
   });
   if(!entries.size)return;
@@ -199,7 +203,12 @@ function p3bWeekly(){
     else{
      visible.forEach((sh,i)=>{
       const line=document.createElement('div');
-      if(sh.t){line.textContent=sh.t.replace('–',' – ');if(sh.jobDesc&&sh.crossDepartment){const sub=document.createElement('div');sub.className='small';sub.textContent=sh.jobDesc;line.append(sub);}}
+      if(sh.t){
+       line.textContent=sh.t.replace('–',' – ');
+       const sub=document.createElement('div');sub.className='small';
+       sub.textContent=[sh.dept||dept,sh.jobDesc||''].filter(Boolean).join(' · ');
+       line.append(sub);
+      }
       else line.textContent=sh.nonWorkingLabel||({PHOLH:'Paid Time Off',OFF:'Off','NO PAY':'No Pay'}[String(sh.desc||'').toUpperCase()]||sh.desc||'—');
       if(i)line.style.marginTop='3px';td.append(line);
      });
