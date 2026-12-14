@@ -1689,6 +1689,173 @@ html[data-theme="light"] .nav button.active{
 .gsm-labor-pulse .sales-link{width:100%;margin-top:5px}
 @media(max-width:480px){.gsm-labor-pulse-metrics{gap:6px}.gsm-labor-pulse-metrics>div{padding:9px 7px}.gsm-labor-pulse-metrics strong{font-size:19px}}
 </style>
+<style id="gsm-desktop-command-center-final">
+/* Actual desktop home layout: content-sized cards, asymmetric composition, no forced equal heights. */
+@media (min-width: 1100px) {
+  .home-dashboard-layout { max-width: 1760px; margin: 0 auto; }
+  .home-dashboard-main {
+    display: grid !important;
+    grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+    grid-auto-flow: row;
+    grid-auto-rows: min-content;
+    align-items: start !important;
+    gap: 18px !important;
+  }
+  .home-dashboard-main > * { min-width: 0; min-height: 0; align-self: start; }
+  .home-dashboard-main > #gsmGettingStartedTile {
+    grid-column: 1 / -1 !important;
+    width: 100%; min-height: 70px; margin: 0 !important;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 13px 20px !important; border-radius: 16px !important;
+    background: linear-gradient(105deg, var(--card), var(--soft)) !important;
+    border: 1px solid var(--line);
+    box-shadow: 0 8px 24px #0002;
+  }
+  .home-dashboard-main > #gsmDailySnapshotCard {
+    grid-column: span 5 !important; width: 100%; height: auto !important;
+    padding: 20px !important; margin: 0 !important; border-radius: 18px !important;
+    background: linear-gradient(145deg, var(--card), var(--soft)) !important;
+    border: 1px solid var(--line); box-shadow: 0 12px 28px #0002;
+  }
+  .home-dashboard-main > #gsmDepartmentHomeCard {
+    grid-column: span 7 !important; width: 100%; height: auto !important;
+    padding: 20px !important; margin: 0 !important; border-radius: 18px !important;
+    background: linear-gradient(145deg, var(--card), var(--soft)) !important;
+    border: 1px solid var(--line); box-shadow: 0 12px 28px #0002;
+  }
+  #gsmDailySnapshotCard .gsm-daily-snapshot-list { display: grid; gap: 8px; margin-top: 14px; }
+  #gsmDailySnapshotCard .gsm-daily-snapshot-list > button {
+    min-height: 54px; padding: 9px 12px; border-radius: 12px;
+    border: 1px solid var(--line); background: var(--surface, var(--soft));
+    transition: transform .16s ease, border-color .16s ease;
+  }
+  #gsmDailySnapshotCard .gsm-daily-snapshot-list > button:hover {
+    transform: translateY(-2px); border-color: var(--accent);
+  }
+  #gsmDailySnapshotCard .gsm-daily-icon {
+    width: 36px; height: 36px; border-radius: 11px;
+    display: grid; place-items: center; flex: 0 0 36px;
+    background: color-mix(in srgb, var(--accent) 16%, var(--card)); color: var(--accent);
+  }
+  #gsmDepartmentHomeCard .gsm-dept-summary { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin: 14px 0; }
+  #gsmDepartmentHomeCard .gsm-dept-stat {
+    min-height: 78px; padding: 13px; border-radius: 13px;
+    border: 1px solid var(--line); background: var(--surface, var(--soft));
+  }
+  #gsmDepartmentHomeCard .gsm-dept-stat strong { font-size: clamp(24px,2vw,32px); letter-spacing: -.04em; }
+  #gsmDepartmentHomeCard > button { min-height: 42px !important; width: 100%; }
+
+  /* Sales and labor share a row, but each card keeps its own natural height. */
+  .home-dashboard-main > .dashboard-lower-grid {
+    grid-column: 1 / -1 !important; width: 100%; min-width: 0;
+    display: grid !important;
+    grid-template-columns: minmax(0,1.12fr) minmax(360px,.88fr) !important;
+    align-items: start !important; gap: 18px !important; margin: 0 !important;
+  }
+  .dashboard-lower-grid > .card {
+    width: 100%; min-width: 0; height: auto !important;
+    min-height: 0 !important; align-self: start; margin: 0 !important;
+    padding: 20px !important; border-radius: 18px !important;
+    border: 1px solid var(--line);
+    background: linear-gradient(145deg,var(--card),var(--soft)) !important;
+    box-shadow: 0 12px 28px #0002;
+  }
+  .sales-performance-card {
+    display: grid !important; grid-template-columns: minmax(0,1fr) auto;
+    grid-template-areas: "title title" "main main" "track track" "history history" "intel intel" "note note" "link link";
+    gap: 12px !important; align-content: start;
+  }
+  .sales-performance-card > .reference-section-title { grid-area: title; margin: 0; }
+  .sales-performance-card > .sales-performance-main { grid-area: main; min-width: 0; display:flex; align-items:center; justify-content:space-between; gap:18px; }
+  .sales-performance-card > .sales-performance-track { grid-area: track; width:100%; margin:0; }
+  .sales-performance-card > .sales-history { grid-area: history; width:100%; height:84px; min-height:0; }
+  .sales-performance-card > #gsm10SalesComparison { grid-area: intel; }
+  .sales-performance-card > #gsm10SalesNote { grid-area: note; margin:0; }
+  .sales-performance-card > .sales-link { grid-area: link; width:100%; min-height:40px; margin:0; }
+  .sales-performance-main strong { font-size: clamp(32px,2.5vw,44px); letter-spacing:-.04em; }
+  .sales-performance-ring { width:94px; height:94px; flex:0 0 94px; }
+  .sales-history .sales-day span { width:min(100%,30px); }
+  .sales-performance-card .gsm10-statgrid { gap:9px; }
+  .sales-performance-card .gsm10-stat { min-height:58px; padding:10px 12px; }
+
+  .gsm-labor-pulse { display:flex !important; flex-direction:column; gap:12px; align-content:start; }
+  .gsm-labor-pulse .reference-section-title { display:flex; align-items:center; gap:10px; margin:0; }
+  .gsm-labor-pulse .gsm-labor-pulse-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; }
+  .gsm-labor-pulse .gsm-labor-pulse-metrics > div {
+    min-width:0; padding:12px 11px; border:1px solid var(--line);
+    border-radius:13px; background:var(--surface,var(--soft));
+  }
+  .gsm-labor-pulse .gsm-labor-pulse-metrics strong { display:block; font-size:clamp(21px,1.7vw,28px); }
+  .gsm-labor-pulse-today { padding:11px 13px; border-radius:11px; background:var(--surface,var(--soft)); }
+  .gsm-labor-pulse-depts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 12px; }
+  .gsm-labor-pulse > .sales-link { width:100%; min-height:40px; margin-top:0; }
+
+  /* Three operational cards, with individual content height rather than forced equal-height columns. */
+  .home-dashboard-main > #gsm10Staffing { grid-column: span 4 !important; }
+  .home-dashboard-main > #gsm10Closeout { grid-column: span 5 !important; }
+  .home-dashboard-main > #gsm10Backup { grid-column: span 3 !important; }
+  .home-dashboard-main > #gsm10Staffing,
+  .home-dashboard-main > #gsm10Closeout,
+  .home-dashboard-main > #gsm10Backup {
+    width:100%; height:auto !important; min-height:0 !important; align-self:start;
+    margin:0 !important; padding:19px !important; border-radius:18px !important;
+    border:1px solid var(--line);
+    background:linear-gradient(145deg,var(--card),var(--soft)) !important;
+    box-shadow:0 12px 28px #0002;
+  }
+  .gsm10-card .reference-section-title { margin:0 0 13px; }
+  .gsm10-content { gap:11px !important; }
+  .gsm10-statgrid { gap:8px !important; }
+  .gsm10-stat { min-height:64px; padding:11px !important; border-radius:12px !important; }
+  #gsm10Staffing .gsm10-content > p:first-child {
+    min-height:104px; margin:0; padding:16px !important;
+    display:flex; align-items:center; gap:12px;
+    border:1px dashed color-mix(in srgb,var(--accent) 55%,var(--line)) !important;
+    border-radius:14px !important; background:color-mix(in srgb,var(--accent) 7%,var(--card)) !important;
+    color:var(--ink) !important; line-height:1.55;
+  }
+  #gsm10Staffing .gsm10-content > p:first-child:before {
+    content:"▦"; display:grid; place-items:center; flex:0 0 42px; height:42px;
+    border-radius:12px; background:color-mix(in srgb,var(--accent) 17%,var(--card));
+    color:var(--accent); font-size:21px;
+  }
+  #gsm10Staffing .gsm10-row { padding:8px 0; }
+  #gsm10Closeout .gsm10-checks { gap:10px !important; }
+  #gsm10Closeout .gsm10-checks label { line-height:1.4; }
+  #gsm10Closeout .gsm10-note { min-height:68px; }
+  #gsm10Backup .gsm10-actions { display:grid; grid-template-columns:1fr; }
+  #gsm10Backup .gsm10-actions button { width:100%; }
+
+  .home-dashboard-main > #workspaceAlertCenter,
+  .home-dashboard-main > #workspaceActivityCard {
+    grid-column: span 6 !important; width:100%; height:auto !important;
+    min-height:128px !important; align-self:start; margin:0 !important;
+    padding:18px 20px !important; border-radius:18px !important;
+    border:1px solid var(--line);
+    background:linear-gradient(145deg,var(--card),var(--soft)) !important;
+    box-shadow:0 12px 28px #0002;
+  }
+  #workspaceAlertList, #workspaceActivityList { margin-top:10px; }
+  .home-dashboard-main > #backupBanner { grid-column:1 / -1 !important; }
+  .home-dashboard-main .reference-section-title h2 { letter-spacing:-.035em; }
+  .home-dashboard-main .section-kicker { letter-spacing:.12em; }
+  .home-dashboard-main button { transition: border-color .16s ease, transform .16s ease, filter .16s ease; }
+}
+@media (min-width:1100px) and (max-width:1399px) {
+  .home-dashboard-main > .dashboard-lower-grid { grid-template-columns:minmax(0,1fr) minmax(330px,.9fr) !important; }
+  .home-dashboard-main > #gsm10Staffing { grid-column:span 4 !important; }
+  .home-dashboard-main > #gsm10Closeout { grid-column:span 5 !important; }
+  .home-dashboard-main > #gsm10Backup { grid-column:span 3 !important; }
+}
+@media (min-width:1100px) and (max-width:1199px) {
+  .home-dashboard-main > #gsmDailySnapshotCard { grid-column:span 6 !important; }
+  .home-dashboard-main > #gsmDepartmentHomeCard { grid-column:span 6 !important; }
+  .home-dashboard-main > .dashboard-lower-grid { grid-template-columns:minmax(0,1fr) !important; }
+  .home-dashboard-main > #gsm10Staffing,
+  .home-dashboard-main > #gsm10Closeout,
+  .home-dashboard-main > #gsm10Backup { grid-column:span 4 !important; }
+}
+</style>
 </head>
 <body>
 <header class="manager-header"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M5 9h8l6 34h31l7-24H17M23 50a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm25 0a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM21 25h34M23 34h29" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="brand-copy"><h1>Grocery Store Manager</h1><div class="brand-subtitle">Store Operations Dashboard</div><div class="header-meta"><span id="todayDate"></span><span id="currentTime"></span></div></div><button type="button" class="gsm-help-button" id="gsmQuickHelp" aria-label="Help and quick answers" title="Help">?</button><span class="store-status" title="Dashboard ready" aria-label="Dashboard ready"></span></header>
@@ -5345,186 +5512,7 @@ const within=(v,r)=>String(v||'').slice(0,10)>=r.start&&String(v||'').slice(0,10
 function score(d,r){const ins=(d.deepInspections||[]).filter(x=>x.completed&&x.score&&(!r||within(x.completedAt||x.date,r)));const i=ins.length?ins.reduce((n,x)=>n+Number(x.score),0)/ins.length*20:100;const ts=[...(d.tasks||[]),...(d.managerTasks||[])].filter(x=>!r||within(x.createdAt,r));const w=ts.length?ts.filter(x=>x.done&&(!r||within(x.completedAt,r))).length/ts.length*100:100;const issues=(d.issues||[]).filter(x=>x.status!=='Resolved'&&(!r||within(x.createdAt,r)));const p=issues.reduce((n,x)=>n+({Critical:30,High:15,Normal:5,Low:2}[x.priority]||5),0);const weights=d.performanceWeights||{inspection:40,work:35,issues:25};return Math.round(i*weights.inspection/100+w*weights.work/100+Math.max(0,100-p)*weights.issues/100)}
 function report(d){const r=range(),ds=(d.departments||[]).filter(x=>x.active!==false).map(x=>({id:x.id,name:x.name,score:score(x,r),openIssues:(x.issues||[]).filter(i=>i.status!=='Resolved').length,missed:(x.quickWalks||[]).filter(w=>w.missed&&within(w.date,r)).length,taskCount:[...(x.tasks||[]),...(x.managerTasks||[])].filter(t=>within(t.createdAt,r)).length,taskDone:[...(x.tasks||[]),...(x.managerTasks||[])].filter(t=>t.done&&within(t.completedAt,r)).length}));ds.sort((a,b)=>b.score-a.score);const prev=d.weeklyReports?.[0];ds.forEach(x=>{const p=prev?.departments?.find(y=>y.id===x.id);x.change=p?x.score-p.score:null});const focus=ds.filter(x=>x.openIssues||x.missed).slice(0,3).map(x=>x.name+': '+x.openIssues+' open issue(s), '+x.missed+' missed walk(s)');return {id:'wr'+r.end,start:r.start,end:r.end,status:'Pending Review',createdAt:new Date().toISOString(),storeScore:ds.length?Math.round(ds.reduce((n,x)=>n+x.score,0)/ds.length):0,departments:ds,openIssues:ds.reduce((n,x)=>n+x.openIssues,0),missedWalks:ds.reduce((n,x)=>n+x.missed,0),managerFocus:focus,narrative:'Review department results, unresolved concerns, missed inspections, and priorities before approval.'}}
 function print(r){const w=window.open('','_blank');if(!w){alert('Allow pop-ups to print the report.');return}const rows=r.departments.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+x.score+'</td><td>'+(x.change===null?'—':x.change)+'</td><td>'+x.openIssues+'</td><td>'+x.missed+'</td><td>'+x.taskDone+'/'+x.taskCount+'</td></tr>').join('');w.document.write('<html><head><title>Weekly Department Report</title><style>body{font:14px Arial;padding:28px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #aaa;padding:8px}</style>
-<style id="gsm-desktop-command-center-refresh">
-/* Desktop visual refresh inspired by the approved command-center concept.
-   Deliberately scoped to desktop so the existing mobile layout is untouched. */
-@media(min-width:980px){
-  :root{--gsm-command-green:#25d366;--gsm-command-green-deep:#123b28}
-  body{background:color-mix(in srgb,var(--bg) 88%,#07150d)!important}
-  .manager-header{
-    min-height:92px!important;
-    padding:17px clamp(24px,2.2vw,36px)!important;
-    background:linear-gradient(105deg,#102f20 0%,#145b37 58%,#20834c 100%)!important;
-    border:0!important;border-bottom:1px solid #39b96e55!important;
-    color:#f5fff8!important;box-shadow:0 8px 30px #0003!important;
-    position:relative;overflow:hidden;
-  }
-  .manager-header:after{
-    content:"";position:absolute;inset:0;pointer-events:none;
-    background:radial-gradient(ellipse at 78% 0%,#7df0a52b,transparent 42%);
-  }
-  .manager-header>*{position:relative;z-index:1}
-  .manager-header .brand-mark{color:#82e9a6!important}
-  .manager-header .brand-copy h1{color:#fff!important;font-size:clamp(22px,2vw,29px);letter-spacing:-.035em}
-  .manager-header .brand-subtitle,.manager-header .header-meta{color:#d2f2dd!important}
-  .manager-header .gsm-help-button{border:1px solid #ffffff35;background:#071c12aa;color:#fff}
-  .manager-header .store-status{background:#6ff09a!important;box-shadow:0 0 18px #6ff09a88!important}
-  #storeSectionNav.section-nav{
-    width:248px!important;padding:18px 14px 22px!important;gap:8px!important;
-    background:linear-gradient(180deg,#0d1712,#10151a 72%)!important;
-    border-right:1px solid #28513a!important;box-shadow:8px 0 32px #0004!important;
-  }
-  #storeSectionNav .home-nav-button,
-  #storeSectionNav .nav-group,
-  #storeSectionNav .nav-group>summary{
-    border:1px solid #ffffff12!important;background:#151e19!important;
-    color:#e8f3ec!important;border-radius:12px!important;
-  }
-  #storeSectionNav .home-nav-button{min-height:54px!important}
-  #storeSectionNav .home-nav-button.active,
-  #storeSectionNav .nav-group.has-active-page>summary{
-    background:linear-gradient(110deg,#174b30,#173524)!important;
-    border-color:#36bd6d88!important;color:#fff!important;
-    box-shadow:inset 3px 0 #35d477,0 5px 15px #0002!important;
-  }
-  #storeSectionNav .nav-subtabs button{background:#111a15!important;color:#d8e8dd!important;border-color:#ffffff12!important}
-  #storeSectionNav .nav-subtabs button.active{background:#1c5838!important;color:#fff!important;border-color:#3bd77c!important}
-  main{padding-top:22px!important}
-  .home-dashboard-main{
-    grid-template-columns:repeat(12,minmax(0,1fr))!important;
-    gap:16px!important;align-items:stretch!important;
-  }
-  .home-dashboard-main>.card,
-  .home-dashboard-main>.dashboard-lower-grid{
-    min-width:0;min-height:0;margin:0!important;
-  }
-  .home-dashboard-main>#gsmGettingStartedTile{
-    grid-column:1/-1!important;min-height:74px;padding:14px 18px!important;
-    display:flex;align-items:center;justify-content:space-between;gap:22px;
-    border:1px solid color-mix(in srgb,var(--accent) 32%,var(--line))!important;
-    border-radius:15px!important;background:linear-gradient(105deg,var(--card),var(--soft))!important;
-    box-shadow:0 8px 24px #0002!important;
-  }
-  .home-dashboard-main>#gsmDailySnapshotCard,
-  .home-dashboard-main>#gsmDepartmentHomeCard{
-    grid-column:span 6!important;width:100%;align-self:stretch;
-    padding:19px!important;border-radius:17px!important;
-    border:1px solid color-mix(in srgb,var(--accent) 20%,var(--line))!important;
-    background:linear-gradient(145deg,var(--card),var(--soft))!important;
-    box-shadow:0 10px 26px #0002!important;
-  }
-  #gsmDailySnapshotCard .gsm-daily-snapshot-list{gap:8px!important;margin-top:13px!important}
-  #gsmDailySnapshotCard .gsm-daily-snapshot-list>button{
-    min-height:51px!important;padding:8px 11px!important;border-radius:11px!important;
-    background:var(--surface,var(--soft))!important;border:1px solid var(--line)!important;
-  }
-  #gsmDailySnapshotCard .gsm-daily-icon{
-    width:34px!important;height:34px!important;border-radius:10px!important;
-    background:color-mix(in srgb,var(--accent) 17%,var(--card))!important;
-    color:var(--accent)!important;
-  }
-  #gsmDepartmentHomeCard .gsm-dept-summary{gap:9px!important;margin:13px 0!important}
-  #gsmDepartmentHomeCard .gsm-dept-stat{
-    min-height:76px!important;padding:12px!important;border-radius:11px!important;
-    background:var(--surface,var(--soft))!important;border:1px solid var(--line)!important;
-  }
-  #gsmDepartmentHomeCard .gsm-dept-stat strong{font-size:clamp(22px,1.8vw,29px)!important}
-  #gsmDepartmentHomeCard>button{min-height:42px!important}
-  .home-dashboard-main>.dashboard-lower-grid{
-    grid-column:1/-1!important;display:grid!important;
-    grid-template-columns:repeat(2,minmax(0,1fr))!important;
-    gap:16px!important;align-items:stretch!important;
-  }
-  .dashboard-lower-grid>.card{
-    width:100%;height:100%;min-width:0;margin:0!important;
-    padding:18px!important;border-radius:17px!important;
-    border:1px solid color-mix(in srgb,var(--accent) 20%,var(--line))!important;
-    background:linear-gradient(145deg,var(--card),var(--soft))!important;
-    box-shadow:0 10px 26px #0002!important;
-  }
-  .sales-performance-card{
-    display:flex!important;flex-direction:column!important;align-items:stretch!important;
-    justify-content:flex-start!important;gap:11px!important;
-  }
-  .sales-performance-card>.reference-section-title{display:flex!important;align-items:center!important;gap:10px!important;margin:0!important}
-  .sales-performance-card>.sales-performance-main{
-    display:flex!important;align-items:center!important;justify-content:space-between!important;
-    gap:14px!important;min-width:0;padding:0!important;
-  }
-  .sales-performance-main>div:first-child{min-width:0}
-  .sales-performance-main strong{font-size:clamp(28px,2.4vw,39px)!important;letter-spacing:-.04em}
-  .sales-performance-ring{width:82px!important;height:82px!important;flex:0 0 82px!important}
-  .sales-performance-track{width:100%!important;margin:0!important}
-  .sales-history{height:90px!important;min-height:70px!important;width:100%!important;gap:8px!important}
-  .sales-day span{width:min(100%,27px)!important}
-  .sales-performance-card>.sales-link,
-  .gsm-labor-pulse>.sales-link{width:100%!important;min-height:39px!important;margin:0!important}
-  .gsm-labor-pulse{display:flex!important;flex-direction:column!important;gap:12px!important}
-  .gsm-labor-pulse .reference-section-title{margin:0!important}
-  .gsm-labor-pulse .gsm-labor-pulse-metrics{
-    display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;
-  }
-  .gsm-labor-pulse .gsm-labor-pulse-metrics>div{
-    min-width:0;padding:11px 10px!important;border:1px solid var(--line)!important;
-    border-radius:11px!important;background:var(--surface,var(--soft))!important;
-  }
-  .gsm-labor-pulse .gsm-labor-pulse-metrics strong{font-size:clamp(20px,1.7vw,26px)!important}
-  .gsm-labor-pulse-today{padding:10px 12px!important;border-radius:10px!important;background:var(--surface,var(--soft))!important}
-  .gsm-labor-pulse-depts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
-  .home-dashboard-main>#gsm10Staffing,
-  .home-dashboard-main>#gsm10Closeout,
-  .home-dashboard-main>#gsm10Backup{
-    grid-column:span 4!important;min-width:0;width:100%;height:100%;
-    padding:18px!important;border-radius:17px!important;
-    border:1px solid color-mix(in srgb,var(--accent) 20%,var(--line))!important;
-    background:linear-gradient(145deg,var(--card),var(--soft))!important;
-    box-shadow:0 10px 26px #0002!important;
-  }
-  .home-dashboard-main>#gsm10Staffing .gsm10-content,
-  .home-dashboard-main>#gsm10Closeout .gsm10-content,
-  .home-dashboard-main>#gsm10Backup .gsm10-content{gap:9px!important;min-width:0}
-  .gsm10-statgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
-  .gsm10-stat{padding:10px!important;border-radius:11px!important;background:var(--surface,var(--soft))!important}
-  .gsm10-stat strong{font-size:clamp(18px,1.5vw,23px)!important}
-  #gsm10Staffing .gsm10-content>p{
-    min-height:72px;display:flex;align-items:center;margin:0!important;
-    padding:13px!important;border-radius:11px!important;
-    background:var(--surface,var(--soft))!important;border:1px dashed var(--line)!important;
-  }
-  #gsm10Staffing .gsm10-content>.gsm10-row{font-size:12px!important}
-  #gsm10Closeout .gsm10-checks{gap:9px!important}
-  #gsm10Closeout .gsm10-checks label{font-size:12px!important;line-height:1.35}
-  #gsm10Backup .gsm10-actions button{min-width:0!important;font-size:12px}
-  .home-dashboard-main>#workspaceAlertCenter,
-  .home-dashboard-main>#workspaceActivityCard{
-    grid-column:span 6!important;min-width:0;width:100%;min-height:140px!important;
-    padding:18px!important;border-radius:17px!important;
-    border:1px solid color-mix(in srgb,var(--accent) 20%,var(--line))!important;
-    background:linear-gradient(145deg,var(--card),var(--soft))!important;
-    box-shadow:0 10px 26px #0002!important;
-  }
-  #workspaceAlertList,#workspaceActivityList{margin-top:10px!important}
-  .home-dashboard-main .reference-section-title h2,
-  .home-dashboard-main .row h2{letter-spacing:-.03em}
-  .home-dashboard-main .section-kicker{letter-spacing:.12em}
-  .home-dashboard-main .pill{white-space:nowrap}
-}
-@media(min-width:980px) and (max-width:1249px){
-  .home-dashboard-main>.dashboard-lower-grid{grid-template-columns:minmax(0,1fr)!important}
-  .home-dashboard-main>#gsm10Staffing,
-  .home-dashboard-main>#gsm10Closeout,
-  .home-dashboard-main>#gsm10Backup{grid-column:span 6!important}
-}
-@media(min-width:1450px){
-  .home-dashboard-main{gap:18px!important}
-  .home-dashboard-main>#gsmDailySnapshotCard,
-  .home-dashboard-main>#gsmDepartmentHomeCard,
-  .dashboard-lower-grid>.card,
-  .home-dashboard-main>#gsm10Staffing,
-  .home-dashboard-main>#gsm10Closeout,
-  .home-dashboard-main>#gsm10Backup{padding:21px!important}
-}
-</style>
+
 </head><body><h1>Weekly Department Report</h1><p>'+r.start+' through '+r.end+' · '+r.status+'</p><h2>Store score: '+r.storeScore+'/100</h2><p>'+esc(r.narrative)+'</p><table><tr><th>Department</th><th>Score</th><th>Change</th><th>Open issues</th><th>Missed walks</th><th>Tasks</th></tr>'+rows+'</table><h2>Manager Weekly Focus</h2><ul>'+r.managerFocus.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></body></html>');w.document.close();w.print()}
 function render(){const root=byId(id);if(!root||root.querySelector('#gsmWeeklyReportsExtension'))return;const d=read();if(!Array.isArray(d.departments))return;d.performanceWeights=d.performanceWeights||{inspection:40,work:35,issues:25};d.weeklyReports=d.weeklyReports||[];if(new Date().getDay()===0){const r=report(d);if(!d.weeklyReports.some(x=>x.id===r.id)){d.weeklyReports.unshift(r);d.weeklyReports=d.weeklyReports.slice(0,4);save(d)}}const w=d.performanceWeights,rank=d.departments.filter(x=>x.active!==false).map(x=>({name:x.name,score:score(x)})).sort((a,b)=>b.score-a.score);root.insertAdjacentHTML('beforeend','<div id="gsmWeeklyReportsExtension"><hr><h3>Department Performance Overview</h3><p class="muted">Score weighting: inspection, work completion, and issue status. Weights must total 100%.</p><div class="gsm-dept-inline"><label>Inspection %<input id="gsmWeightInspection" type="number" value="'+w.inspection+'"></label><label>Work %<input id="gsmWeightWork" type="number" value="'+w.work+'"></label><label>Issues %<input id="gsmWeightIssues" type="number" value="'+w.issues+'"></label></div><button class="secondary" id="gsmSaveWeights">Save weights</button>'+rank.map(x=>'<div class="gsm-dept-row"><b>'+esc(x.name)+'</b> · '+x.score+'/100<div class="gsm-dept-progress"><span style="width:'+x.score+'%"></span></div></div>').join('')+'<div class="gsm-dept-actions"><button class="secondary" id="gsmGenerateWeekly">Generate previous week report</button></div><h3>Weekly Manager Reports</h3><div id="gsmWeeklyReportsList"></div></div>');byId('gsmSaveWeights').onclick=()=>{const a=Number(byId('gsmWeightInspection').value),b=Number(byId('gsmWeightWork').value),c=Number(byId('gsmWeightIssues').value);if(a<0||b<0||c<0||a+b+c!==100){alert('Weights must total exactly 100%.');return}d.performanceWeights={inspection:a,work:b,issues:c};save(d);root.querySelector('#gsmWeeklyReportsExtension').remove();render()};byId('gsmGenerateWeekly').onclick=()=>{const r=report(d);d.weeklyReports=d.weeklyReports.filter(x=>x.id!==r.id);d.weeklyReports.unshift(r);d.weeklyReports=d.weeklyReports.slice(0,4);save(d);root.querySelector('#gsmWeeklyReportsExtension').remove();render()};const list=byId('gsmWeeklyReportsList');list.innerHTML=d.weeklyReports.map(r=>'<div class="gsm-dept-row"><b>'+r.start+' – '+r.end+'</b> · '+r.status+'<p class="muted">Store score '+r.storeScore+'/100 · '+r.openIssues+' open issues · '+r.missedWalks+' missed walks</p><label>Executive narrative<textarea data-narrative="'+esc(r.id)+'" rows="2" '+(r.status==='Approved'?'disabled':'')+'>'+esc(r.narrative)+'</textarea></label><div class="gsm-dept-actions"><button class="secondary" data-print="'+esc(r.id)+'">Print / Save PDF</button>'+(r.status==='Approved'?'':'<button class="primary" data-approve="'+esc(r.id)+'">Approve Report</button>')+'</div><p class="small">Manager focus: '+esc((r.managerFocus||[]).join(' · '))+'</p></div>').join('')||'<p class="muted">Reports generate Sunday for the previous Sunday–Saturday week.</p>';list.querySelectorAll('[data-print]').forEach(b=>b.onclick=()=>{const r=d.weeklyReports.find(x=>x.id===b.dataset.print);r.narrative=list.querySelector('[data-narrative="'+r.id+'"]').value;save(d);print(r)});list.querySelectorAll('[data-approve]').forEach(b=>b.onclick=()=>{const r=d.weeklyReports.find(x=>x.id===b.dataset.approve);r.narrative=list.querySelector('[data-narrative="'+r.id+'"]').value;r.status='Approved';r.approvedAt=new Date().toISOString();save(d);root.querySelector('#gsmWeeklyReportsExtension').remove();render()})}
 const target=byId(id);if(target){new MutationObserver(()=>{if(!target.querySelector('#gsmWeeklyReportsExtension'))render()}).observe(target,{childList:true,subtree:true});setTimeout(render,0)}setInterval(()=>{if(new Date().getDay()!==0)return;const d=read();const r=report(d);if((d.weeklyReports||[]).some(x=>x.id===r.id))return;d.weeklyReports=d.weeklyReports||[];d.weeklyReports.unshift(r);d.weeklyReports=d.weeklyReports.slice(0,4);save(d);const root=byId(id);root?.querySelector('#gsmWeeklyReportsExtension')?.remove();render()},60000);
