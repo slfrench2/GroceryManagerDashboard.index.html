@@ -20,7 +20,7 @@
   if(!metrics){metrics=document.createElement('div');metrics.className='cc-snapshot-metrics';card.querySelector('.row')?.insertAdjacentElement('afterend',metrics);}
   const scheduled=text('gsmDailyAssociatesStatus').match(/\d+/)?.[0]||'0';
   const check=text('gsmDailyChecklistStatus').match(/\d+\s*\/\s*\d+/)?.[0]||text('snapshotChecklistMetric')||'—';
-  const open=text('snapshotOpenTasks')||text('snapshotTaskOpen')||'0',late=text('snapshotOverdueTasks')||text('snapshotTaskOverdue')||'0';
+  const open=text('snapshotTaskOpen')||text('snapshotOpenTasks')||'0',late=text('snapshotTaskOverdue')||text('snapshotOverdueTasks')||'0';
   const vals=[[''+scheduled,'Scheduled'],[check,'Checklists'],[open,'Open Tasks'],[late,'Overdue']];
   const sig=JSON.stringify(vals);if(metrics.dataset.sig!==sig){metrics.dataset.sig=sig;metrics.innerHTML=vals.map(([v,l])=>'<div class="cc-mini-metric"><strong>'+safe(v)+'</strong><span>'+l+'</span></div>').join('');}
   const buttons=[...list.querySelectorAll('button')];
