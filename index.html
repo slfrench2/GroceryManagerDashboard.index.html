@@ -2938,7 +2938,7 @@ $('schedPrev').onclick=()=>shiftSchedDay(-1);$('schedNext').onclick=()=>shiftSch
 $('schedToday').onclick=()=>{schedDate=new Date();renderSchedules();};
 $('schedDate').onchange=()=>{if($('schedDate').value){schedDate=parseYmd($('schedDate').value);renderSchedules();}};
 $('weekStart').onchange=()=>{state.weekStart=Number($('weekStart').value)||0;save();renderSchedules();};
-$('schedImportDate').value=ymd(new Date());
+const importWeekStart=new Date();importWeekStart.setDate(importWeekStart.getDate()-importWeekStart.getDay());$('schedImportDate').value=ymd(importWeekStart);
 $('schedImport').onclick=async()=>{
  const f=$('schedFile').files[0],status=$('schedStatus'),btn=$('schedImport');
  if(!f){status.textContent='Choose a PDF or a photo of the schedule first.';return;}
