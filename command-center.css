@@ -100,10 +100,11 @@
   }
   html[data-theme="dark"][data-gsm-template="store"] .section-nav .home-nav-button{grid-template-columns:30px minmax(0,1fr)!important}
   html[data-theme="dark"][data-gsm-template="store"] .section-nav .nav-group>summary::-webkit-details-marker{display:none}
-  html[data-theme="dark"][data-gsm-template="store"] .section-nav .nav-group>summary:after{
-    content:"⌄";display:block;color:#93b8a5;font-size:13px;text-align:center;transition:transform .15s ease;
+  html[data-theme="dark"][data-gsm-template="store"] .section-nav .group-chevron{
+    display:grid!important;place-items:center!important;color:#93b8a5!important;font-size:13px!important;transition:transform .15s ease;
   }
-  html[data-theme="dark"][data-gsm-template="store"] .section-nav .nav-group[open]>summary:after{transform:rotate(180deg)}
+  html[data-theme="dark"][data-gsm-template="store"] .section-nav .nav-group[open]>.summary .group-chevron{transform:rotate(180deg)}
+  html[data-theme="dark"][data-gsm-template="store"] .section-nav .call-group{display:none!important}
   html[data-theme="dark"][data-gsm-template="store"] .section-nav .home-nav-button.active,
   html[data-theme="dark"][data-gsm-template="store"] .section-nav .nav-group.has-active-page>summary,
   html[data-theme="dark"][data-gsm-template="store"] .section-nav .nav-group[open]>summary{
