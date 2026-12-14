@@ -46,7 +46,7 @@
  function ring(node,pct,label){
   if(!node)return;let ring=node.querySelector('.cc-ring');if(!ring){ring=document.createElement('div');ring.className='cc-ring';node.prepend(ring);}
   const valid=Number.isFinite(pct),v=valid?Math.max(0,Math.min(100,pct)):0;
-  ring.style.setProperty('--cc-pct',v+'%');ring.innerHTML='<div><strong>'+(valid?Math.round(v)+'%':'—')+'</strong><span>'+safe(label)+'</span></div>';
+  const sig=(valid?Math.round(v):'—')+'|'+label;if(ring.dataset.sig!==sig){ring.dataset.sig=sig;ring.style.setProperty('--cc-pct',v+'%');ring.innerHTML='<div><strong>'+(valid?Math.round(v)+'%':'—')+'</strong><span>'+safe(label)+'</span></div>';}
  }
  function departments(){
   const card=$('gsmDepartmentHomeCard');if(!card)return;
@@ -58,7 +58,7 @@
   const source=$('gsmDepartmentCards'),items=source?[...source.querySelectorAll('.gsm-dept-card')]:[];
   const rows=items.slice(0,5).map(el=>{const name=el.querySelector('h3,h2,strong,.gsm-dept-name')?.textContent?.trim()||'Department';const raw=(el.innerText||'').toLowerCase();const status=/critical|overdue|attention|issue/.test(raw)?'bad':/warning|pending|watch/.test(raw)?'warn':'ok';return {name,status};});
   const defaults=['Produce','Meat','Deli','Bakery','Grocery'];
-  const final=rows.length?rows:defaults.map(name=>({name,status:'ok'}));
+  const final=rows.length?rows:defaults.map(name=>({name,status:'unknown'}));
   const sig=JSON.stringify(final);if(chips.dataset.sig!==sig){chips.dataset.sig=sig;chips.innerHTML=final.map(x=>'<div class="cc-dept-chip" data-status="'+x.status+'"><i></i>'+safe(x.name)+'</div>').join('');}
  }
  function labor(){
@@ -84,7 +84,7 @@
   const checks=card.querySelector('.gsm10-checks');if(!checks)return;
   const inputs=[...checks.querySelectorAll('input[type=checkbox]')],done=inputs.filter(x=>x.checked).length,pct=inputs.length?Math.round(done/inputs.length*100):0;
   let meter=card.querySelector('.cc-closeout-meter');if(!meter){meter=document.createElement('div');meter.className='cc-closeout-meter';checks.insertAdjacentElement('beforebegin',meter);}
-  meter.innerHTML='<div class="cc-closeout-meter-head"><strong>'+pct+'%</strong><span>'+done+'/'+inputs.length+' Complete</span></div><div class="cc-closeout-meter-track"><i style="width:'+pct+'%"></i></div>';
+  const sig=done+'/'+inputs.length;if(meter.dataset.sig!==sig){meter.dataset.sig=sig;meter.innerHTML='<div class="cc-closeout-meter-head"><strong>'+pct+'%</strong><span>'+done+'/'+inputs.length+' Complete</span></div><div class="cc-closeout-meter-track"><i style="width:'+pct+'%"></i></div>';}
  }
  function run(){addHeader();snapshot();sales();departments();labor();staffing();closeout();}
  let queued=false;const schedule=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;try{run()}catch(e){console.error('Command Center enhancement:',e)}})};
