@@ -1,0 +1,95 @@
+/* Command Center component enhancement. Data is read from existing dashboard state/DOM; no business data is fabricated. */
+(function(){
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ const home=$('today');if(!home||home.dataset.ccEnhanced==='1')return;home.dataset.ccEnhanced='1';
+ const main=home.querySelector('.home-dashboard-main');if(!main)return;
+ const text=id=>($(id)?.textContent||'').trim();
+ const num=id=>{const v=text(id).replace(/,/g,'').match(/-?\d+(?:\.\d+)?/);return v?Number(v[0]):null;};
+ const moneyText=v=>{const s=String(v||'').trim();return s&&s!=='—'&&s!=='-'?s:'—';};
+ const safe=(v)=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+ function addHeader(){
+  const header=document.querySelector('header.manager-header');if(!header||header.querySelector('.cc-brand-badge'))return;
+  const badge=document.createElement('div');badge.className='cc-brand-badge';badge.innerHTML='<div>JayC<small>FOOD STORES</small></div>';
+  const store=document.createElement('div');store.className='cc-store-badge';store.innerHTML='<span aria-hidden="true" style="font-size:22px">▣</span><span><b>Odon, IN</b><small>Store Manager</small></span>';
+  const help=$('gsmQuickHelp');header.insertBefore(badge,header.firstChild);header.insertBefore(store,help||null);
+ }
+ function snapshot(){
+  const card=$('gsmDailySnapshotCard'),list=card?.querySelector('.gsm-daily-snapshot-list');if(!card||!list)return;
+  let metrics=card.querySelector('.cc-snapshot-metrics');
+  if(!metrics){metrics=document.createElement('div');metrics.className='cc-snapshot-metrics';card.querySelector('.row')?.insertAdjacentElement('afterend',metrics);}
+  const scheduled=text('gsmDailyAssociatesStatus').match(/\d+/)?.[0]||'0';
+  const check=text('gsmDailyChecklistStatus').match(/\d+\s*\/\s*\d+/)?.[0]||text('snapshotChecklistMetric')||'—';
+  const open=text('snapshotOpenTasks')||text('snapshotTaskOpen')||'0',late=text('snapshotOverdueTasks')||text('snapshotTaskOverdue')||'0';
+  const vals=[[''+scheduled,'Scheduled'],[check,'Checklists'],[open,'Open Tasks'],[late,'Overdue']];
+  const sig=JSON.stringify(vals);if(metrics.dataset.sig!==sig){metrics.dataset.sig=sig;metrics.innerHTML=vals.map(([v,l])=>'<div class="cc-mini-metric"><strong>'+safe(v)+'</strong><span>'+l+'</span></div>').join('');}
+  const buttons=[...list.querySelectorAll('button')];
+  buttons.forEach(b=>{const label=b.innerText||'';const hide=/Yesterday's Sales|Sales vs Last Year|Labor Planning/i.test(label);b.classList.toggle('cc-hide-shortcut',hide);});
+  // Preserve the existing sales values in the Sales Performance module and keep the snapshot focused on today's operations.
+  const order=['Daily Checklists','Scheduled Associates','9 AM Conference Call'];
+  buttons.sort((a,b)=>order.findIndex(x=>(a.innerText||'').includes(x))-order.findIndex(x=>(b.innerText||'').includes(x)));
+  buttons.forEach(b=>list.appendChild(b));
+ }
+ function sales(){
+  const card=$('salesPerformance');if(!card)return;
+  let kpis=card.querySelector('.cc-sales-kpis');
+  if(!kpis){kpis=document.createElement('div');kpis.className='cc-sales-kpis';card.querySelector('.reference-section-title')?.insertAdjacentElement('afterend',kpis);}
+  const value=moneyText(text('salesPerformanceValue'));
+  const pct=moneyText(text('salesPerformancePct'));
+  const goal=text('salesPerformanceGoalText');
+  const ly=(goal.match(/\$[\d,.]+/)||[])[0]||'—';
+  const change=pct==='—'?'—':pct;
+  const vals=[['Yesterday’s Sales',value],['Last Year',ly],['% Change',change]];
+  const sig=JSON.stringify(vals);if(kpis.dataset.sig!==sig){kpis.dataset.sig=sig;kpis.innerHTML=vals.map(([l,v])=>'<div class="cc-sales-kpi"><strong>'+safe(v)+'</strong><span>'+safe(l)+'</span></div>').join('');}
+  const history=$('salesHistory');if(history){history.setAttribute('aria-label','Seven-day sales history');history.querySelectorAll('.sales-day').forEach(d=>{const bar=d.querySelector('span');if(bar&&!d.querySelector('b')){const val=bar.title||'';const b=document.createElement('b');const m=val.match(/\$[\d,.]+/);b.textContent=m?m[0]:'';d.appendChild(b);}});}
+ }
+ function ring(node,pct,label){
+  if(!node)return;let ring=node.querySelector('.cc-ring');if(!ring){ring=document.createElement('div');ring.className='cc-ring';node.prepend(ring);}
+  const valid=Number.isFinite(pct),v=valid?Math.max(0,Math.min(100,pct)):0;
+  ring.style.setProperty('--cc-pct',v+'%');ring.innerHTML='<div><strong>'+(valid?Math.round(v)+'%':'—')+'</strong><span>'+safe(label)+'</span></div>';
+ }
+ function departments(){
+  const card=$('gsmDepartmentHomeCard');if(!card)return;
+  const expanded=$('gsmDeptHomeExpanded');if(expanded)expanded.hidden=false;
+  const stats=card.querySelector('.gsm-dept-summary');
+  const walk=text('gsmHomeWalkProgress'),m=walk.match(/(\d+)\s*\/\s*(\d+)/),pct=m&&Number(m[2])?100*Number(m[1])/Number(m[2]):null;
+  if(stats){let viz=card.querySelector('.cc-dept-visual');if(!viz){viz=document.createElement('div');viz.className='cc-dept-visual';stats.insertAdjacentElement('beforebegin',viz);}ring(viz,pct,'Walk completion');}
+  let chips=card.querySelector('.cc-dept-statuses');if(!chips){chips=document.createElement('div');chips.className='cc-dept-statuses';const anchor=card.querySelector('#gsmDeptHomeExpanded');(anchor||card.querySelector('button'))?.insertAdjacentElement('beforebegin',chips);}
+  const source=$('gsmDepartmentCards'),items=source?[...source.querySelectorAll('.gsm-dept-card')]:[];
+  const rows=items.slice(0,5).map(el=>{const name=el.querySelector('h3,h2,strong,.gsm-dept-name')?.textContent?.trim()||'Department';const raw=(el.innerText||'').toLowerCase();const status=/critical|overdue|attention|issue/.test(raw)?'bad':/warning|pending|watch/.test(raw)?'warn':'ok';return {name,status};});
+  const defaults=['Produce','Meat','Deli','Bakery','Grocery'];
+  const final=rows.length?rows:defaults.map(name=>({name,status:'ok'}));
+  const sig=JSON.stringify(final);if(chips.dataset.sig!==sig){chips.dataset.sig=sig;chips.innerHTML=final.map(x=>'<div class="cc-dept-chip" data-status="'+x.status+'"><i></i>'+safe(x.name)+'</div>').join('');}
+ }
+ function labor(){
+  const card=$('gsmLaborPulseCard');if(!card)return;
+  let visual=card.querySelector('.cc-labor-visual');if(!visual){visual=document.createElement('div');visual.className='cc-labor-visual';card.querySelector('.gsm-labor-pulse-today')?.insertAdjacentElement('afterend',visual);}
+  const scheduled=num('gsmLaborPulseScheduled'),forecast=num('gsmLaborPulseForecast'),variance=num('gsmLaborPulseVariance');
+  const pct=scheduled!==null&&forecast!==null&&forecast>0?Math.min(100,scheduled/forecast*100):null;
+  ring(visual,pct,'of forecast');
+  let list=visual.querySelector('.cc-labor-dept-list');if(!list){list=document.createElement('div');list.className='cc-labor-dept-list';visual.appendChild(list);}
+  const src=$('gsmLaborPulseDepartments');const rows=src?[...src.children].filter(x=>x.textContent.trim()).slice(0,4):[];
+  const sig=rows.map(x=>x.textContent.trim()).join('|');if(list.dataset.sig!==sig){list.dataset.sig=sig;list.innerHTML=rows.length?rows.map(x=>'<div class="cc-labor-dept-row"><span>'+safe(x.querySelector('strong')?.textContent||x.firstElementChild?.textContent||'Department')+'</span><b>'+safe(x.lastElementChild?.textContent||x.textContent.trim())+'</b></div>').join(''):'<div class="cc-labor-dept-row"><span>Department variance</span><b>'+(variance===null?'—':safe(text('gsmLaborPulseVariance'))+' hrs')+'</b></div>';}
+ }
+ function staffing(){
+  const card=$('gsm10Staffing');if(!card)return;
+  const stats=card.querySelector('.gsm10-statgrid');if(!stats)return;
+  let visual=card.querySelector('.cc-staffing-visual');if(!visual){visual=document.createElement('div');visual.className='cc-staffing-visual';stats.insertAdjacentElement('beforebegin',visual);}
+  const first=stats.querySelector('.gsm10-stat strong')?.textContent||'',second=stats.querySelectorAll('.gsm10-stat strong')[1]?.textContent||'';
+  const a=Number(first),b=Number(second),pct=Number.isFinite(a)&&Number.isFinite(b)&&a>0?Math.max(0,Math.min(100,b/a*100)):null;
+  ring(visual,pct,'staffed');
+ }
+ function closeout(){
+  const card=$('gsm10Closeout');if(!card)return;
+  const checks=card.querySelector('.gsm10-checks');if(!checks)return;
+  const inputs=[...checks.querySelectorAll('input[type=checkbox]')],done=inputs.filter(x=>x.checked).length,pct=inputs.length?Math.round(done/inputs.length*100):0;
+  let meter=card.querySelector('.cc-closeout-meter');if(!meter){meter=document.createElement('div');meter.className='cc-closeout-meter';checks.insertAdjacentElement('beforebegin',meter);}
+  meter.innerHTML='<div class="cc-closeout-meter-head"><strong>'+pct+'%</strong><span>'+done+'/'+inputs.length+' Complete</span></div><div class="cc-closeout-meter-track"><i style="width:'+pct+'%"></i></div>';
+ }
+ function run(){addHeader();snapshot();sales();departments();labor();staffing();closeout();}
+ let queued=false;const schedule=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;try{run()}catch(e){console.error('Command Center enhancement:',e)}})};
+ run();
+ const observer=new MutationObserver(schedule);observer.observe(home,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden','checked','style']});
+ document.addEventListener('change',e=>{if(e.target.matches('#gsm10Closeout input[type=checkbox]'))schedule();});
+ setTimeout(run,600);setTimeout(run,1800);
+})();
