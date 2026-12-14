@@ -2604,8 +2604,14 @@ function parseSchedulePage(rawItems,carry){
  const pageItem=items.find(i=>i.str.trim()==='Page');
  const footY=pageItem?pageItem.y:null;
  const body=items.filter(i=>i.y<headY-3&&!(footY!==null&&Math.abs(i.y-footY)<3)&&!/^Kroger\//.test(i.str.trim()));
- const nameItems=body.filter(i=>i.x<empRight);
- const nameLines=mergeLines(nameItems,2.5),blocks=[],gap=spacing*0.17;
+ // The long Kroger/store/department heading can begin in the employee column.
+ // Validate the employee-name format rather than relying on horizontal position alone.
+ const employeeNameLine=/^[A-Za-z][A-Za-z'’.-]*(?:\\s+[A-Za-z'’.-]+)*,\\s*[A-Za-z][A-Za-z'’.-]*(?:\\s+[A-Za-z0-9'’.-]+){0,2}$/;
+ const nameItems=body.filter(i=>{
+  const center=i.x+(i.w||0)/2;
+  return center<empRight && !/^Kroger\\//i.test(i.str.trim());
+ });
+ const nameLines=mergeLines(nameItems,2.5).filter(l=>employeeNameLine.test(l.str)),blocks=[],gap=spacing*0.17;
  nameLines.forEach(l=>{const last=blocks[blocks.length-1];if(last&&last.y-l.y<gap){last.name+=' '+l.str;}else blocks.push({y:l.y,name:l.str});});
  const rows=[];
  blocks.forEach((b,bi)=>{
