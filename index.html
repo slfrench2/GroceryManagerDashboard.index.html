@@ -1796,6 +1796,45 @@ html[data-theme="light"] .nav button.active{
  .sales-performance-card .sales-performance-ring{width:82px!important;height:82px!important;flex-basis:82px!important}
  .gsm-labor-pulse-metrics>div{min-height:82px}
 }
+
+/* Visual components generated from live dashboard values. */
+.gsm-viz-ring{--viz-value:0%;width:58px;height:58px;flex:0 0 58px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) var(--viz-value),var(--line) 0);position:relative;box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 9%,transparent)}
+.gsm-viz-ring:before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--card)}
+.gsm-viz-ring-core{position:relative;display:flex;flex-direction:column;align-items:center;line-height:1}
+.gsm-viz-ring-core strong{font-size:14px}.gsm-viz-ring-core span{font-size:7px;letter-spacing:.08em;color:var(--muted);margin-top:3px}
+.gsm-snapshot-viz{margin-left:auto;display:flex;align-items:center}
+.gsm-dept-spark{display:flex;align-items:end;gap:4px;height:22px;margin-top:9px;position:relative;z-index:1}
+.gsm-dept-spark i{display:block;width:7px;border-radius:5px 5px 1px 1px;background:linear-gradient(180deg,var(--accent),color-mix(in srgb,var(--accent) 35%,transparent))}
+.gsm-dept-spark i:nth-child(1){height:35%}.gsm-dept-spark i:nth-child(2){height:55%}.gsm-dept-spark i:nth-child(3){height:43%}.gsm-dept-spark i:nth-child(4){height:78%}.gsm-dept-spark i:nth-child(5){height:100%}
+.gsm-sales-trend-label{display:block;font-size:9px;font-weight:800;letter-spacing:.14em;color:var(--muted);margin:3px 0 -6px}
+.gsm-labor-bar{display:block;grid-column:2;grid-row:1;height:7px;border-radius:8px;background:linear-gradient(90deg,#36d982 var(--labor-fill),var(--line) var(--labor-fill));align-self:center}
+.gsm-shift-timeline{padding:14px;border:1px solid var(--line);border-radius:15px;background:var(--soft);margin-top:4px}
+.gsm-shift-timeline-head{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.gsm-shift-timeline-head span{font-size:8px;letter-spacing:.1em;font-weight:800;color:var(--muted)}
+.gsm-shift-time-labels{display:flex;justify-content:space-between;margin:14px 0 6px;font-size:9px;color:var(--muted)}
+.gsm-shift-track{height:14px;display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+.gsm-shift-track i{border-radius:4px;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--accent) 22%,var(--card)),color-mix(in srgb,var(--accent) 22%,var(--card)) 4px,var(--soft) 4px,var(--soft) 8px);border:1px dashed var(--line)}
+.gsm-shift-timeline p{font-size:10px;color:var(--muted);margin:11px 0 0;line-height:1.4}
+.gsm-closeout-progress{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:3px 12px;padding:11px 13px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.gsm-closeout-progress>div:first-child{grid-row:span 2;display:flex;flex-direction:column;align-items:center}
+.gsm-closeout-progress>div:first-child strong{font-size:22px;color:var(--accent)}
+.gsm-closeout-progress>div:first-child span{font-size:7px;letter-spacing:.08em;color:var(--muted)}
+.gsm-closeout-track{height:7px;border-radius:8px;background:var(--line);overflow:hidden}
+.gsm-closeout-track i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#35d982,#79e9a8)}
+.gsm-closeout-progress small{font-size:10px;color:var(--muted)}
+@media(min-width:1100px){
+ .sales-performance-card>.sales-performance-main{display:grid!important;grid-template-columns:minmax(0,1fr) 142px!important;align-items:center!important;gap:12px!important}
+ .sales-performance-card .sales-performance-ring{grid-area:auto!important;justify-self:center;align-self:center}
+ .sales-performance-card>.sales-performance-main>div:first-child{grid-column:1}
+}
+@media(min-width:1100px) and (max-width:1399px){
+ .sales-performance-card>.sales-performance-main{grid-template-columns:minmax(0,1fr) 116px!important}
+}
+@media(max-width:1099px){
+ .gsm-snapshot-viz{display:none}
+ .sales-performance-card>.sales-performance-main{display:flex!important}
+ .gsm-viz-ring{width:48px;height:48px;flex-basis:48px}
+}
 </style>
 </head>
 <body>
