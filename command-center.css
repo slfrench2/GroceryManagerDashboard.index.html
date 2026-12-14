@@ -901,3 +901,21 @@
  html[data-theme="dark"][data-gsm-template="store"] .home-dashboard-main>#gsm10Closeout{grid-column:7/span 6!important}
  html[data-theme="dark"][data-gsm-template="store"] .home-dashboard-main>#gsm10Backup{grid-column:1/-1!important}
 }
+
+/* Reference header spans the full canvas; navigation starts directly beneath it. */
+@media (min-width:1100px){
+ html[data-theme="dark"][data-gsm-template="store"] header.manager-header{
+  width:100%!important;margin:0!important;min-height:86px!important;
+  padding-left:clamp(22px,3vw,48px)!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] .section-nav{
+  top:86px!important;bottom:0!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] main{
+  margin-left:var(--cc-sidebar)!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #salesPerformance #gsm10SalesComparison,
+ html[data-theme="dark"][data-gsm-template="store"] #salesPerformance #gsm10SalesNote{
+  display:none!important;
+ }
+}
