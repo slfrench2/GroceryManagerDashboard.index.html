@@ -2585,6 +2585,25 @@ function mergeLines(items,tol){
  return lines.map(l=>({y:l.y,str:l.parts.sort((a,b)=>a.x-b.x).map(p=>p.str.trim()).filter(Boolean).join(' ').replace(/\s+/g,' ').trim()})).filter(l=>l.str);
 }
 function tidyName(n){return n.replace(/(^|[\s,])([a-z])/g,(m,p,c)=>p+c.toUpperCase());}
+function combineOvernightSegments(list){
+ const out=[];
+ for(let i=0;i<list.length;i++){
+  const first=list[i],second=list[i+1];
+  const a=first&&first.t&&first.t.match(/(\d{1,2}:\d{2}\s?[AP]M)[–-](\d{1,2}:\d{2}\s?[AP]M)/i);
+  const b=second&&second.t&&second.t.match(/(\d{1,2}:\d{2}\s?[AP]M)[–-](\d{1,2}:\d{2}\s?[AP]M)/i);
+  if(a&&b){
+   const start=timeToMin(a[1]),end=timeToMin(a[2]),nextStart=timeToMin(b[1]),nextEnd=timeToMin(b[2]);
+   const overnight=end<start&&start>=12*60&&nextStart<12*60&&nextEnd>nextStart;
+   const gap=nextStart-end;
+   if(overnight&&gap>=0&&gap<=60){
+    out.push({...first,t:a[1].replace(/\s/g,'').toUpperCase()+'–'+b[2].replace(/\s/g,'').toUpperCase(),segments:[first.t,second.t],breakText:'Break '+a[2].replace(/\s/g,'').toUpperCase()+'–'+b[1].replace(/\s/g,'').toUpperCase()});
+    i++;continue;
+   }
+  }
+  out.push(first);
+ }
+ return out;
+}
 function parseSchedulePage(rawItems,carry){
  const items=rawItems.filter(i=>i.str&&i.str.trim());
  const heads0=items.map(it=>{const m=it.str.trim().match(HEAD_DATE_RE);return m?{it,key:m[3]+'-'+m[1].padStart(2,'0')+'-'+m[2].padStart(2,'0')}:null;}).filter(Boolean);
@@ -2646,7 +2665,7 @@ function parseSchedulePage(rawItems,carry){
      }
     }
    });
-   if(list.length){shifts[h.key]=list;any.push(h.key);}
+   if(list.length){shifts[h.key]=combineOvernightSegments(list);any.push(h.key);}
   });
   if(any.length)rows.push({dept,name:tidyName(b.name),job,shifts});
  });
@@ -2827,7 +2846,7 @@ function renderRoster(dayKey){
     if(ci.type!=='tardy'){card.style.background='#fdf3f2';card.style.borderLeft='4px solid #b42318';card.style.paddingLeft='8px';}
    }
    if(pp.job){const j=document.createElement('div');j.className='line';j.textContent=pp.job;card.append(j);}
-   pp.shifts.forEach(sh=>{const l=document.createElement('div');l.style.cssText='font-size:13px;margin-top:3px';l.textContent=sh.t?(sh.t.replace('–',' – ')+(sh.desc?' · '+sh.desc+(sh.x?' (other dept)':''):'')):sh.desc;card.append(l);});
+   pp.shifts.forEach(sh=>{const l=document.createElement('div');l.style.cssText='font-size:13px;margin-top:3px';l.textContent=sh.t?(sh.t.replace('–',' – ')+(sh.breakText?' · '+sh.breakText:'')+(sh.desc?' · '+sh.desc+(sh.x?' (other dept)':''):'')):sh.desc;card.append(l);});
    if(ci){const bits=[];if(ci.reason)bits.push('Reason: '+ci.reason);if(ci.coverage)bits.push('Coverage / follow-up: '+ci.coverage);if(ci.type==='tardy'&&ci.arrived)bits.push('Arrived '+fmt12(ci.arrived));bits.forEach(t=>{const d=document.createElement('div');d.className='line';d.style.color='#b42318';d.textContent=t;card.append(d);});}
    list.append(card);cards.push(card);
   });
@@ -3978,7 +3997,7 @@ if(morningChecklistButton){
  const root=id=>$(id).querySelector('.gsm10-content');
  function row(r,a,b,cls,fn){const n=document.createElement(fn?'button':'div');n.className='gsm10-row';if(fn){n.type='button';n.style.cssText='width:100%;text-align:left;background:transparent;color:inherit;border:0';n.onclick=fn;}const x=document.createElement('span'),y=document.createElement('strong');x.textContent=a;y.textContent=b;if(cls)y.className=cls;n.append(x,y);r.append(n);}
  function stats(r,items){const g=document.createElement('div');g.className='gsm10-statgrid';items.forEach(([v,l])=>{const d=document.createElement('div');d.className='gsm10-stat';const a=document.createElement('strong'),b=document.createElement('span');a.textContent=v;b.textContent=l;d.append(a,b);g.append(d);});r.append(g);}
- function hours(t){const m=String(t||'').replace(/–/g,'-').match(/(\d{1,2}:\d{2}\s?[AP]M)\s*-\s*(\d{1,2}:\d{2}\s?[AP]M)/i);if(!m)return 0;let a=timeToMin(m[1]),b=timeToMin(m[2]);if(a===99999||b===99999)return 0;if(b<=a)b+=1440;return (b-a)/60;}
+ function hours(t){if(t&&Array.isArray(t.segments)&&t.segments.length)return t.segments.reduce((sum,part)=>sum+hours(part),0);const m=String(t&&t.t!==undefined?t.t:t||'').replace(/–/g,'-').match(/(\d{1,2}:\d{2}\s?[AP]M)\s*-\s*(\d{1,2}:\d{2}\s?[AP]M)/i);if(!m)return 0;let a=timeToMin(m[1]),b=timeToMin(m[2]);if(a===99999||b===99999)return 0;if(b<=a)b+=1440;return (b-a)/60;}
  function staffing(){
   const deptRoot=$('departmentStatusList');if(deptRoot)deptRoot.remove();
   const r=root('gsm10Staffing');r.innerHTML='';const roster=rosterFor(day());
