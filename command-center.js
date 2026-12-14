@@ -43,9 +43,21 @@
   const change=pct==='—'?'—':pct;
   const vals=[['Yesterday’s Sales',value],['Last Year',ly],['% Change',change]];
   const sig=JSON.stringify(vals);if(kpis.dataset.sig!==sig){kpis.dataset.sig=sig;kpis.innerHTML=vals.map(([l,v])=>'<div class="cc-sales-kpi"><strong>'+safe(v)+'</strong><span>'+safe(l)+'</span></div>').join('');}
-  const history=$('salesHistory');if(history){history.setAttribute('aria-label','Seven-day sales history');history.querySelectorAll('.sales-day').forEach(d=>{const bar=d.querySelector('span');if(bar&&!d.querySelector('b')){const val=bar.title||'';const b=document.createElement('b');const m=val.match(/\$[\d,.]+/);b.textContent=m?m[0]:'';d.appendChild(b);}});}
- }
- function ring(node,pct,label){
+  const history=$('salesHistory');if(history){
+   history.setAttribute('aria-label','Seven-day sales history');
+   history.querySelectorAll('.sales-day').forEach(d=>{const bar=d.querySelector('span');if(bar&&!d.querySelector('b')){const val=bar.title||'';const b=document.createElement('b');const m=val.match(/\$[\d,.]+/);b.textContent=m?m[0]:'';d.appendChild(b);}});
+   let shell=card.querySelector('.cc-sales-chart-shell');
+   if(!shell){shell=document.createElement('div');shell.className='cc-sales-chart-shell';history.parentNode.insertBefore(shell,history);shell.appendChild(history);}
+   let axis=shell.querySelector('.cc-sales-axis');if(!axis){axis=document.createElement('div');axis.className='cc-sales-axis';axis.setAttribute('aria-hidden','true');shell.insertBefore(axis,history);}
+   const values=[...history.querySelectorAll('.sales-day span')].map(bar=>{const m=(bar.title||'').match(/\$([\d,]+(?:\.\d{1,2})?)/);return m?Number(m[1].replace(/,/g,'')):0;});
+   const max=Math.max(0,...values),step=max>0?Math.ceil(max/3/1000)*1000:0,top=step*3;
+   const fmt=n=>n>=1000?'$'+(n/1000).toFixed(n%1000===0?0:1)+'K':'$'+Math.round(n).toLocaleString();
+   const axisSig=top+'|'+step;
+   if(axis.dataset.sig!==axisSig){axis.dataset.sig=axisSig;axis.innerHTML=[top,step*2,step,0].map(n=>'<span>'+fmt(n)+'</span>').join('');}
+   let legend=card.querySelector('.cc-sales-chart-legend');
+   if(!legend){legend=document.createElement('div');legend.className='cc-sales-chart-legend';legend.innerHTML='<i aria-hidden="true"></i><span>Daily sales</span>';shell.insertAdjacentElement('afterend',legend);}
+  }
+ } function ring(node,pct,label){
   if(!node)return;let ring=node.querySelector('.cc-ring');if(!ring){ring=document.createElement('div');ring.className='cc-ring';node.prepend(ring);}
   const valid=Number.isFinite(pct),v=valid?Math.max(0,Math.min(100,pct)):0;
   const sig=(valid?Math.round(v):'—')+'|'+label;if(ring.dataset.sig!==sig){ring.dataset.sig=sig;ring.style.setProperty('--cc-pct',v+'%');ring.innerHTML='<div><strong>'+(valid?Math.round(v)+'%':'—')+'</strong><span>'+safe(label)+'</span></div>';}
@@ -55,7 +67,12 @@
   const expanded=$('gsmDeptHomeExpanded');if(expanded)expanded.hidden=false;
   const stats=card.querySelector('.gsm-dept-summary');
   const walk=text('gsmHomeWalkProgress'),m=walk.match(/(\d+)\s*\/\s*(\d+)/),pct=m&&Number(m[2])?100*Number(m[1])/Number(m[2]):null;
-  if(stats){let viz=card.querySelector('.cc-dept-visual');if(!viz){viz=document.createElement('div');viz.className='cc-dept-visual';stats.insertAdjacentElement('beforebegin',viz);}ring(viz,pct,'Walk completion');}
+  if(stats){let viz=card.querySelector('.cc-dept-visual');if(!viz){viz=document.createElement('div');viz.className='cc-dept-visual';stats.insertAdjacentElement('beforebegin',viz);}ring(viz,pct,'Walk completion');
+   let summary=viz.querySelector('.cc-dept-status-summary');if(!summary){summary=document.createElement('div');summary.className='cc-dept-status-summary';viz.appendChild(summary);}
+   const done=m?Number(m[1]):0,total=m?Number(m[2]):0,remaining=Math.max(0,total-done),attention=num('gsmHomeOpenIssues')??0;
+   const summarySig=[done,remaining,attention].join('|');
+   if(summary.dataset.sig!==summarySig){summary.dataset.sig=summarySig;summary.innerHTML='<div><i>✓</i><span><b>'+done+'</b> Completed</span></div><div class="remaining"><i>●</i><span><b>'+remaining+'</b> Remaining</span></div><div class="attention"><i>!</i><span><b>'+attention+'</b> Need Attention</span></div>';}
+  }
   let chips=card.querySelector('.cc-dept-statuses');if(!chips){chips=document.createElement('div');chips.className='cc-dept-statuses';const anchor=card.querySelector('#gsmDeptHomeExpanded');(anchor||card.querySelector('button'))?.insertAdjacentElement('beforebegin',chips);}
   const source=$('gsmDepartmentCards'),items=source?[...source.querySelectorAll('.gsm-dept-card')]:[];
   const rows=items.slice(0,5).map(el=>{const name=el.querySelector('h3,h2,strong,.gsm-dept-name')?.textContent?.trim()||'Department';const raw=(el.innerText||'').toLowerCase();const status=/critical|overdue|attention|issue/.test(raw)?'bad':/warning|pending|watch/.test(raw)?'warn':'ok';return {name,status};});
