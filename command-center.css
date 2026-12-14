@@ -1355,3 +1355,48 @@ html[data-theme="dark"][data-gsm-template="store"] #gsm10Staffing .cc-staffing-e
  }
  html[data-theme="dark"][data-gsm-template="store"] #gsm10Backup .gsm10-actions button{min-width:0!important;min-height:42px!important}
 }
+
+
+/* COMMAND CENTER PASS 8 — empty staffing state must span the full content grid.
+   The populated state uses the two-column staffing grid; without this span the
+   empty-state wrapper was being constrained to only the first grid column. */
+@media (min-width:1100px){
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Staffing .gsm10-content>.cc-staffing-empty-layout{
+  grid-column:1/-1!important;
+  width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+  display:grid!important;
+  grid-template-columns:minmax(150px,.78fr) minmax(0,1.22fr)!important;
+  gap:12px!important;
+  align-items:stretch!important;
+  min-height:220px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Staffing .cc-staffing-empty-overview{
+  min-width:0!important;
+  width:auto!important;
+  padding:14px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Staffing .cc-staffing-empty-coverage{
+  min-width:0!important;
+  width:100%!important;
+  justify-content:center!important;
+  padding:5px 2px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Staffing .cc-staffing-empty-depts{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  column-gap:16px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Staffing .cc-staffing-empty-dept{
+  min-width:0!important;
+  min-height:34px!important;
+  padding:7px 5px!important;
+ }
+}
+@media (max-width:1399px) and (min-width:1100px){
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Staffing .gsm10-content>.cc-staffing-empty-layout{
+  grid-template-columns:minmax(140px,.78fr) minmax(0,1.22fr)!important;
+  gap:10px!important;
+  min-height:205px!important;
+ }
+}
