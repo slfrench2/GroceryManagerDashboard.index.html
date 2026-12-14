@@ -1690,7 +1690,7 @@ html[data-theme="light"] .nav button.active{
 @media(max-width:480px){.gsm-labor-pulse-metrics{gap:6px}.gsm-labor-pulse-metrics>div{padding:9px 7px}.gsm-labor-pulse-metrics strong{font-size:19px}}
 </style>
 
-<link rel="stylesheet" href="command-center.css?v=8">
+<link rel="stylesheet" href="command-center.css?v=9">
 </head>
 <body>
 <header class="manager-header"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M5 9h8l6 34h31l7-24H17M23 50a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm25 0a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM21 25h34M23 34h29" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="brand-copy"><h1>Grocery Store Manager</h1><div class="brand-subtitle">Store Operations Dashboard</div><div class="header-meta"><span id="todayDate"></span><span id="currentTime"></span></div></div><button type="button" class="gsm-help-button" id="gsmQuickHelp" aria-label="Help and quick answers" title="Help">?</button><span class="store-status" title="Dashboard ready" aria-label="Dashboard ready"></span></header>
@@ -4050,21 +4050,23 @@ if(morningChecklistButton){
   if(!roster){
    const layout=document.createElement('div');layout.className='cc-staffing-empty-layout';
    const overview=document.createElement('div');overview.className='cc-staffing-empty-overview';
-   const ring=document.createElement('div');ring.className='cc-staffing-empty-ring';ring.innerHTML='<strong>—</strong><span>Awaiting<br>schedule</span>';
+   const ring=document.createElement('div');ring.className='cc-staffing-empty-ring';ring.innerHTML='<strong>—</strong><span>Schedule<br>status</span>';
    const copy=document.createElement('div');copy.className='cc-staffing-empty-copy';
-   const title=document.createElement('strong');title.textContent='Schedule not loaded';
-   const detail=document.createElement('p');detail.textContent='Import today’s posted schedule to populate associate counts and department coverage.';
+   const title=document.createElement('strong');title.textContent='Schedule not imported';
+   const detail=document.createElement('p');detail.textContent='Import the posted schedule to activate staffing counts and live department coverage.';
    const open=document.createElement('button');open.type='button';open.className='secondary';open.textContent='Import / review schedule';open.onclick=()=>go('schedule');
    copy.append(title,detail,open);overview.append(ring,copy);
    const coverage=document.createElement('div');coverage.className='cc-staffing-empty-coverage';
-   const heading=document.createElement('h3');heading.textContent='Today’s department coverage';coverage.append(heading);
-   if(deptRoot&&deptRoot.children.length){coverage.append(deptRoot);}
-   else{
-    const list=document.createElement('div');list.className='cc-staffing-empty-depts';
-    ['Grocery','Deli','Produce','Meat & Seafood','Bakery','Front End'].forEach(name=>{const item=document.createElement('div');item.className='cc-staffing-empty-dept';const label=document.createElement('span');label.textContent=name;const state=document.createElement('strong');state.textContent='Awaiting schedule';item.append(label,state);list.append(item);});
-    coverage.append(list);
-   }
-   layout.append(overview,coverage);r.append(layout);return;
+   const heading=document.createElement('h3');heading.textContent='Today’s department coverage';
+   const helper=document.createElement('p');helper.className='cc-staffing-empty-helper';helper.textContent='Coverage status appears here after a schedule is imported.';
+   const list=document.createElement('div');list.className='cc-staffing-empty-depts';
+   ['Grocery','Deli','Produce','Meat & Seafood','Bakery','Front End'].forEach(name=>{
+    const item=document.createElement('div');item.className='cc-staffing-empty-dept';
+    const label=document.createElement('span');label.textContent=name;
+    const state=document.createElement('strong');state.textContent='Not loaded';
+    item.append(label,state);list.append(item);
+   });
+   coverage.append(heading,helper,list);layout.append(overview,coverage);r.append(layout);return;
   }
   const people=[];roster.order.forEach(d=>(roster.groups[d]||[]).forEach(p=>people.push(p)));
   const absent=people.filter(p=>{const c=callinForPerson(p);return c&&c.type!=='tardy';}),tardy=people.filter(p=>{const c=callinForPerson(p);return c&&c.type==='tardy';});
