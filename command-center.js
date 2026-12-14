@@ -27,8 +27,10 @@
   buttons.forEach(b=>{const label=b.innerText||'';const hide=/Yesterday's Sales|Sales vs Last Year|Labor Planning/i.test(label);b.classList.toggle('cc-hide-shortcut',hide);});
   // Preserve the existing sales values in the Sales Performance module and keep the snapshot focused on today's operations.
   const order=['Daily Checklists','Scheduled Associates','9 AM Conference Call'];
-  buttons.sort((a,b)=>order.findIndex(x=>(a.innerText||'').includes(x))-order.findIndex(x=>(b.innerText||'').includes(x)));
-  buttons.forEach(b=>list.appendChild(b));
+  const visible=order.map(label=>buttons.find(b=>(b.innerText||'').includes(label))).filter(Boolean);
+  const hidden=buttons.filter(b=>b.classList.contains('cc-hide-shortcut'));
+  const desired=[...visible,...hidden],current=[...list.children];
+  if(desired.length===current.length&&desired.some((node,i)=>node!==current[i]))desired.forEach(node=>list.appendChild(node));
  }
  function sales(){
   const card=$('salesPerformance');if(!card)return;
