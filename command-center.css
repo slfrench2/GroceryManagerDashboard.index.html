@@ -1690,3 +1690,50 @@ html[data-theme="dark"][data-gsm-template="store"] #gsm10Staffing .cc-staffing-e
   background:transparent!important;
  }
 }
+
+
+/* COMMAND CENTER PASS 15 — real two-column document flow; no fixed or detached sidebar. */
+@media (min-width:980px){
+ html[data-theme="dark"][data-gsm-template="store"] header.manager-header{
+  position:relative!important;top:auto!important;
+  width:100%!important;margin:0!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] main{
+  display:grid!important;
+  grid-template-columns:var(--cc-sidebar,248px) minmax(0,1fr)!important;
+  align-items:start!important;column-gap:24px!important;
+  width:100%!important;max-width:none!important;
+  margin:0!important;padding:20px clamp(18px,2vw,30px) 48px 0!important;
+  transform:none!important;filter:none!important;perspective:none!important;
+  contain:none!important;overflow:visible!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #storeSectionNav{
+  grid-column:1!important;grid-row:1 / span 100!important;
+  position:static!important;inset:auto!important;
+  width:var(--cc-sidebar,248px)!important;height:auto!important;
+  min-height:0!important;max-height:none!important;
+  margin:0!important;padding:12px 9px 12px 15px!important;
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  overflow:visible!important;overscroll-behavior:auto!important;
+  align-self:start!important;z-index:auto!important;
+  background:var(--cc-bg)!important;border:0!important;box-shadow:none!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #storeSectionNav>.cc-nav-scroll-region{
+  display:flex!important;flex:0 0 auto!important;flex-direction:column!important;
+  width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
+  overflow:visible!important;overscroll-behavior:auto!important;
+  background:transparent!important;padding:0 2px 12px 0!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #storeSectionNav .cc-quick-access{
+  display:grid!important;flex:0 0 auto!important;flex-shrink:0!important;
+  margin:8px 0 0!important;background:transparent!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] main>.panel{
+  grid-column:2!important;grid-row:auto!important;
+  width:100%!important;min-width:0!important;margin:0!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] main>.mobile-nav-toolbar,
+ html[data-theme="dark"][data-gsm-template="store"] main>.mobile-nav-backdrop{
+  display:none!important;
+ }
+}
