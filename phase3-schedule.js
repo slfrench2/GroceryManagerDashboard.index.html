@@ -302,7 +302,7 @@ function buildReview(rec){
  };
 }
 async function importPdf(){
- const f=$('schedFile').files[0],status=$('schedStatus'),btn=$('schedImport'),kind=$('schedKind').value||'daily';
+ const f=$('schedFile').files[0],status=$('schedStatus'),btn=$('schedImport'),kind='weekly';
  if(!f){status.textContent='Choose a PDF or a photo of the schedule first.';return;}
  if(!$('schedImportDate').value){status.textContent=kind==='weekly'?'Choose any date covered by the PDF.':'Choose the schedule date.';return;}
  const isPdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name);
@@ -338,8 +338,6 @@ function install(){
  const input=$('schedFile');if(input)input.accept='application/pdf,image/*,.pdf,.png,.jpg,.jpeg,.webp';
  const lab=document.querySelector('label[for="schedFile"]');if(lab)lab.textContent='PDF or image schedule';
  const card=$('schedFile')?.closest('.card');const desc=card?.querySelector('p.muted');if(desc)desc.textContent='Upload a weekly PDF or a photo/screenshot. PDFs with selectable text can populate the daily and weekly roster after review; photos and scanned PDFs are saved as viewable references.';
- const type=$('schedKind');if(type){const wrap=type.closest('.grid')?.querySelector('div');if(wrap)wrap.style.display='';type.addEventListener('change',()=>{const label=$('schedImportDateLabel');if(label)label.textContent=type.value==='weekly'?'Any date covered by the schedule':'Schedule date';});}
- const dateLabel=$('schedImportDateLabel');if(dateLabel)dateLabel.textContent=type?.value==='weekly'?'Any date covered by the schedule':'Schedule date';
  if(!$('gsmP3ScheduleReview')){const panel=document.createElement('div');panel.id='gsmP3ScheduleReview';panel.hidden=true;$('schedStatus').parentNode.insertBefore(panel,$('schedStatus').nextSibling);}
  if(!$('gsmP3StaffingSettings')){const c=document.createElement('div');c.className='card';c.innerHTML='<h2>Schedule Settings · Minimum Staffing</h2><div id="gsmP3StaffingSettings"></div>';$('schedule').append(c);}
  $('schedImport').onclick=importPdf;
