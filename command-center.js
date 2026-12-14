@@ -109,8 +109,9 @@
    '<button type="button" data-tab="tasks"><span aria-hidden="true">☷</span><span>Task List</span></button>'+
    '<button type="button" data-tab="report"><span aria-hidden="true">▥</span><span>Reports</span></button>';
   box.addEventListener('click',event=>{
-   const button=event.target.closest('button[data-cc-labor]');if(!button)return;
-   setTimeout(()=>document.getElementById('gsmP3LaborPlanning')?.scrollIntoView({behavior:'smooth',block:'start'}),350);
+   const button=event.target.closest('button[data-tab]');if(!button)return;
+   event.preventDefault();goTab(button.dataset.tab);
+   if(button.hasAttribute('data-cc-labor'))setTimeout(()=>document.getElementById('gsmP3LaborPlanning')?.scrollIntoView({behavior:'smooth',block:'start'}),350);
   });
   nav.appendChild(box);
  }
