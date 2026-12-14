@@ -10,8 +10,15 @@
  const safe=(v)=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
  function ensureNavLayer(){
   const nav=$('storeSectionNav');if(!nav)return;
-  if(nav.parentElement!==document.body)document.body.appendChild(nav);
-  nav.dataset.ccPortal='1';
+  /* Keep the sidebar inside <main> so it participates in the same document
+     layout and natural page scroll as the dashboard panels. Never portal it
+     to <body>: doing so places it after the dashboard and breaks the grid. */
+  const main=document.querySelector('main');
+  if(main&&nav.parentElement!==main){
+   const firstPanel=main.querySelector(':scope > .panel');
+   main.insertBefore(nav,firstPanel||null);
+  }
+  delete nav.dataset.ccPortal;
  }
  function ensureNavScrollRegion(){
   const nav=$('storeSectionNav');if(!nav)return;
