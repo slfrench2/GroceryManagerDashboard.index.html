@@ -1786,3 +1786,159 @@ html[data-theme="dark"][data-gsm-template="store"] #gsm10Staffing .cc-staffing-e
   background:linear-gradient(180deg,transparent 0%,var(--cc-bg) 16%)!important;
  }
 }
+
+
+/* COMMAND CENTER PASS 17 — visual match refinement against the approved JayC mockup.
+   Keep existing operational markup/data bindings; this pass adjusts desktop proportions,
+   brand hierarchy, card rhythm and legibility only. */
+@media (min-width:980px){
+ html[data-theme="dark"][data-gsm-template="store"]{
+  --cc-sidebar:210px;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] header.manager-header{
+  box-sizing:border-box!important;
+  width:100%!important;min-height:92px!important;height:auto!important;
+  margin:0!important;padding:12px 22px!important;
+  gap:18px!important;position:relative!important;top:auto!important;
+  display:flex!important;align-items:center!important;
+  background:
+   radial-gradient(ellipse at 76% 0%,#14744766 0%,transparent 42%),
+   linear-gradient(105deg,#031b13 0%,#06452c 52%,#087044 100%)!important;
+  border-bottom:1px solid #16894e!important;
+  box-shadow:0 7px 24px #0008!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] header.manager-header:after{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.25;
+  background:repeating-linear-gradient(118deg,transparent 0 105px,#9affc012 106px 108px,transparent 109px 210px);
+ }
+ html[data-theme="dark"][data-gsm-template="store"] header.manager-header>*{
+  position:relative;z-index:1;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] header.manager-header .brand-mark{
+  width:54px!important;height:54px!important;flex-basis:54px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] header.manager-header .brand-copy h1{
+  font-size:clamp(26px,2.1vw,34px)!important;line-height:1.05!important;
+  letter-spacing:-.045em!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] header.manager-header .brand-subtitle{
+  font-size:14px!important;line-height:1.2!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] header.manager-header .header-meta{
+  margin-top:4px!important;font-size:10px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] .cc-brand-badge{
+  flex-basis:120px!important;width:120px!important;height:56px!important;
+  border-radius:9px!important;font-size:29px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] .cc-store-badge{
+  padding:9px 14px!important;border-radius:11px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] .cc-notification-button,
+ html[data-theme="dark"][data-gsm-template="store"] header.manager-header .gsm-help-button{
+  width:42px!important;height:42px!important;flex-basis:42px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] main{
+  display:grid!important;
+  grid-template-columns:var(--cc-sidebar) minmax(0,1fr)!important;
+  align-items:start!important;column-gap:20px!important;
+  width:100%!important;max-width:none!important;
+  margin:0!important;padding:16px 20px 46px 0!important;
+  overflow:visible!important;transform:none!important;filter:none!important;
+  perspective:none!important;contain:none!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #storeSectionNav{
+  grid-column:1!important;grid-row:1 / span 100!important;
+  position:sticky!important;top:0!important;align-self:start!important;
+  width:var(--cc-sidebar)!important;height:calc(100vh - 8px)!important;
+  max-height:calc(100vh - 8px)!important;min-height:0!important;
+  padding:12px 10px 12px 12px!important;
+  overflow:hidden!important;display:flex!important;flex-direction:column!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #storeSectionNav>.cc-nav-scroll-region{
+  flex:1 1 auto!important;min-height:0!important;height:auto!important;
+  overflow-x:hidden!important;overflow-y:auto!important;
+  scrollbar-width:thin!important;overscroll-behavior:contain!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #storeSectionNav .cc-quick-access{
+  flex:0 0 auto!important;position:sticky!important;bottom:0!important;
+  padding-top:10px!important;margin-top:8px!important;
+  background:linear-gradient(180deg,transparent,var(--cc-bg) 22%)!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] main>.panel{
+  grid-column:2!important;grid-row:auto!important;min-width:0!important;
+  width:100%!important;margin:0!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] .home-dashboard-layout{
+  width:100%!important;max-width:none!important;margin:0!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] .home-dashboard-main{
+  gap:16px!important;align-items:stretch!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] .home-dashboard-main>.card,
+ html[data-theme="dark"][data-gsm-template="store"] .home-dashboard-main>.gsm10-card{
+  border-radius:13px!important;
+  box-shadow:0 7px 20px #0003!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] .home-dashboard-main>#gsmDailySnapshotCard,
+ html[data-theme="dark"][data-gsm-template="store"] .home-dashboard-main>#gsmDepartmentHomeCard{
+  min-height:278px!important;padding:18px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] .home-dashboard-main #salesPerformance,
+ html[data-theme="dark"][data-gsm-template="store"] .home-dashboard-main #gsmLaborPulseCard{
+  min-height:292px!important;padding:18px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] .home-dashboard-main>.gsm10-card{
+  min-height:286px!important;padding:17px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] .home-dashboard-main>#workspaceAlertCenter,
+ html[data-theme="dark"][data-gsm-template="store"] .home-dashboard-main>#workspaceActivityCard{
+  min-height:132px!important;padding:17px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] .home-dashboard-main .section-kicker{
+  font-size:10px!important;letter-spacing:.13em!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] .home-dashboard-main .card h2,
+ html[data-theme="dark"][data-gsm-template="store"] .home-dashboard-main>.gsm10-card h2{
+  font-size:19px!important;line-height:1.15!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] .home-dashboard-main .muted{
+  color:#a8bdc3!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsmGettingStartedTile{
+  min-height:78px!important;padding:14px 18px!important;
+  background:linear-gradient(105deg,#073a25,#087343)!important;
+  border:1px solid #15965a!important;border-radius:12px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsmGettingStartedTile h2{
+  font-size:20px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsmDailySnapshotCard .cc-mini-metric{
+  min-height:66px!important;padding:9px 10px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsmDailySnapshotCard .cc-mini-metric strong{
+  font-size:21px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsmDailySnapshotCard .gsm-daily-snapshot-list button{
+  min-height:42px!important;padding:8px 10px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #salesPerformance .cc-sales-kpi{
+  min-height:68px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #salesPerformance .cc-sales-kpi strong{
+  font-size:25px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] .cc-quick-access button{
+  min-height:46px!important;padding:9px 10px!important;font-size:12px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] .section-nav .home-nav-button,
+ html[data-theme="dark"][data-gsm-template="store"] .section-nav .nav-group>summary{
+  min-height:54px!important;padding:9px 10px!important;
+ }
+}
+@media (min-width:980px) and (max-width:1199px){
+ html[data-theme="dark"][data-gsm-template="store"]{--cc-sidebar:194px}
+ html[data-theme="dark"][data-gsm-template="store"] main{column-gap:16px!important;padding-right:14px!important}
+ html[data-theme="dark"][data-gsm-template="store"] .home-dashboard-main{gap:12px!important}
+ html[data-theme="dark"][data-gsm-template="store"] .home-dashboard-main>.gsm10-card{padding:13px!important}
+}
