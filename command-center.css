@@ -2160,3 +2160,124 @@ html[data-theme="dark"][data-gsm-template="store"] #gsm10Staffing .cc-staffing-e
   font-size:9px!important;line-height:1.45!important;
  }
 }
+
+
+/* COMMAND CENTER PASS 19 — targeted balance pass from latest screenshot.
+   Preserve data, event handlers, collapse controls and mobile rules. */
+@media (min-width:980px){
+ html[data-theme="dark"][data-gsm-template="store"]{--cc-sidebar:224px!important}
+ html[data-theme="dark"][data-gsm-template="store"] main{
+  grid-template-columns:var(--cc-sidebar) minmax(0,1fr)!important;
+  column-gap:20px!important;padding-right:22px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #storeSectionNav{
+  width:var(--cc-sidebar)!important;padding-left:12px!important;padding-right:12px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #storeSectionNav>.cc-nav-scroll-region{
+  padding-right:4px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] .section-nav .home-nav-button,
+ html[data-theme="dark"][data-gsm-template="store"] .section-nav .nav-group>summary{
+  min-height:58px!important;padding:10px 11px!important;gap:10px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] .cc-quick-access{
+  gap:8px!important;padding-top:12px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] .cc-quick-access-title{
+  margin:0 0 2px!important;font-size:11px!important;letter-spacing:.04em!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] .cc-quick-access button{
+  min-height:49px!important;padding:10px 11px!important;gap:10px!important;
+ }
+ /* Labor card: trim dead space while keeping the forecast ring and live department rows. */
+ html[data-theme="dark"][data-gsm-template="store"] #gsmLaborPulseCard{
+  min-height:260px!important;padding:16px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsmLaborPulseCard .cc-labor-visual{
+  grid-template-columns:96px minmax(0,1fr)!important;
+  margin:7px 0 6px!important;gap:11px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsmLaborPulseCard .cc-labor-visual .cc-ring{
+  width:88px!important;height:88px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsmLaborPulseCard .cc-labor-dept-row{
+  min-height:34px!important;padding:3px 2px!important;font-size:10px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsmLaborPulseCard .gsm-labor-pulse-today{
+  margin:6px 0!important;
+ }
+ /* Staffing card: keep the ring and import action together; use compact, legible coverage rows. */
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Staffing{
+  min-height:244px!important;padding:15px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Staffing .gsm10-content{
+  grid-template-columns:minmax(118px,.78fr) minmax(0,1.22fr)!important;
+  gap:8px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Staffing .cc-staffing-visual{
+  min-height:112px!important;padding:8px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Staffing .cc-staffing-visual .cc-ring{
+  width:76px!important;height:76px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Staffing .gsm10-content>p{
+  padding:7px 8px!important;font-size:9px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Staffing .gsm10-content>button{
+  min-height:34px!important;padding:7px 8px!important;font-size:9px!important;
+ }
+ /* Closeout sets the row height; compact secondary controls without hiding any checklist content. */
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Closeout{
+  min-height:244px!important;padding:15px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Closeout .gsm10-stat{
+  min-height:47px!important;padding:7px 9px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Closeout .gsm10-stat strong{
+  font-size:18px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Closeout .cc-closeout-meter{
+  margin:6px 0!important;padding:8px 10px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Closeout .gsm10-checks{
+  gap:6px!important;padding:3px 1px 6px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Closeout .gsm10-checks label{
+  min-height:22px!important;font-size:9px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Closeout .gsm10-note{
+  min-height:44px!important;padding:8px 9px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Closeout .gsm10-actions button{
+  min-height:35px!important;padding:7px 8px!important;
+ }
+ /* Backup panel: compact the status stack and align actions with the information above. */
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Backup{
+  min-height:244px!important;padding:15px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Backup .gsm10-content{
+  gap:7px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Backup .gsm10-row{
+  min-height:52px!important;padding:8px 10px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Backup .gsm10-content>p{
+  padding:8px 9px!important;font-size:8px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Backup .gsm10-actions button{
+  min-height:36px!important;
+ }
+ /* Keep the final two cards concise, with clear content areas rather than oversized empty panels. */
+ html[data-theme="dark"][data-gsm-template="store"] #workspaceAlertCenter,
+ html[data-theme="dark"][data-gsm-template="store"] #workspaceActivityCard{
+  min-height:118px!important;padding:15px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #workspaceAlertCenter #workspaceAlertList,
+ html[data-theme="dark"][data-gsm-template="store"] #workspaceActivityCard #workspaceActivityList{
+  min-height:42px!important;margin-top:8px!important;padding:9px 11px!important;
+ }
+}
+@media (min-width:980px) and (max-width:1199px){
+ html[data-theme="dark"][data-gsm-template="store"]{--cc-sidebar:204px!important}
+ html[data-theme="dark"][data-gsm-template="store"] main{column-gap:14px!important;padding-right:14px!important}
+}
