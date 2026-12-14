@@ -206,8 +206,17 @@ function p3bWeekly(){
       if(sh.t){
        line.textContent=sh.t.replace('–',' – ');
        const extra=[];
-       if(sh.dept&&sh.dept!==dept)extra.push(sh.dept);
-       if(sh.jobDesc&&sh.crossDepartment)extra.push(sh.jobDesc);
+       const deptKey=String(dept||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+       const shiftDeptKey=String(sh.dept||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+       // A longer assignment label that contains this roster's department
+       // (for example, "Grocery Replenishment Clerk" in Grocery) is the same
+       // department for display purposes, not a cross-department assignment.
+       const sameDeptFamily=!!(deptKey&&shiftDeptKey&&shiftDeptKey.includes(deptKey));
+       if(sh.dept&&sh.dept!==dept&&!sameDeptFamily)extra.push(sh.dept);
+       if(sh.jobDesc&&sh.crossDepartment&&!sameDeptFamily){
+        const jobKey=String(sh.jobDesc).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+        if(!(deptKey&&jobKey.includes(deptKey)))extra.push(sh.jobDesc);
+       }
        if(extra.length){const sub=document.createElement('div');sub.className='small';sub.textContent=extra.join(' · ');line.append(sub);}
       }
       else line.textContent=sh.nonWorkingLabel||({PHOLH:'Paid Time Off',OFF:'Off','NO PAY':'No Pay'}[String(sh.desc||'').toUpperCase()]||sh.desc||'—');
