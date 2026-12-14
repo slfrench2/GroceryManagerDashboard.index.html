@@ -6240,31 +6240,19 @@ html[data-theme="light"][data-gsm-template="neon"] #departmentManagement .gsm-de
 <style id="gsm-design-system-import">@import url("design-system.css");</style>
 <script id="gsm-command-center-visuals">
 (function(){
- const $=id=>document.getElementById(id);
- const home=$('today');if(!home||home.dataset.gsmVisualsReady)return;
- home.dataset.gsmVisualsReady='1';
- const ring=(label,value,caption)=>{const n=document.createElement('div');n.className='gsm-viz-ring';n.innerHTML='<div class="gsm-viz-ring-core"><strong></strong><span></span></div>';n.querySelector('strong').textContent=value;n.querySelector('span').textContent=caption||label;n.setAttribute('aria-label',label+': '+value);n.style.setProperty('--viz-value','0%');return n;};
- function updateSnapshot(){
-  const card=$('gsmDailySnapshotCard');if(!card)return;
-  const list=card.querySelector('.gsm-daily-snapshot-list');if(!list)return;
-  let viz=card.<script id="gsm-command-center-visuals">
-(function(){
  const $=id=>document.getElementById(id),home=$('today');if(!home||home.dataset.gsmCommandCenterInit)return;
  home.dataset.gsmCommandCenterInit='1';
- function ring(el,pct){if(!el)return;const v=Math.max(0,Math.min(100,Number(pct)||0));el.style.setProperty('--viz-value',v+'%');}
  function snapshot(){
   const card=$('gsmDailySnapshotCard'),status=$('gsmDailyChecklistStatus');if(!card||!status)return;
   let viz=card.querySelector('.gsm-snapshot-viz');
   if(!viz){viz=document.createElement('div');viz.className='gsm-snapshot-viz';card.querySelector(':scope > .row')?.append(viz);}
-  const m=status.textContent.match(/(\d+)\s*\/\s*(\d+)/),done=m?Number(m[1]):0,total=m?Number(m[2]):0,pct=total?Math.round(done/total*100):0;
-  const signature=pct+'%';if(viz.dataset.value!==signature){viz.dataset.value=signature;viz.innerHTML='<div class="gsm-viz-ring" role="img" aria-label="Daily checklist completion '+pct+' percent" style="--viz-value:'+pct+'%"><div class="gsm-viz-ring-core"><strong>'+pct+'%</strong><span>CHECKLIST</span></div></div>';}
+  const m=status.textContent.match(/(\d+)\s*\/\s*(\d+)/),done=m?Number(m[1]):0,total=m?Number(m[2]):0,pct=total?Math.round(done/total*100):0,signature=pct+'%';
+  if(viz.dataset.value!==signature){viz.dataset.value=signature;viz.innerHTML='<div class="gsm-viz-ring" role="img" aria-label="Daily checklist completion '+pct+' percent" style="--viz-value:'+pct+'%"><div class="gsm-viz-ring-core"><strong>'+pct+'%</strong><span>CHECKLIST</span></div></div>';}
  }
  function departments(){
   const card=$('gsmDepartmentHomeCard'),expanded=$('gsmDeptHomeExpanded');if(!card||!expanded||expanded.hidden)return;
-  const ids=['gsmHomeWalkProgress','gsmHomeOpenIssues','gsmHomeWorkProgress','gsmHomePerfScore'];
   card.querySelectorAll('.gsm-dept-stat').forEach((el,i)=>{
-   const strong=el.querySelector('strong'),value=strong?.textContent||'';
-   let pct=null;
+   const value=el.querySelector('strong')?.textContent||'';let pct=null;
    if(i===0){const m=value.match(/(\d+)\s*\/\s*(\d+)/);if(m)pct=Number(m[2])?100*Number(m[1])/Number(m[2]):0;}
    if(i===2){const m=value.match(/([\d.]+)\s*%/);if(m)pct=Number(m[1]);}
    if(i===3){const m=value.match(/([\d.]+)\s*\/\s*100/);if(m)pct=m?Number(m[1]):null;}
@@ -6276,15 +6264,15 @@ html[data-theme="light"][data-gsm-template="neon"] #departmentManagement .gsm-de
  }
  function closeout(){
   const root=$('gsm10Closeout')?.querySelector('.gsm10-content'),checks=root?.querySelector('.gsm10-checks');if(!root||!checks)return;
-  const inputs=[...checks.querySelectorAll('input[type=checkbox]')],done=inputs.filter(x=>x.checked).length,pct=inputs.length?Math.round(done/inputs.length*100):0;
+  const inputs=[...checks.querySelectorAll('input[type=checkbox]')],done=inputs.filter(x=>x.checked).length,pct=inputs.length?Math.round(done/inputs.length*100):0,signature=done+'/'+inputs.length;
   let meter=root.querySelector('.gsm-closeout-progress');
   if(!meter){meter=document.createElement('div');meter.className='gsm-closeout-progress';const grid=root.querySelector('.gsm10-statgrid');if(grid)grid.insertAdjacentElement('afterend',meter);}
-  const signature=done+'/'+inputs.length;if(meter.dataset.signature!==signature){meter.dataset.signature=signature;meter.innerHTML='<div><strong>'+pct+'%</strong><span>HANDOFF</span></div><div class="gsm-closeout-track"><i style="width:'+pct+'%"></i></div><small>'+done+' of '+inputs.length+' closeout checks complete</small>';}
+  if(meter.dataset.signature!==signature){meter.dataset.signature=signature;meter.innerHTML='<div><strong>'+pct+'%</strong><span>HANDOFF</span></div><div class="gsm-closeout-track"><i style="width:'+pct+'%"></i></div><small>'+done+' of '+inputs.length+' closeout checks complete</small>';}
  }
  function run(){snapshot();departments();closeout();}
  run();
  let pending=false;
  const observer=new MutationObserver(()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;run();});});
- [ $('gsmDailySnapshotCard'),$('gsmDepartmentHomeCard'),$('gsm10Closeout')].filter(Boolean).forEach(n=>observer.observe(n,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden']}));
+ [$('gsmDailySnapshotCard'),$('gsmDepartmentHomeCard'),$('gsm10Closeout')].filter(Boolean).forEach(n=>observer.observe(n,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden']}));
 })();
 </script>
