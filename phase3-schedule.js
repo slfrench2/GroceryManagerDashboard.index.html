@@ -160,6 +160,35 @@ function minimumFor(mins,dept,day){
  if(value&&typeof value==='object')return Number(value[new Date(day+'T12:00:00').getDay()]||0);
  return Number(value||0);
 }
+function weeklyDisplayShifts(shifts, rosterDept){
+ const list=(shifts||[]).filter(x=>x&&x.t).slice().sort((a,b)=>timeToMin(a.t.split('–')[0])-timeToMin(b.t.split('–')[0]));
+ const out=[];
+ const deptKey=String(rosterDept||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+ const sameDept=(a,b)=>{
+  const ak=String(a?.dept||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  const bk=String(b?.dept||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  const family=x=>!!(deptKey&&x&&x.includes(deptKey));
+  return a?.dept===b?.dept || (family(ak)&&family(bk));
+ };
+ list.forEach(sh=>{
+  const prev=out[out.length-1];
+  if(prev&&prev.t&&sameDept(prev,sh)){
+   const pr=range(prev.t),sr=range(sh.t);
+   if(pr&&sr){
+    let pe=pr.end,se=sr.end;if(pe<=pr.start)pe+=1440;if(se<=sr.start)se+=1440;
+    const gap=sr.start-pe;
+    if(gap>=0&&gap<=30){
+     prev.t=prev.t.split('–')[0]+'–'+sh.t.split('–')[1];
+     prev.dept=prev.dept||sh.dept;
+     prev.assignmentType=prev.assignmentType||sh.assignmentType;
+     return;
+    }
+   }
+  }
+  out.push({...sh});
+ });
+ return [...out,...(shifts||[]).filter(x=>!x?.t)];
+}
 function p3bWeekly(){
  const root=$('weeklySchedList');if(!root)return;root.innerHTML='';
  const ws=weekStartOf(schedDate),days=Array.from({length:7},(_,i)=>{const d=new Date(ws);d.setDate(d.getDate()+i);return ymd(d);});
@@ -198,7 +227,7 @@ function p3bWeekly(){
    const nameCell=document.createElement('th');nameCell.textContent=disp(person.name);nameCell.style.cssText='position:sticky;left:0;z-index:1;background:var(--card);text-align:left;vertical-align:top;padding:9px;border:1px solid var(--line);font-weight:700';tr.append(nameCell);
    person.days.forEach(shifts=>{
     const td=document.createElement('td');td.style.cssText='vertical-align:top;text-align:center;padding:7px 5px;border:1px solid var(--line);line-height:1.45;white-space:normal';
-    const visible=displayShifts(shifts);
+    const visible=weeklyDisplayShifts(shifts,dept);
     if(!visible.length){td.textContent='—';td.style.color='var(--muted)';}
     else{
      visible.forEach((sh,i)=>{
