@@ -2591,7 +2591,7 @@ function combineOvernightSegments(list){
   const first=list[i],second=list[i+1];
   const a=first&&first.t&&first.t.match(/(\d{1,2}:\d{2}\s?[AP]M)[–-](\d{1,2}:\d{2}\s?[AP]M)/i);
   const b=second&&second.t&&second.t.match(/(\d{1,2}:\d{2}\s?[AP]M)[–-](\d{1,2}:\d{2}\s?[AP]M)/i);
-  if(a&&b){
+  if(a&&b&&!first.x&&!second.x){
    const start=timeToMin(a[1]),end=timeToMin(a[2]),nextStart=timeToMin(b[1]),nextEnd=timeToMin(b[2]);
    const overnight=end<start&&start>=12*60&&nextStart<12*60&&nextEnd>nextStart;
    const gap=nextStart-end;
