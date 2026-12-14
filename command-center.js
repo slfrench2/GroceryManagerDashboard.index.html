@@ -92,7 +92,7 @@
   const header=document.querySelector('header.manager-header');if(!header||header.querySelector('.cc-notification-button'))return;
   const button=document.createElement('button');button.type='button';button.className='cc-notification-button';
   button.setAttribute('aria-label','Open priority alerts');button.title='Priority alerts';
-  button.innerHTML='<span aria-hidden="true">♧</span><span class="cc-notification-count" aria-live="polite">0</span>';
+  button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="cc-notification-count" aria-live="polite">0</span>';
   button.addEventListener('click',()=>{$('workspaceAlertCenter')?.scrollIntoView({behavior:'smooth',block:'center'});});
   header.insertBefore(button,header.querySelector('.cc-store-badge')||$('gsmQuickHelp')||null);
   const badge=button.querySelector('.cc-notification-count'),total=$('workspaceAlertTotal');
