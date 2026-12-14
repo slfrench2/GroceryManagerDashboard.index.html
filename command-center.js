@@ -13,6 +13,16 @@
   if(nav.parentElement!==document.body)document.body.appendChild(nav);
   nav.dataset.ccPortal='1';
  }
+ function ensureNavScrollRegion(){
+  const nav=$('storeSectionNav');if(!nav||nav.querySelector('.cc-nav-scroll-region'))return;
+  const region=document.createElement('div');region.className='cc-nav-scroll-region';
+  const quick=nav.querySelector('.cc-quick-access');
+  [...nav.children].forEach(child=>{
+   if(child.classList.contains('mobile-nav-close')||child===quick)return;
+   region.appendChild(child);
+  });
+  nav.insertBefore(region,quick||null);
+ }
  function addHeader(){
   const header=document.querySelector('header.manager-header');if(!header||header.querySelector('.cc-brand-badge'))return;
   const badge=document.createElement('div');badge.className='cc-brand-badge';badge.innerHTML='<div>JayC<small>FOOD STORES</small></div>';
@@ -137,7 +147,7 @@
   });
   nav.appendChild(box);
  }
- function run(){ensureNavLayer();addHeader();addNotifications();addQuickAccess();snapshot();sales();departments();labor();staffing();closeout();}
+ function run(){ensureNavLayer();addHeader();addNotifications();addQuickAccess();ensureNavScrollRegion();snapshot();sales();departments();labor();staffing();closeout();}
  let queued=false;const schedule=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;try{run()}catch(e){console.error('Command Center enhancement:',e)}})};
  run();
  const observer=new MutationObserver(schedule);observer.observe(home,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden','checked','style']});
