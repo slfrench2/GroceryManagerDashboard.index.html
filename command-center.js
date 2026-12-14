@@ -8,6 +8,11 @@
  const num=id=>{const v=text(id).replace(/,/g,'').match(/-?\d+(?:\.\d+)?/);return v?Number(v[0]):null;};
  const moneyText=v=>{const s=String(v||'').trim();return s&&s!=='—'&&s!=='-'?s:'—';};
  const safe=(v)=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+ function ensureNavLayer(){
+  const nav=$('storeSectionNav');if(!nav)return;
+  if(nav.parentElement!==document.body)document.body.appendChild(nav);
+  nav.dataset.ccPortal='1';
+ }
  function addHeader(){
   const header=document.querySelector('header.manager-header');if(!header||header.querySelector('.cc-brand-badge'))return;
   const badge=document.createElement('div');badge.className='cc-brand-badge';badge.innerHTML='<div>JayC<small>FOOD STORES</small></div>';
@@ -73,7 +78,7 @@
    const summarySig=[done,remaining,attention].join('|');
    if(summary.dataset.sig!==summarySig){summary.dataset.sig=summarySig;summary.innerHTML='<div><i>✓</i><span><b>'+done+'</b> Completed</span></div><div class="remaining"><i>●</i><span><b>'+remaining+'</b> Remaining</span></div><div class="attention"><i>!</i><span><b>'+attention+'</b> Need Attention</span></div>';}
   }
-  let chips=card.querySelector('.cc-dept-statuses');if(!chips){chips=document.createElement('div');chips.className='cc-dept-statuses';const anchor=card.querySelector('#gsmDeptHomeExpanded');(anchor||card.querySelector('button'))?.insertAdjacentElement('beforebegin',chips);}
+  let chips=card.querySelector('.cc-dept-statuses');if(!chips){chips=document.createElement('div');chips.className='cc-dept-statuses';const anchor=card.querySelector('#gsmDeptHomeExpanded');if(anchor)anchor.insertAdjacentElement('afterend',chips);else card.querySelector('button')?.insertAdjacentElement('beforebegin',chips);}
   const source=$('gsmDepartmentCards'),items=source?[...source.querySelectorAll('.gsm-dept-card')]:[];
   const rows=items.slice(0,5).map(el=>{const name=el.querySelector('h3,h2,strong,.gsm-dept-name')?.textContent?.trim()||'Department';const raw=(el.innerText||'').toLowerCase();const status=/critical|overdue|attention|issue/.test(raw)?'bad':/warning|pending|watch/.test(raw)?'warn':'ok';return {name,status};});
   const defaults=['Produce','Meat','Deli','Bakery','Grocery'];
@@ -88,7 +93,7 @@
   ring(visual,pct,'of forecast');
   let list=visual.querySelector('.cc-labor-dept-list');if(!list){list=document.createElement('div');list.className='cc-labor-dept-list';visual.appendChild(list);}
   const src=$('gsmLaborPulseDepartments');const rows=src?[...src.children].filter(x=>x.textContent.trim()).slice(0,4):[];
-  const sig=rows.map(x=>x.textContent.trim()).join('|');if(list.dataset.sig!==sig){list.dataset.sig=sig;list.innerHTML=rows.length?rows.map(x=>'<div class="cc-labor-dept-row"><span>'+safe(x.querySelector('strong')?.textContent||x.firstElementChild?.textContent||'Department')+'</span><b>'+safe(x.lastElementChild?.textContent||x.textContent.trim())+'</b></div>').join(''):'<div class="cc-labor-dept-row"><span>Department variance</span><b>'+(variance===null?'—':safe(text('gsmLaborPulseVariance'))+' hrs')+'</b></div>';}
+  const sig=rows.length?rows.map(x=>x.textContent.trim()).join('|'):'no-forecast-rows';if(list.dataset.sig!==sig){list.dataset.sig=sig;list.innerHTML=rows.length?rows.map(x=>'<div class="cc-labor-dept-row"><span>'+safe(x.querySelector('strong')?.textContent||x.firstElementChild?.textContent||'Department')+'</span><b>'+safe(x.lastElementChild?.textContent||x.textContent.trim())+'</b></div>').join(''):['Grocery','Deli','Produce'].map(name=>'<div class="cc-labor-dept-row"><span>'+name+'</span><b>Awaiting forecast</b></div>').join('');}
  }
  function staffing(){
   const card=$('gsm10Staffing');if(!card)return;
@@ -132,7 +137,7 @@
   });
   nav.appendChild(box);
  }
- function run(){addHeader();addNotifications();addQuickAccess();snapshot();sales();departments();labor();staffing();closeout();}
+ function run(){ensureNavLayer();addHeader();addNotifications();addQuickAccess();snapshot();sales();departments();labor();staffing();closeout();}
  let queued=false;const schedule=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;try{run()}catch(e){console.error('Command Center enhancement:',e)}})};
  run();
  const observer=new MutationObserver(schedule);observer.observe(home,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden','checked','style']});
