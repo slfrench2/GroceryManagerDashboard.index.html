@@ -96,7 +96,7 @@
   button.addEventListener('click',()=>{$('workspaceAlertCenter')?.scrollIntoView({behavior:'smooth',block:'center'});});
   header.insertBefore(button,header.querySelector('.cc-store-badge')||$('gsmQuickHelp')||null);
   const badge=button.querySelector('.cc-notification-count'),total=$('workspaceAlertTotal');
-  const sync=()=>{const value=Number((text('workspaceAlertTotal').match(/\\d+/)||[])[0]||0);badge.textContent=value>99?'99+':String(value);badge.hidden=value===0;button.setAttribute('aria-label',value+' priority alert'+(value===1?'':'s')+'. Open alerts');};
+  const sync=()=>{const value=Number((text('workspaceAlertTotal').match(/\d+/)||[])[0]||0);badge.textContent=value>99?'99+':String(value);badge.hidden=value===0;button.setAttribute('aria-label',value+' priority alert'+(value===1?'':'s')+'. Open alerts');};
   sync();if(total)new MutationObserver(sync).observe(total,{childList:true,subtree:true,characterData:true});
  }
  function addQuickAccess(){
