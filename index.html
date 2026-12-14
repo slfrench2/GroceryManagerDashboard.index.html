@@ -1690,7 +1690,7 @@ html[data-theme="light"] .nav button.active{
 @media(max-width:480px){.gsm-labor-pulse-metrics{gap:6px}.gsm-labor-pulse-metrics>div{padding:9px 7px}.gsm-labor-pulse-metrics strong{font-size:19px}}
 </style>
 
-<link rel="stylesheet" href="command-center.css?v=3">
+<link rel="stylesheet" href="command-center.css?v=4">
 </head>
 <body>
 <header class="manager-header"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M5 9h8l6 34h31l7-24H17M23 50a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm25 0a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM21 25h34M23 34h29" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="brand-copy"><h1>Grocery Store Manager</h1><div class="brand-subtitle">Store Operations Dashboard</div><div class="header-meta"><span id="todayDate"></span><span id="currentTime"></span></div></div><button type="button" class="gsm-help-button" id="gsmQuickHelp" aria-label="Help and quick answers" title="Help">?</button><span class="store-status" title="Dashboard ready" aria-label="Dashboard ready"></span></header>
@@ -4047,7 +4047,7 @@ if(morningChecklistButton){
  function staffing(){
   const deptRoot=$('departmentStatusList');if(deptRoot)deptRoot.remove();
   const r=root('gsm10Staffing');r.innerHTML='';const roster=rosterFor(day());
-  if(!roster){const p=document.createElement('p');p.className='muted';p.textContent='Import a schedule to see staffing coverage and weekly shift estimates.';r.append(p);row(r,'Open schedule','View','',()=>go('schedule'));if(deptRoot){const h=document.createElement('h3');h.textContent='Department coverage';h.style.margin='10px 0 0';r.append(h,deptRoot);}return;}
+  if(!roster){const p=document.createElement('p');p.className='muted';p.textContent='Import a schedule to see staffing coverage.';r.append(p);row(r,'Open schedule','View','',()=>go('schedule'));if(deptRoot){const h=document.createElement('h3');h.textContent='Department coverage';h.style.margin='10px 0 0';r.append(h,deptRoot);}return;}
   const people=[];roster.order.forEach(d=>(roster.groups[d]||[]).forEach(p=>people.push(p)));
   const absent=people.filter(p=>{const c=callinForPerson(p);return c&&c.type!=='tardy';}),tardy=people.filter(p=>{const c=callinForPerson(p);return c&&c.type==='tardy';});
   const affected=roster.order.filter(d=>(roster.groups[d]||[]).some(p=>{const c=callinForPerson(p);return c&&c.type!=='tardy';}));
@@ -4057,11 +4057,10 @@ if(morningChecklistButton){
   const dates=(roster.rec.grid.dates||[]).filter(d=>{const x=new Date(d+'T00:00:00');return x>=ws&&x<=we;}),totals={};
   (roster.rec.grid.rows||[]).forEach(p=>{let h=0;dates.forEach(d=>(p.shifts[d]||[]).forEach(sh=>h+=hours(sh)));if(h)totals[p.name]=h;});
   const risk=Object.entries(totals).filter(x=>x[1]>=35).sort((a,b)=>b[1]-a[1]);
-  row(r,'Weekly hours estimate',dates.length>=5?(risk.length?risk.length+' associate(s) at 35+ hrs':'No 35+ hr schedules found'):'Full week schedule needed',risk.length?'gsm10-warn':'');
-  risk.slice(0,4).forEach(([n,h])=>row(r,n,h.toFixed(1)+' hrs',h>=40?'gsm10-bad':'gsm10-warn'));
-  const note=document.createElement('p');note.className='gsm10-notehelp';note.textContent='Estimates use imported shifts, not actual timeclock or payroll data.';r.append(note);
+  row(r,'Weekly hours watch',dates.length>=5?(risk.length?risk.length+' associate(s) at 35+ hrs':'No 35+ hr schedules'):'Full week schedule needed',risk.length?'gsm10-warn':'',()=>go('schedule'));
+  const note=document.createElement('p');note.className='gsm10-notehelp';note.textContent='Coverage and weekly hour estimates use imported shifts; review the schedule for associate details.';r.append(note);
   const b=document.createElement('button');b.className='secondary';b.textContent='Review schedule';b.onclick=()=>go('schedule');r.append(b);
-  if(deptRoot){const h=document.createElement('h3');h.textContent='Department coverage';h.style.margin='10px 0 0';r.append(h,deptRoot);}
+  if(deptRoot){const h=document.createElement('h3');h.textContent='Today’s department coverage';r.append(h,deptRoot);}
  }
  function salesIntel(){
   const card=$('salesPerformance');if(!card)return;
@@ -4077,16 +4076,15 @@ if(morningChecklistButton){
   const r=root('gsm10Closeout');r.innerHTML='';const open=state.tasks.filter(t=>!t.done),late=open.filter(taskOverdue),roster=rosterFor(day()),data={date:day(),sales:Number(state.sales)||0,goal:Number(state.goal)||0,open:open.length,overdue:late.length,checklistDone:Object.keys(state.checks||{}).filter(k=>state.checks[k]&&/^(opening|midday|closing)-/.test(k)).length,checklistTotal:['opening','midday','closing'].reduce((n,g)=>n+groups[g].length,0),scheduled:roster?roster.order.reduce((n,d)=>n+roster.groups[d].length,0):null,callIns:state.callIns.length,inventory:state.stock.length,conditions:state.conditions.length},saved=getClose()[day()]||{},checks=saved.checks||{};
   stats(r,[[data.checklistDone+'/'+data.checklistTotal,'Checklist complete'],[data.overdue,'Overdue tasks'],[data.callIns,'Call-ins'],[data.inventory+data.conditions,'Store follow-ups']]);
   const list=document.createElement('div');list.className='gsm10-checks';[['sales','Review sales and goal progress'],['staff','Review staffing and call-in coverage'],['tasks','Review open and overdue tasks'],['stock','Review inventory and store conditions']].forEach(([id,label])=>{const l=document.createElement('label'),c=document.createElement('input'),t=document.createElement('span');c.type='checkbox';c.checked=!!checks[id];t.textContent=label;c.onchange=()=>{const all=getClose(),v=all[day()]||{checks:{}};v.checks=v.checks||{};v.checks[id]=c.checked;all[day()]=v;putClose(all);};l.append(c,t);list.append(l);});r.append(list);
-  const note=document.createElement('textarea');note.className='gsm10-note';note.placeholder='Manager notes, unresolved issues, handoff details…';note.value=saved.notes||'';note.onchange=()=>{const all=getClose(),v=all[day()]||{checks:{}};v.notes=note.value;all[day()]=v;putClose(all);};r.append(note);
+  const note=document.createElement('textarea');note.className='gsm10-note';note.placeholder='Manager notes, unresolved issues, handoff details…';note.value=saved.notes||'';note.onchange=()=>{const all=getClose(),v=all[day()]||{checks:{}};v.notes=note.value;all[day()]=v;putClose(all);};/* note is retained inside the expandable manager-notes section */
   const actions=document.createElement('div');actions.className='gsm10-actions';const saveBtn=document.createElement('button');saveBtn.className='primary';saveBtn.textContent='Save closeout';saveBtn.onclick=()=>{const all=getClose();all[day()]={...all[day()],...data,checks:Object.fromEntries(Array.from(list.querySelectorAll('input')).map((c,i)=>[['sales','staff','tasks','stock'][i],c.checked])),notes:note.value,savedAt:new Date().toISOString()};putClose(all);status.textContent='Daily closeout saved on this device.';};
-  const print=document.createElement('button');print.className='secondary';print.textContent='Print closeout';print.onclick=()=>{const all=getClose(),v=all[day()]||{...data};v.notes=note.value;all[day()]=v;putClose(all);window.print();};actions.append(saveBtn,print);r.append(actions);
-  const status=document.createElement('p');status.className='gsm10-notehelp';status.textContent=saved.savedAt?'Last saved '+new Date(saved.savedAt).toLocaleString():'Not saved yet today';r.append(status);
+  const print=document.createElement('button');print.className='secondary';print.textContent='Print closeout';print.onclick=()=>{const all=getClose(),v=all[day()]||{...data};v.notes=note.value;all[day()]=v;putClose(all);window.print();};actions.append(saveBtn,print);/* save and print remain available inside the expandable manager-notes section */
+  const status=document.createElement('p');status.className='gsm10-notehelp';status.textContent=saved.savedAt?'Last saved '+new Date(saved.savedAt).toLocaleString():'Not saved yet today';const extra=document.createElement('details');extra.className='gsm10-extra';const summary=document.createElement('summary');summary.textContent='Manager notes & closeout actions';extra.append(summary,note,actions,status);r.append(extra);
  }
  function backup(){
   const r=root('gsm10Backup');r.innerHTML='';const last=Number(state.lastBackup)||0,age=last?Math.floor((Date.now()-last)/86400000):null;
   row(r,'Last backup export',last?new Date(last).toLocaleString():'Never',age===null?'gsm10-warn':age>=7?'gsm10-bad':'gsm10-good');row(r,'Backup age',age===null?'No backup recorded':age===0?'Today':age+' days',age===null||age>=7?'gsm10-warn':'gsm10-good');
-  const p=document.createElement('p');p.className='gsm10-notehelp';p.textContent=($('persistInfo')&&$('persistInfo').textContent)||'Checking browser storage protection…';r.append(p);
-  const note=document.createElement('p');note.className='gsm10-notehelp';note.textContent='Data stays in this browser. Keep the downloaded backup file somewhere safe; this is not cloud synchronization.';r.append(note);
+  const p=document.createElement('p');p.className='gsm10-notehelp';p.textContent=($('persistInfo')&&$('persistInfo').textContent)||'Checking browser storage protection…';p.textContent=(($('persistInfo')&&$('persistInfo').textContent)||'Browser storage protection status')+' Download a backup regularly and store it somewhere safe; this is not cloud synchronization.';r.append(p);
   const actions=document.createElement('div');actions.className='gsm10-actions';const b=document.createElement('button');b.className='primary';b.textContent='Download backup';b.onclick=()=>$('exportBackup').click();const c=document.createElement('button');c.className='secondary';c.textContent='Restore backup';c.onclick=()=>$('importBackupBtn').click();actions.append(b,c);r.append(actions);
  }
  function priority(){
