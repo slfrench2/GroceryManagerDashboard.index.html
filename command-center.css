@@ -1942,3 +1942,221 @@ html[data-theme="dark"][data-gsm-template="store"] #gsm10Staffing .cc-staffing-e
  html[data-theme="dark"][data-gsm-template="store"] .home-dashboard-main{gap:12px!important}
  html[data-theme="dark"][data-gsm-template="store"] .home-dashboard-main>.gsm10-card{padding:13px!important}
 }
+
+
+/* COMMAND CENTER PASS 18 — card interior refinement from the approved reference.
+   Visual-only treatment: preserve all existing controls, data sources and handlers. */
+@media (min-width:980px){
+ /* Daily Snapshot: clear four-metric band and balanced action tiles. */
+ html[data-theme="dark"][data-gsm-template="store"] #gsmDailySnapshotCard .cc-snapshot-metrics{
+  gap:8px!important;margin:13px 0 10px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsmDailySnapshotCard .cc-mini-metric{
+  min-height:70px!important;padding:10px 11px!important;
+  border-color:#2b4249!important;
+  background:linear-gradient(145deg,#1b2b31,#111d22)!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsmDailySnapshotCard .cc-mini-metric strong{
+  font-size:23px!important;letter-spacing:-.025em!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsmDailySnapshotCard .gsm-daily-snapshot-list{
+  gap:7px!important;margin-top:9px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsmDailySnapshotCard .gsm-daily-snapshot-list>button{
+  min-height:47px!important;grid-template-columns:30px minmax(0,1fr) 12px!important;
+  gap:9px!important;padding:8px 10px!important;
+  background:linear-gradient(110deg,#17272d,#142228)!important;
+  border-color:#2b4249!important;border-radius:9px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsmDailySnapshotCard .gsm-daily-icon{
+  width:29px!important;height:29px!important;border-radius:8px!important;
+  display:grid!important;place-items:center!important;
+  background:#164b32!important;color:#68f5a0!important;font-size:15px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsmDailySnapshotCard .gsm-daily-snapshot-list strong{
+  font-size:11px!important;line-height:1.2!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsmDailySnapshotCard .gsm-daily-snapshot-list small{
+  font-size:9px!important;line-height:1.25!important;
+ }
+ /* Department Conditions: make the ring/status/chip sequence read as one system. */
+ html[data-theme="dark"][data-gsm-template="store"] #gsmDepartmentHomeCard .cc-dept-visual{
+  grid-template-columns:142px minmax(0,1fr)!important;gap:13px!important;
+  min-height:137px!important;margin:13px 0 11px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsmDepartmentHomeCard .cc-dept-visual .cc-ring{
+  width:122px!important;height:122px!important;
+  filter:drop-shadow(0 3px 8px #0005)!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsmDepartmentHomeCard .cc-dept-status-summary>div{
+  min-height:38px!important;font-size:11px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsmDepartmentHomeCard .cc-dept-statuses{
+  gap:7px!important;margin:9px 0 10px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsmDepartmentHomeCard .cc-dept-chip{
+  min-height:49px!important;border-radius:9px!important;
+  background:linear-gradient(145deg,#1a2a30,#132127)!important;
+  border:1px solid #30464d!important;font-size:10px!important;
+ }
+ /* Sales: stronger KPI surfaces and readable chart rhythm without fabricating a second series. */
+ html[data-theme="dark"][data-gsm-template="store"] #salesPerformance .cc-sales-kpis{
+  gap:9px!important;margin:4px 0 8px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #salesPerformance .cc-sales-kpi{
+  min-height:69px!important;justify-content:center!important;
+  border:1px solid #30464d!important;border-radius:9px!important;
+  background:linear-gradient(145deg,#17272d,#111d22)!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #salesPerformance .cc-sales-kpi strong{
+  font-size:25px!important;line-height:1.05!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #salesPerformance .cc-sales-kpi span{
+  margin-top:5px!important;font-size:9px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #salesPerformance .cc-sales-chart-shell{
+  min-height:120px!important;gap:10px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #salesPerformance .sales-history{
+  height:120px!important;min-height:120px!important;max-height:120px!important;
+  padding:9px 10px 0!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #salesPerformance .cc-sales-chart-legend{
+  margin:5px 2px 7px!important;font-size:9px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #salesPerformance .cc-sales-chart-legend i{
+  width:9px!important;height:9px!important;box-shadow:0 0 8px #19db75aa!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #salesPerformance .sales-link,
+ html[data-theme="dark"][data-gsm-template="store"] #gsmLaborPulseCard>.sales-link{
+  min-height:38px!important;border-radius:9px!important;font-size:10px!important;
+ }
+ /* Labor Pulse: distinguish summary metrics from today's status and department rows. */
+ html[data-theme="dark"][data-gsm-template="store"] #gsmLaborPulseCard .gsm-labor-pulse-metrics{
+  gap:8px!important;margin:9px 0!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsmLaborPulseCard .gsm-labor-pulse-metrics>div{
+  min-height:72px!important;padding:10px 11px!important;
+  border:1px solid #30464d!important;border-radius:9px!important;
+  background:linear-gradient(145deg,#17272d,#111d22)!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsmLaborPulseCard .gsm-labor-pulse-metrics strong{
+  font-size:24px!important;line-height:1.05!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsmLaborPulseCard .gsm-labor-pulse-today{
+  min-height:32px!important;display:flex!important;align-items:center!important;
+  padding:7px 10px!important;border:1px solid #30464d!important;
+  border-radius:8px!important;background:#18272d!important;font-size:9px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsmLaborPulseCard .cc-labor-visual{
+  grid-template-columns:104px minmax(0,1fr)!important;gap:13px!important;
+  margin:10px 0 9px!important;align-items:center!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsmLaborPulseCard .cc-labor-visual .cc-ring{
+  width:96px!important;height:96px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsmLaborPulseCard .cc-labor-dept-list{
+  display:grid!important;gap:0!important;min-width:0!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsmLaborPulseCard .cc-labor-dept-row{
+  min-height:30px!important;display:flex!important;align-items:center!important;
+  justify-content:space-between!important;gap:9px!important;
+  border-bottom:1px solid #2b3f46!important;font-size:10px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsmLaborPulseCard .cc-labor-dept-row:last-child{border-bottom:0!important}
+ html[data-theme="dark"][data-gsm-template="store"] #gsmLaborPulseCard .cc-labor-dept-row b{
+  color:#a9c0c4!important;font-size:9px!important;font-weight:650!important;
+ }
+ /* Staffing: give schedule status and department coverage a deliberate two-part layout. */
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Staffing .gsm10-content{
+  display:grid!important;grid-template-columns:minmax(132px,.82fr) minmax(0,1.18fr)!important;
+  gap:10px!important;align-content:start!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Staffing .cc-staffing-visual{
+  min-height:132px!important;padding:10px!important;
+  border:1px solid #30464d!important;border-radius:10px!important;
+  background:linear-gradient(145deg,#17272d,#111d22)!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Staffing .gsm10-statgrid{
+  grid-column:2!important;align-self:start!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Staffing .gsm10-content>h3,
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Staffing .gsm10-content>p{
+  grid-column:2!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Staffing .gsm10-content>p{
+  padding:9px 10px!important;font-size:9px!important;line-height:1.4!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Staffing .gsm10-content>button{
+  grid-column:1!important;align-self:start!important;min-height:38px!important;
+ }
+ /* Closeout: strengthen completion meter, checklist rows and primary action. */
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Closeout .gsm10-statgrid{
+  gap:7px!important;margin-bottom:9px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Closeout .gsm10-stat{
+  min-height:54px!important;padding:9px 10px!important;
+  border:1px solid #30464d!important;border-radius:9px!important;
+  background:linear-gradient(145deg,#17272d,#111d22)!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Closeout .gsm10-stat strong{
+  font-size:20px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Closeout .cc-closeout-meter{
+  padding:10px 11px!important;margin:8px 0!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Closeout .cc-closeout-meter-head strong{
+  font-size:20px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Closeout .gsm10-checks{
+  gap:9px!important;padding:5px 1px 8px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Closeout .gsm10-checks label{
+  min-height:25px!important;font-size:10px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Closeout .gsm10-checks input{
+  width:16px!important;height:16px!important;flex-basis:16px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Closeout .gsm10-note{
+  min-height:54px!important;font-size:10px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Closeout .gsm10-actions button{
+  min-height:39px!important;font-size:9px!important;
+ }
+ /* Backup: status rows read as a clear health summary, actions remain easy to find. */
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Backup .gsm10-content{
+  gap:9px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Backup .gsm10-row{
+  min-height:62px!important;padding:10px 11px!important;
+  border-color:#30464d!important;background:linear-gradient(145deg,#192a30,#142127)!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Backup .gsm10-row strong{
+  font-size:12px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Backup .gsm10-content>p{
+  grid-column:1/-1!important;margin:0!important;padding:10px!important;
+  border:1px solid #30464d!important;border-radius:9px!important;
+  background:#17262c!important;color:#a9bdc2!important;
+  font-size:9px!important;line-height:1.45!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Backup .gsm10-actions{
+  grid-column:1/-1!important;display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #gsm10Backup .gsm10-actions button{
+  min-height:40px!important;font-size:9px!important;
+ }
+ /* Alert and activity cards: distinguish their live content from empty-state surfaces. */
+ html[data-theme="dark"][data-gsm-template="store"] #workspaceAlertCenter,
+ html[data-theme="dark"][data-gsm-template="store"] #workspaceActivityCard{
+  background:linear-gradient(145deg,#17262c,#111d22)!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] #workspaceAlertCenter #workspaceAlertList,
+ html[data-theme="dark"][data-gsm-template="store"] #workspaceActivityCard #workspaceActivityList{
+  min-height:48px!important;margin-top:10px!important;padding:10px 12px!important;
+  border:1px solid #2c4047!important;border-radius:9px!important;
+  background:linear-gradient(105deg,#1d2530,#19232b)!important;
+  font-size:9px!important;line-height:1.45!important;
+ }
+}
