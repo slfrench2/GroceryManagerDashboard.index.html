@@ -2379,3 +2379,29 @@ html[data-theme="dark"][data-gsm-template="store"] #gsm10Staffing .cc-staffing-e
  #gsmMoreSheet{display:none!important}
  #gsmMobileBottomNav #gsmMoreToggle{color:var(--accent,#55b987)!important}
 }
+
+
+/* COMMAND CENTER PASS 25 — restore working mobile drawer and page-level Sections control. */
+@media(max-width:760px){
+ /* Home uses the bottom-bar Sections button; other pages retain their in-page toolbar button. */
+ body.mobile-home-screen .mobile-nav-toolbar{display:none!important}
+ body.mobile-home-screen #storeSectionNav{display:none!important}
+ body.mobile-home-screen.mobile-nav-open #storeSectionNav{
+  display:flex!important;position:fixed!important;top:0!important;right:auto!important;
+  bottom:0!important;left:0!important;width:min(86vw,340px)!important;
+  height:100dvh!important;max-height:100dvh!important;z-index:10002!important;
+  overflow-y:auto!important;visibility:visible!important;transform:translateX(0)!important;
+ }
+ body:not(.mobile-home-screen) .mobile-nav-toolbar{display:flex!important}
+ body:not(.mobile-home-screen) .mobile-nav-toolbar .mobile-menu-button{display:flex!important}
+ body:not(.mobile-home-screen) #storeSectionNav{
+  display:flex!important;position:fixed!important;top:0!important;right:auto!important;
+  bottom:0!important;left:0!important;width:min(86vw,340px)!important;
+  height:100dvh!important;max-height:100dvh!important;z-index:10002!important;
+  overflow-y:auto!important;visibility:hidden!important;transform:translateX(-110%)!important;
+ }
+ body:not(.mobile-home-screen).mobile-nav-open #storeSectionNav{
+  visibility:visible!important;transform:translateX(0)!important;
+ }
+ #gsmMoreSheet{display:none!important}
+}
