@@ -2363,3 +2363,19 @@ html[data-theme="dark"][data-gsm-template="store"] #gsm10Staffing .cc-staffing-e
   transform:translateX(0)!important;visibility:visible!important;
  }
 }
+
+
+/* COMMAND CENTER PASS 24 — mobile has one Sections entry point: bottom-bar control. */
+@media(max-width:760px){
+ body.mobile-home-screen .mobile-nav-toolbar{display:none!important}
+ body.mobile-home-screen #storeSectionNav{display:none!important}
+ body.mobile-home-screen.mobile-nav-open #storeSectionNav{
+  display:flex!important;position:fixed!important;inset:0 auto 0 0!important;
+  width:min(86vw,340px)!important;height:100dvh!important;max-height:100dvh!important;
+  z-index:10002!important;overflow-y:auto!important;visibility:visible!important;
+  transform:translateX(0)!important;
+ }
+ body:not(.mobile-home-screen) .mobile-nav-toolbar .mobile-menu-button{display:none!important}
+ #gsmMoreSheet{display:none!important}
+ #gsmMobileBottomNav #gsmMoreToggle{color:var(--accent,#55b987)!important}
+}
