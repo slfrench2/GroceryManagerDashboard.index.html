@@ -2418,3 +2418,40 @@ html[data-theme="dark"][data-gsm-template="store"] #gsm10Staffing .cc-staffing-e
   display:block!important;position:fixed!important;inset:0!important;z-index:10001!important;
  }
 }
+
+
+/* COMMAND CENTER PASS 27 — identical mobile drawer presentation on Home and every other page.
+   Home's inline-tile layout is retained while closed; once opened, it becomes the same drawer. */
+@media(max-width:760px){
+ html[data-theme="dark"][data-gsm-template="store"] body.mobile-nav-open #storeSectionNav{
+  box-sizing:border-box!important;position:fixed!important;inset:0 auto 0 0!important;
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  width:min(86vw,340px)!important;max-width:340px!important;height:100dvh!important;
+  max-height:100dvh!important;margin:0!important;padding:16px 13px calc(20px + env(safe-area-inset-bottom))!important;
+  gap:10px!important;overflow-x:hidden!important;overflow-y:auto!important;
+  overscroll-behavior:contain!important;z-index:10002!important;
+  border-right:1px solid #1d3830!important;background:#080f12!important;
+  box-shadow:12px 0 38px #0009!important;transform:translateX(0)!important;
+  visibility:visible!important;transition:transform .22s ease,visibility .22s ease!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] body.mobile-nav-open #storeSectionNav>.home-nav-button{
+  display:none!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] body.mobile-nav-open #storeSectionNav .nav-group{
+  display:block!important;width:100%!important;min-width:0!important;flex:0 0 auto!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] body.mobile-nav-open #storeSectionNav .nav-group>summary{
+  min-height:60px!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] body.mobile-nav-open #storeSectionNav .nav-subtabs{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] body.mobile-nav-open #storeSectionNav>.mobile-nav-close{
+  display:flex!important;align-items:center!important;justify-content:flex-end!important;
+  min-height:42px!important;flex:0 0 auto!important;
+ }
+ html[data-theme="dark"][data-gsm-template="store"] body.mobile-nav-open .mobile-nav-backdrop{
+  display:block!important;position:fixed!important;inset:0!important;z-index:10001!important;
+  opacity:1!important;visibility:visible!important;
+ }
+}
