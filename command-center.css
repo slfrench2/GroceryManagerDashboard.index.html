@@ -2352,3 +2352,14 @@ html[data-theme="dark"][data-gsm-template="store"] #gsm10Staffing .cc-staffing-e
   flex:0 0 auto!important;min-width:112px!important;
  }
 }
+
+
+/* COMMAND CENTER PASS 23 — one mobile navigation entry point: bottom-bar More. */
+@media(max-width:700px){
+ body .mobile-nav-toolbar{display:none!important}
+ body #gsmMoreSheet{display:none!important}
+ body #gsmMobileBottomNav #gsmMoreToggle{color:var(--accent,#55b987)!important;font-weight:800}
+ body.mobile-nav-open #storeSectionNav{
+  transform:translateX(0)!important;visibility:visible!important;
+ }
+}
