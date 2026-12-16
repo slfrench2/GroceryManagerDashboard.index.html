@@ -1690,7 +1690,7 @@ html[data-theme="light"] .nav button.active{
 @media(max-width:480px){.gsm-labor-pulse-metrics{gap:6px}.gsm-labor-pulse-metrics>div{padding:9px 7px}.gsm-labor-pulse-metrics strong{font-size:19px}}
 </style>
 
-<link rel="stylesheet" href="command-center.css?v=24">
+<link rel="stylesheet" href="command-center.css?v=25">
 </head>
 <body>
 <header class="manager-header"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M5 9h8l6 34h31l7-24H17M23 50a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm25 0a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM21 25h34M23 34h29" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="brand-copy"><h1>Grocery Store Manager</h1><div class="brand-subtitle">Store Operations Dashboard</div><div class="header-meta"><span id="todayDate"></span><span id="currentTime"></span></div></div><button type="button" class="gsm-help-button" id="gsmQuickHelp" aria-label="Help and quick answers" title="Help">?</button><span class="store-status" title="Dashboard ready" aria-label="Dashboard ready"></span></header>
@@ -5365,19 +5365,17 @@ const target=byId(id);if(target){new MutationObserver(()=>{if(!target.querySelec
 <script id="gsmMobileNavigationModule">
 (function(){
  const bar=document.getElementById('gsmMobileBottomNav');
- let toggle=document.getElementById('gsmMoreToggle');
+ const toggle=document.getElementById('gsmMoreToggle');
  const nav=document.getElementById('storeSectionNav');
  const backdrop=document.getElementById('mobileNavBackdrop');
  const closeButton=document.getElementById('mobileNavClose');
  if(!bar||!toggle||!nav)return;
- /* Replace the old More control to discard any legacy popup listeners. */
- const fresh=toggle.cloneNode(true);toggle.replaceWith(fresh);toggle=fresh;
  toggle.setAttribute('aria-label','Open sections menu');
- toggle.querySelector('small').textContent='Sections';
+ const label=toggle.querySelector('small');if(label)label.textContent='Sections';
  function close(){document.body.classList.remove('mobile-nav-open');toggle.setAttribute('aria-expanded','false')}
  function open(){document.body.classList.add('mobile-nav-open');toggle.setAttribute('aria-expanded','true')}
  function go(tab){const target=document.querySelector('[data-tab="'+tab+'"]');if(target)target.click();else if(typeof window.goTab==='function')window.goTab(tab);close();bar.querySelectorAll('[data-gsm-tab]').forEach(b=>b.classList.toggle('active',b.dataset.gsmTab===tab))}
- bar.querySelectorAll('[data-gsm-tab]').forEach(b=>{if(b!==toggle)b.addEventListener('click',()=>go(b.dataset.gsmTab))});
+ bar.querySelectorAll('[data-gsm-tab]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.gsmTab)));
  toggle.addEventListener('click',()=>document.body.classList.contains('mobile-nav-open')?close():open());
  backdrop?.addEventListener('click',close);closeButton?.addEventListener('click',close);
  nav.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{if(b.tagName!=='SUMMARY')close()}));
