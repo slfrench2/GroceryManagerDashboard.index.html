@@ -1676,6 +1676,21 @@ html[data-theme="light"] .nav button.active{
  window.gsmChecklistEditor={open};
 })();
 </script>
+<style id="gsm-labor-pulse-home-style">
+.gsm-labor-pulse{min-width:0}.gsm-labor-pulse .reference-section-title{display:flex;align-items:center;gap:10px}.gsm-labor-pulse .reference-section-title>.pill{margin-left:auto}
+.gsm-labor-pulse-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0}
+.gsm-labor-pulse-metrics>div{min-width:0;padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--soft);display:flex;flex-direction:column;gap:4px}
+.gsm-labor-pulse-metrics small,.gsm-labor-pulse-metrics span{font-size:11px;color:var(--muted)}
+.gsm-labor-pulse-metrics strong{font-size:clamp(19px,2.5vw,27px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.gsm-labor-pulse-today{font-size:13px;padding:10px 12px;border-radius:11px;background:var(--soft);margin-bottom:10px}
+.gsm-labor-pulse-depts{display:grid;gap:6px;margin:8px 0 12px}.gsm-labor-pulse-depts:empty{display:none}
+.gsm-labor-pulse-dept{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:7px 2px;border-bottom:1px solid var(--line)}
+.gsm-labor-pulse-dept strong{font-variant-numeric:tabular-nums}
+.gsm-labor-pulse .sales-link{width:100%;margin-top:5px}
+@media(max-width:480px){.gsm-labor-pulse-metrics{gap:6px}.gsm-labor-pulse-metrics>div{padding:9px 7px}.gsm-labor-pulse-metrics strong{font-size:19px}}
+</style>
+
+<link rel="stylesheet" href="command-center.css?v=27">
 </head>
 <body>
 <header class="manager-header"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M5 9h8l6 34h31l7-24H17M23 50a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm25 0a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM21 25h34M23 34h29" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="brand-copy"><h1>Grocery Store Manager</h1><div class="brand-subtitle">Store Operations Dashboard</div><div class="header-meta"><span id="todayDate"></span><span id="currentTime"></span></div></div><button type="button" class="gsm-help-button" id="gsmQuickHelp" aria-label="Help and quick answers" title="Help">?</button><span class="store-status" title="Dashboard ready" aria-label="Dashboard ready"></span></header>
@@ -1714,19 +1729,14 @@ html[data-theme="light"] .nav button.active{
 
 <div class="home-dashboard-layout"><div class="home-dashboard-main">
 <div class="card" id="gsmGettingStartedTile"><div class="row" style="align-items:center;gap:12px"><div style="display:flex;align-items:center;gap:11px;min-width:0"><span class="gsm-guide-icon" aria-hidden="true">?</span><div style="min-width:0"><div class="section-kicker">NEW HERE?</div><h2 style="margin:2px 0 3px">Getting Started</h2><p class="muted" id="gsmGuideTileProgress" style="margin:0">A step-by-step guide to setting up your dashboard.</p></div></div><button type="button" class="gsm-guide-button" id="gsmOpenGuide">Start</button></div></div>
-<div class="card" id="gsmDailySnapshotCard" data-home-widget="daily-snapshot"><div class="row"><div><div class="section-kicker">TODAY AT A GLANCE</div><h2 style="margin:2px 0">Daily Snapshot</h2></div><span class="pill" id="gsmDailySnapshotStatus">Check progress</span></div><div class="gsm-daily-snapshot-list"><button type="button" onclick="goTab('opening')"><span class="gsm-daily-icon">☑</span><span><strong>Daily Checklists</strong><small id="gsmDailyChecklistStatus">View opening, midday, and closing checklists</small></span><span>›</span></button><button type="button" onclick="goTab('morningcall')"><span class="gsm-daily-icon">☎</span><span><strong>9 AM Conference Call</strong><small id="gsmDailyCallStatus">Open morning call checklist</small></span><span>›</span></button><button type="button" onclick="goTab('schedule')"><span class="gsm-daily-icon">♙</span><span><strong>Scheduled Associates</strong><small id="gsmDailyAssociatesStatus">View today's schedule</small></span><span>›</span></button><button type="button" class="snapshot-sales-metric" onclick="goTab('report')" aria-label="View yesterday's sales"><span class="gsm-daily-icon">＄</span><span><strong>Yesterday's Sales</strong><small id="snapshotYesterdaySales">—</small><small class="snapshot-sales-caption">Previous day posted sales</small></span><span>›</span></button><button type="button" class="snapshot-sales-metric" onclick="goTab('report')" aria-label="View sales versus last year"><span class="gsm-daily-icon">↗</span><span><strong>Sales vs Last Year</strong><small id="snapshotSalesVsLY">—</small><small class="snapshot-sales-caption" id="snapshotSalesVsLYCaption">Comparable fiscal day</small></span><span>›</span></div></div>
+<div class="card" id="gsmDailySnapshotCard" data-home-widget="daily-snapshot"><div class="row"><div><div class="section-kicker">TODAY AT A GLANCE</div><h2 style="margin:2px 0">Daily Snapshot</h2></div><span class="pill" id="gsmDailySnapshotStatus">Check progress</span></div><div class="gsm-daily-snapshot-list"><button type="button" onclick="goTab('opening')"><span class="gsm-daily-icon">☑</span><span><strong>Daily Checklists</strong><small id="gsmDailyChecklistStatus">View opening, midday, and closing checklists</small></span><span>›</span></button><button type="button" onclick="goTab('morningcall')"><span class="gsm-daily-icon">☎</span><span><strong>9 AM Conference Call</strong><small id="gsmDailyCallStatus">Open morning call checklist</small></span><span>›</span></button><button type="button" onclick="goTab('schedule')"><span class="gsm-daily-icon">♙</span><span><strong>Scheduled Associates</strong><small id="gsmDailyAssociatesStatus">View today's schedule</small></span><span>›</span></button><button type="button" onclick="goTab('schedule');setTimeout(()=>document.getElementById('gsmP3LaborPlanning')?.scrollIntoView({behavior:'smooth',block:'start'}),350)"><span class="gsm-daily-icon">▤</span><span><strong>Labor Planning</strong><small>View scheduled hours and forecast variance</small></span><span>›</span></button><button type="button" class="snapshot-sales-metric" onclick="goTab('report')" aria-label="View yesterday's sales"><span class="gsm-daily-icon">＄</span><span><strong>Yesterday's Sales</strong><small id="snapshotYesterdaySales">—</small><small class="snapshot-sales-caption">Previous day posted sales</small></span><span>›</span></button><button type="button" class="snapshot-sales-metric" onclick="goTab('report')" aria-label="View sales versus last year"><span class="gsm-daily-icon">↗</span><span><strong>Sales vs Last Year</strong><small id="snapshotSalesVsLY">—</small><small class="snapshot-sales-caption" id="snapshotSalesVsLYCaption">Comparable fiscal day</small></span><span>›</span></div></div>
 <div class="card gsm-dept-home-card" id="gsmDepartmentHomeCard" data-home-widget="department-management"><div class="row"><div><div class="section-kicker">DEPARTMENT MANAGEMENT</div><h2 style="margin:2px 0">Department Conditions</h2></div><span class="pill" id="gsmDeptHomeStatus">Not started</span></div><div id="gsmDeptHomeSummary" class="muted">Track daily walks, issues, and department work in one place.</div><div id="gsmDeptHomeAttention" class="gsm-dept-home-attention"></div><div id="gsmDeptHomeExpanded" hidden><div class="gsm-dept-summary"><div class="gsm-dept-stat"><strong id="gsmHomeWalkProgress">0/0</strong><span class="muted">Daily walks</span></div><div class="gsm-dept-stat"><strong id="gsmHomeOpenIssues">0</strong><span class="muted">Open issues</span></div><div class="gsm-dept-stat"><strong id="gsmHomeWorkProgress">0%</strong><span class="muted">Work completion</span></div><div class="gsm-dept-stat"><strong id="gsmHomePerfScore">—</strong><span class="muted">Performance score</span></div></div></div><button type="button" class="secondary" style="width:100%;margin-top:10px" onclick="goTab('departmentManagement')">Open Department Management →</button></div>
-<div class="card" id="storeSnapshot" data-home-widget="snapshot">
-<div class="reference-section-title"><span class="section-symbol">▥</span><div><div class="section-kicker">STORE SNAPSHOT</div><h2>Today</h2></div><span class="pill" id="snapshotDate"></span></div>
-<div class="snapshot-metrics">
-<button type="button" class="metric snapshot-action snapshot-scheduled-link" onclick="goTab('schedule')" aria-label="View today's schedule"><div class="muted">Scheduled <span class="snapshot-action-hint">View schedule ↗</span></div><div class="value" id="snapshotAssociates">0</div></button>
-<button type="button" class="metric snapshot-action" onclick="goTab('tasks')" aria-label="View open tasks"><div class="muted">Open tasks <span class="snapshot-action-hint">View tasks ↗</span></div><div class="value" id="snapshotOpenTasks">0</div></button>
-<button type="button" class="metric snapshot-action" onclick="goTab('tasks')" aria-label="Review overdue tasks"><div class="muted">Overdue <span class="snapshot-action-hint">Review tasks ↗</span></div><div class="value" id="snapshotOverdueTasks">0</div></button>
-<button type="button" class="metric snapshot-action snapshot-checklist" onclick="goToNextIncompleteChecklist()" aria-label="Open next incomplete checklist"><div class="muted">Checklist completed <span class="snapshot-action-hint" id="snapshotChecklistHint">Open opening ↗</span></div><div class="value" id="snapshotChecklistMetric">0 / 0</div><div class="snapshot-progress"><span id="snapshotChecklistBar"></span></div><div class="snapshot-sales-foot"><span id="snapshotChecklistPct">0%</span></div></button>
-
-
-</div>
-<div hidden aria-hidden="true" id="snapshotTasks"></div>
+<div hidden aria-hidden="true" id="storeSnapshot">
+ <span id="snapshotDate"></span><span id="snapshotAssociates">0</span>
+ <span id="snapshotOpenTasks">0</span><span id="snapshotOverdueTasks">0</span>
+ <span id="snapshotChecklistMetric">0 / 0</span><span id="snapshotChecklistHint"></span>
+ <span id="snapshotChecklistBar"></span><span id="snapshotChecklistPct">0%</span>
+ <div hidden aria-hidden="true" id="snapshotTasks"></div>
 </div>
 
 
@@ -1739,6 +1749,17 @@ html[data-theme="light"] .nav button.active{
   <div class="sales-history" id="salesHistory"><span class="muted">No recent sales history recorded.</span></div>
   <button type="button" class="secondary sales-link" onclick="goTab('report')">Open Sales &amp; report →</button>
  </div>
+ <section class="card gsm-labor-pulse" id="gsmLaborPulseCard" data-home-widget="labor">
+  <div class="reference-section-title"><span class="section-symbol green">◷</span><div><div class="section-kicker">WORKFORCE</div><h2>Labor Pulse</h2></div><span class="pill" id="gsmLaborPulseWeek">This week</span></div>
+  <div class="gsm-labor-pulse-metrics">
+   <div><small>Scheduled</small><strong id="gsmLaborPulseScheduled">—</strong><span>hours this week</span></div>
+   <div><small>Forecast</small><strong id="gsmLaborPulseForecast">—</strong><span>hours this week</span></div>
+   <div><small>Variance</small><strong id="gsmLaborPulseVariance">—</strong><span id="gsmLaborPulseVarianceLabel">Import a forecast</span></div>
+  </div>
+  <div class="gsm-labor-pulse-today" id="gsmLaborPulseToday">Today's labor: waiting for schedule data</div>
+  <div class="gsm-labor-pulse-depts" id="gsmLaborPulseDepartments"></div>
+  <button type="button" class="secondary sales-link" onclick="goTab('schedule');setTimeout(()=>document.getElementById('gsmP3LaborPlanning')?.scrollIntoView({behavior:'smooth',block:'start'}),350)">Open Labor Planning →</button>
+ </section>
  <div hidden aria-hidden="true" id="departmentStatus"><div id="departmentStatusList"></div></div>
 </div>
 <div class="card workspace-alerts" id="workspaceAlertCenter"><div class="row"><h2>Priority alert center</h2><span class="pill warn" id="workspaceAlertTotal">0</span></div><div id="workspaceAlertList"></div></div><div class="card" id="workspaceActivityCard"><div class="row"><h2>Recent activity &amp; records</h2><span class="small">Saved records</span></div><div id="workspaceActivityList"></div></div>
@@ -4026,21 +4047,32 @@ if(morningChecklistButton){
  function staffing(){
   const deptRoot=$('departmentStatusList');if(deptRoot)deptRoot.remove();
   const r=root('gsm10Staffing');r.innerHTML='';const roster=rosterFor(day());
-  if(!roster){const p=document.createElement('p');p.className='muted';p.textContent='Import a schedule to see staffing coverage and weekly shift estimates.';r.append(p);row(r,'Open schedule','View','',()=>go('schedule'));if(deptRoot){const h=document.createElement('h3');h.textContent='Department coverage';h.style.margin='10px 0 0';r.append(h,deptRoot);}return;}
+  if(!roster){
+   const layout=document.createElement('div');layout.className='cc-staffing-empty-layout';
+   const overview=document.createElement('div');overview.className='cc-staffing-empty-overview';
+   const ring=document.createElement('div');ring.className='cc-staffing-empty-ring';ring.innerHTML='<strong>—</strong><span>Schedule<br>status</span>';
+   const copy=document.createElement('div');copy.className='cc-staffing-empty-copy';
+   const title=document.createElement('strong');title.textContent='Schedule not imported';
+   const detail=document.createElement('p');detail.textContent='Import the posted schedule to activate staffing counts and live department coverage.';
+   const open=document.createElement('button');open.type='button';open.className='secondary';open.textContent='Import / review schedule';open.onclick=()=>go('schedule');
+   copy.append(title,detail,open);overview.append(ring,copy);
+   const coverage=document.createElement('div');coverage.className='cc-staffing-empty-coverage';
+   const heading=document.createElement('h3');heading.textContent='Today’s department coverage';
+   const helper=document.createElement('p');helper.className='cc-staffing-empty-helper';helper.textContent='Coverage status appears here after a schedule is imported.';
+   const list=document.createElement('div');list.className='cc-staffing-empty-depts';
+   ['Grocery','Deli','Produce','Meat & Seafood','Bakery','Front End'].forEach(name=>{
+    const item=document.createElement('div');item.className='cc-staffing-empty-dept';
+    const label=document.createElement('span');label.textContent=name;
+    const state=document.createElement('strong');state.textContent='Not loaded';
+    item.append(label,state);list.append(item);
+   });
+   coverage.append(heading,helper,list);layout.append(overview,coverage);r.append(layout);return;
+  }
   const people=[];roster.order.forEach(d=>(roster.groups[d]||[]).forEach(p=>people.push(p)));
   const absent=people.filter(p=>{const c=callinForPerson(p);return c&&c.type!=='tardy';}),tardy=people.filter(p=>{const c=callinForPerson(p);return c&&c.type==='tardy';});
-  const affected=roster.order.filter(d=>(roster.groups[d]||[]).some(p=>{const c=callinForPerson(p);return c&&c.type!=='tardy';}));
   stats(r,[[people.length,'Scheduled today'],[people.length-absent.length,'Scheduled after call-ins'],[absent.length,'Call-ins affecting coverage'],[tardy.length,'Tardy records']]);
-  row(r,'Departments affected',affected.join(', ')||'None identified',affected.length?'gsm10-warn':'gsm10-good',()=>go('schedule'));
-  const now=new Date(),ws=new Date(now);ws.setDate(now.getDate()-now.getDay());ws.setHours(0,0,0,0);const we=new Date(ws);we.setDate(ws.getDate()+6);
-  const dates=(roster.rec.grid.dates||[]).filter(d=>{const x=new Date(d+'T00:00:00');return x>=ws&&x<=we;}),totals={};
-  (roster.rec.grid.rows||[]).forEach(p=>{let h=0;dates.forEach(d=>(p.shifts[d]||[]).forEach(sh=>h+=hours(sh)));if(h)totals[p.name]=h;});
-  const risk=Object.entries(totals).filter(x=>x[1]>=35).sort((a,b)=>b[1]-a[1]);
-  row(r,'Weekly hours estimate',dates.length>=5?(risk.length?risk.length+' associate(s) at 35+ hrs':'No 35+ hr schedules found'):'Full week schedule needed',risk.length?'gsm10-warn':'');
-  risk.slice(0,4).forEach(([n,h])=>row(r,n,h.toFixed(1)+' hrs',h>=40?'gsm10-bad':'gsm10-warn'));
-  const note=document.createElement('p');note.className='gsm10-notehelp';note.textContent='Estimates use imported shifts, not actual timeclock or payroll data.';r.append(note);
-  const b=document.createElement('button');b.className='secondary';b.textContent='Review schedule';b.onclick=()=>go('schedule');r.append(b);
-  if(deptRoot){const h=document.createElement('h3');h.textContent='Department coverage';h.style.margin='10px 0 0';r.append(h,deptRoot);}
+  const b=document.createElement('button');b.className='secondary';b.textContent='Review schedule';b.title='Review associate shifts, call-in coverage, and weekly hours';b.onclick=()=>go('schedule');r.append(b);
+  if(deptRoot){const h=document.createElement('h3');h.textContent='Today’s department coverage';r.append(h,deptRoot);}
  }
  function salesIntel(){
   const card=$('salesPerformance');if(!card)return;
@@ -4064,8 +4096,7 @@ if(morningChecklistButton){
  function backup(){
   const r=root('gsm10Backup');r.innerHTML='';const last=Number(state.lastBackup)||0,age=last?Math.floor((Date.now()-last)/86400000):null;
   row(r,'Last backup export',last?new Date(last).toLocaleString():'Never',age===null?'gsm10-warn':age>=7?'gsm10-bad':'gsm10-good');row(r,'Backup age',age===null?'No backup recorded':age===0?'Today':age+' days',age===null||age>=7?'gsm10-warn':'gsm10-good');
-  const p=document.createElement('p');p.className='gsm10-notehelp';p.textContent=($('persistInfo')&&$('persistInfo').textContent)||'Checking browser storage protection…';r.append(p);
-  const note=document.createElement('p');note.className='gsm10-notehelp';note.textContent='Data stays in this browser. Keep the downloaded backup file somewhere safe; this is not cloud synchronization.';r.append(note);
+  const p=document.createElement('p');p.className='gsm10-notehelp';p.textContent=($('persistInfo')&&$('persistInfo').textContent)||'Checking browser storage protection…';p.textContent=(($('persistInfo')&&$('persistInfo').textContent)||'Browser storage protection status')+' Download a backup regularly and store it somewhere safe; this is not cloud synchronization.';r.append(p);
   const actions=document.createElement('div');actions.className='gsm10-actions';const b=document.createElement('button');b.className='primary';b.textContent='Download backup';b.onclick=()=>$('exportBackup').click();const c=document.createElement('button');c.className='secondary';c.textContent='Restore backup';c.onclick=()=>$('importBackupBtn').click();actions.append(b,c);r.append(actions);
  }
  function priority(){
@@ -4318,7 +4349,6 @@ footer{position:static!important;left:auto!important;right:auto!important;bottom
  const storageKey='gsmPhase11CollapsedV1';
  let saved={};try{saved=JSON.parse(localStorage.getItem(storageKey)||'{}')||{};}catch(e){}
  const targets=[
-  ['salesPerformance','Sales Performance'],
   ['gsm10Staffing','Staffing & Coverage'],
   ['workspaceAlertCenter','Priority Center'],
   ['workspaceActivityCard','Recent Activity'],
@@ -4819,27 +4849,57 @@ footer{position:static!important;left:auto!important;right:auto!important;bottom
   .home-dashboard-main>#gsm10Closeout,
   .home-dashboard-main>#gsm10Backup{align-self:stretch}
   .home-dashboard-main>#backupBanner{grid-column:1/-1}
+  /* Pair Sales Performance and Labor Pulse like the two cards above. */
   .home-dashboard-main>.dashboard-lower-grid{
     display:grid;
-    grid-template-columns:minmax(0,1fr);
-    gap:0;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:16px;
     align-items:stretch;
   }
-  .dashboard-lower-grid>.card{min-width:0;width:100%;margin:0}
+  .dashboard-lower-grid>.card{min-width:0;width:100%;height:100%;margin:0}
   .sales-performance-card{
-    display:grid;
-    grid-template-columns:minmax(230px,.82fr) minmax(0,1.65fr);
-    grid-template-rows:auto auto auto auto;
-    column-gap:26px;
-    row-gap:10px;
-    align-items:center;
-    padding:20px 22px;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    padding:20px;
+    min-width:0;
   }
-  .sales-performance-card>.reference-section-title{grid-column:1/-1;margin:0 0 3px}
-  .sales-performance-card>.sales-performance-main{grid-column:1;grid-row:2/5;min-width:0;justify-content:space-between;padding:4px 8px 4px 0}
-  .sales-performance-card>.sales-performance-track{grid-column:2;grid-row:2;width:100%;align-self:end}
-  .sales-performance-card>.sales-history{grid-column:2;grid-row:3;width:100%;height:92px}
-  .sales-performance-card>.sales-link{grid-column:2;grid-row:4;justify-self:start;width:auto;min-width:210px;margin:0}
+  .sales-performance-card>.reference-section-title,
+  .sales-performance-card>.sales-performance-main,
+  .sales-performance-card>.sales-performance-track,
+  .sales-performance-card>.sales-history,
+  .sales-performance-card>.sales-link{width:100%;min-width:0;margin:0}
+  .sales-performance-card>.sales-performance-main{padding:2px 4px 4px}
+  .sales-performance-card>.sales-history{height:82px}
+  .sales-performance-card>.sales-link{min-height:40px}
+  .gsm-labor-pulse{display:flex;flex-direction:column;justify-content:flex-start}
+  .gsm-labor-pulse .gsm-labor-pulse-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+  @media(max-width:1050px){
+    .home-dashboard-main>.dashboard-lower-grid{grid-template-columns:minmax(0,1fr)}
+  }
+  /* Keep the sales card in the same compact vertical flow as neighboring cards. */
+  .sales-performance-card{
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    justify-content:flex-start;
+    gap:12px;
+    padding:20px;
+    min-width:0;
+  }
+  .sales-performance-card>.reference-section-title{
+    display:flex;align-items:center;gap:10px;width:100%;min-width:0;margin:0;
+  }
+  .sales-performance-card>.reference-section-title h2{min-width:0}
+  .sales-performance-card>.sales-performance-main,
+  .sales-performance-card>.sales-performance-track,
+  .sales-performance-card>.sales-history,
+  .sales-performance-card>.sales-link{
+    grid-column:auto;grid-row:auto;width:100%;min-width:0;margin:0;
+  }
+  .sales-performance-card>.sales-performance-main{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0}
+  .sales-performance-card>.sales-history{height:82px}
+  .sales-performance-card>.sales-link{min-height:40px}
   .home-dashboard-main>#workspaceAlertCenter,
   .home-dashboard-main>#workspaceActivityCard{
     grid-column:span 6;
@@ -5301,21 +5361,28 @@ function render(){const root=byId(id);if(!root||root.querySelector('#gsmWeeklyRe
 const target=byId(id);if(target){new MutationObserver(()=>{if(!target.querySelector('#gsmWeeklyReportsExtension'))render()}).observe(target,{childList:true,subtree:true});setTimeout(render,0)}setInterval(()=>{if(new Date().getDay()!==0)return;const d=read();const r=report(d);if((d.weeklyReports||[]).some(x=>x.id===r.id))return;d.weeklyReports=d.weeklyReports||[];d.weeklyReports.unshift(r);d.weeklyReports=d.weeklyReports.slice(0,4);save(d);const root=byId(id);root?.querySelector('#gsmWeeklyReportsExtension')?.remove();render()},60000);
 })();
 </script>
-<div id="gsmMobileBottomNav" aria-label="Mobile shortcuts"><button type="button" data-gsm-tab="today"><span>⌂</span><small>Home</small></button><button type="button" data-gsm-tab="opening"><span>☑</span><small>Daily Checklists</small></button><button type="button" data-gsm-tab="morningcall"><span>☎</span><small>9 AM Call</small></button><button type="button" data-gsm-tab="departmentManagement"><span>▣</span><small>Departments</small></button><button type="button" id="gsmMoreToggle" aria-expanded="false"><span>•••</span><small>More</small></button></div><div id="gsmMoreSheet" hidden><div class="gsm-more-handle"></div><div class="gsm-more-title">More Sections</div><div class="gsm-more-grid"><button data-gsm-tab="report">Sales &amp; Reports</button><button data-gsm-tab="schedule">Employee Schedule</button><button data-gsm-tab="tasks">Task Management</button><button data-gsm-tab="schedule">Staffing &amp; Coverage</button><button data-gsm-tab="closing">Daily Manager Closeout</button><button data-gsm-tab="utilities">Data Protection</button><button data-gsm-tab="utilities">Settings</button></div></div>
+<div id="gsmMobileBottomNav" aria-label="Mobile shortcuts"><button type="button" data-gsm-tab="today"><span>⌂</span><small>Home</small></button><button type="button" data-gsm-tab="opening"><span>☑</span><small>Daily Checklists</small></button><button type="button" data-gsm-tab="morningcall"><span>☎</span><small>9 AM Call</small></button><button type="button" data-gsm-tab="departmentManagement"><span>▣</span><small>Departments</small></button><button type="button" id="gsmMoreToggle" aria-expanded="false"><span>•••</span><small>More</small></button></div><div id="gsmMoreSheet" hidden aria-hidden="true"></div>
 <script id="gsmMobileNavigationModule">
 (function(){
- const bar=document.getElementById('gsmMobileBottomNav'),sheet=document.getElementById('gsmMoreSheet'),toggle=document.getElementById('gsmMoreToggle');if(!bar||!sheet)return;
- function close(){sheet.hidden=true;toggle.setAttribute('aria-expanded','false')}
+ const bar=document.getElementById('gsmMobileBottomNav');
+ const toggle=document.getElementById('gsmMoreToggle');
+ const nav=document.getElementById('storeSectionNav');
+ const backdrop=document.getElementById('mobileNavBackdrop');
+ const closeButton=document.getElementById('mobileNavClose');
+ if(!bar||!toggle||!nav)return;
+ toggle.setAttribute('aria-label','Open sections menu');
+ const label=toggle.querySelector('small');if(label)label.textContent='Sections';
+ function close(){document.body.classList.remove('mobile-nav-open');toggle.setAttribute('aria-expanded','false')}
+ function open(){document.body.classList.add('mobile-nav-open');toggle.setAttribute('aria-expanded','true')}
  function go(tab){const target=document.querySelector('[data-tab="'+tab+'"]');if(target)target.click();else if(typeof window.goTab==='function')window.goTab(tab);close();bar.querySelectorAll('[data-gsm-tab]').forEach(b=>b.classList.toggle('active',b.dataset.gsmTab===tab))}
  bar.querySelectorAll('[data-gsm-tab]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.gsmTab)));
- sheet.querySelectorAll('[data-gsm-tab]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.gsmTab)));
- toggle.addEventListener('click',()=>{sheet.hidden=!sheet.hidden;toggle.setAttribute('aria-expanded',String(!sheet.hidden))});
- document.addEventListener('click',e=>{if(!sheet.hidden&&!sheet.contains(e.target)&&!toggle.contains(e.target))close()});
- function update(){const check=document.getElementById('openingCount'),call=document.getElementById('morningCallSummary'),associates=document.getElementById('snapshotAssociates');const cs=check?.textContent?.trim(),callText=call?.textContent?.trim(),count=associates?.textContent?.trim();const a=document.getElementById('gsmDailyChecklistStatus'),b=document.getElementById('gsmDailyCallStatus'),c=document.getElementById('gsmDailyAssociatesStatus');if(a&&cs)a.textContent=cs+' · Tap to open';if(b&&callText)b.textContent=callText||'Open morning call checklist';if(c&&count)c.textContent=count+' scheduled · Tap to view';const pill=document.getElementById('gsmDailySnapshotStatus');if(pill)pill.textContent=cs&&/100%|complete/i.test(cs)?'On track':'Check progress'}
- update();setInterval(update,1500);
+ toggle.addEventListener('click',()=>document.body.classList.contains('mobile-nav-open')?close():open());
+ backdrop?.addEventListener('click',close);closeButton?.addEventListener('click',close);
+ nav.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{if(b.tagName!=='SUMMARY')close()}));
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 })();
 </script>
-<script id="gsmHomeCollapseModule">(function(){const KEY='gsmHomeCardStatesV1';const defs=[['gsmDailySnapshotCard',false],['gsmDepartmentHomeCard',false],['storeSnapshot',true],['salesPerformance',true]];let state={};try{state=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}defs.forEach(([id,collapsed])=>{const card=document.getElementById(id);if(!card)return;card.classList.add('gsm-collapsible');const header=card.querySelector('.row,.reference-section-title');if(!header)return;header.classList.add('gsm-collapse-header');const btn=document.createElement('button');btn.type='button';btn.className='gsm-home-collapse';btn.setAttribute('aria-expanded',String(!(state[id]??collapsed)));function apply(){const isCollapsed=!!(state[id]??collapsed);card.classList.toggle('gsm-card-collapsed',isCollapsed);btn.textContent=isCollapsed?'Expand':'Collapse';btn.setAttribute('aria-expanded',String(!isCollapsed))}btn.onclick=()=>{state[id]=!card.classList.contains('gsm-card-collapsed');localStorage.setItem(KEY,JSON.stringify(state));apply()};header.appendChild(btn);apply()});const box=document.getElementById('gsmDeptHomeExpanded');if(box){const b=document.querySelector('#gsmDepartmentHomeCard .gsm-home-collapse');if(b){const original=b.onclick;b.onclick=()=>{original();box.hidden=document.getElementById('gsmDepartmentHomeCard').classList.contains('gsm-card-collapsed')}}box.hidden=!!(state.gsmDepartmentHomeCard??false)} })();</script>
+<script id="gsmHomeCollapseModule">(function(){const KEY='gsmHomeCardStatesV1';const defs=[['gsmDailySnapshotCard',false],['gsmDepartmentHomeCard',false],['storeSnapshot',true],['salesPerformance',false]];let state={};try{state=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}defs.forEach(([id,collapsed])=>{const card=document.getElementById(id);if(!card)return;card.classList.add('gsm-collapsible');const header=card.querySelector('.row,.reference-section-title');if(!header)return;header.classList.add('gsm-collapse-header');const btn=document.createElement('button');btn.type='button';btn.className='gsm-home-collapse';btn.setAttribute('aria-expanded',String(!(state[id]??collapsed)));function apply(){const isCollapsed=!!(state[id]??collapsed);card.classList.toggle('gsm-card-collapsed',isCollapsed);btn.textContent=isCollapsed?'Expand':'Collapse';btn.setAttribute('aria-expanded',String(!isCollapsed))}btn.onclick=()=>{state[id]=!card.classList.contains('gsm-card-collapsed');localStorage.setItem(KEY,JSON.stringify(state));apply()};header.appendChild(btn);apply()});const box=document.getElementById('gsmDeptHomeExpanded');if(box){const b=document.querySelector('#gsmDepartmentHomeCard .gsm-home-collapse');if(b){const original=b.onclick;b.onclick=()=>{original();box.hidden=document.getElementById('gsmDepartmentHomeCard').classList.contains('gsm-card-collapsed')}}box.hidden=!!(state.gsmDepartmentHomeCard??false)} })();</script>
 
 <script id="gsmPhase2AssociateWorklists">
 (function(){
@@ -5915,8 +5982,18 @@ html[data-theme="light"][data-gsm-template]:not([data-gsm-template="store"]) #st
   #storeSnapshot .snapshot-metrics>.metric .value{font-size:clamp(27px,2.3vw,35px);margin-top:8px}
   #storeSnapshot .snapshot-metrics>.snapshot-checklist .snapshot-progress{margin-top:11px}
   .home-dashboard-main>.dashboard-lower-grid{
-    grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr);gap:0;
+    grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch;
   }
+  .dashboard-lower-grid>.card{min-width:0;width:100%;height:100%;margin:0}
+  .gsm-labor-pulse{
+    min-width:0;padding:23px 22px;border-radius:18px;
+    background:linear-gradient(125deg,var(--card),var(--soft));
+    box-shadow:0 12px 30px #0000001c;
+  }
+  .gsm-labor-pulse .gsm-labor-pulse-metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+  .gsm-labor-pulse .gsm-labor-pulse-metrics>div{min-width:0;padding:10px}
+  .gsm-labor-pulse .gsm-labor-pulse-metrics strong{font-size:clamp(20px,1.8vw,27px)}
+  @media(max-width:1250px){.home-dashboard-main>.dashboard-lower-grid{grid-template-columns:minmax(0,1fr)}}
   .dashboard-lower-grid>.sales-performance-card{
     border-radius:18px;padding:23px 26px;
     background:linear-gradient(125deg,var(--card),var(--soft));
@@ -6068,4 +6145,4 @@ html[data-theme="light"][data-gsm-template="neon"] #departmentManagement .gsm-de
 })();
 </script>
 <style id="gsm-design-system-import">@import url("design-system.css");</style>
-</body></html>
+<script src="command-center.js?v=6" defer></script>

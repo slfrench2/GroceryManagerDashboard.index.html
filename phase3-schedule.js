@@ -379,6 +379,84 @@ async function importPdf(){
  finally{btn.disabled=false;}
 }
 async function pruneOldSchedules(){const prev=weekStartOf(new Date());prev.setDate(prev.getDate()-7);const min=ymd(prev);let changed=false;for(const rec of schedules.slice()){const ds=rec.grid?.dates||[rec.date].filter(Boolean);if(ds.length&&ds.every(d=>d<min)){await dbDel(rec.id);changed=true;}}if(changed)await loadSchedules();}
+
+const LABOR_FORECAST_KEY='gsmLaborForecastsV1';
+const laborForecasts=()=>{try{return JSON.parse(localStorage.getItem(LABOR_FORECAST_KEY)||'{}')}catch(e){return {}}};
+const saveLaborForecasts=v=>localStorage.setItem(LABOR_FORECAST_KEY,JSON.stringify(v));
+function laborWeekDays(){const s=weekStartOf(schedDate);return Array.from({length:7},(_,i)=>{const d=new Date(s);d.setDate(d.getDate()+i);return ymd(d);});}
+function laborHoursForWeek(days){
+ const totals={},daily={},seen=new Set();let storeHours=0;
+ days.forEach(day=>{const rec=schedules.filter(r=>r.grid?.dates?.includes(day)).sort((a,b)=>String(b.created).localeCompare(String(a.created)))[0];(rec?.grid?.rows||[]).forEach(row=>(row.shifts?.[day]||[]).forEach(sh=>{
+  if(!sh?.t||['staffing-credit','non-working'].includes(sh.assignmentType))return;
+  const m=String(sh.t).match(/(\d{1,2}):(\d{2})\s?([AP]M)\s*[–-]\s*(\d{1,2}):(\d{2})\s?([AP]M)/i);if(!m)return;
+  const mins=(h,mi,ap)=>((Number(h)%12)+(ap.toUpperCase()==='PM'?12:0))*60+Number(mi),a=mins(m[1],m[2],m[3]),b=mins(m[4],m[5],m[6]),dur=(b<=a?b+1440:b)-a;if(dur<=0||dur>1440)return;
+  const dept=sh.dept||row.dept||'Unassigned',key=[day,norm(disp(row.name)),norm(dept),sh.t].join('|');if(seen.has(key))return;seen.add(key);const h=dur/60;totals[dept]=(totals[dept]||0)+h;daily[day]=(daily[day]||0)+h;storeHours+=h;
+ }));});
+ return {totals,daily,storeHours};
+}
+function parseLaborCsv(text){
+ const normalized=String(text||'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+ const sample=normalized.split('\n',1)[0]||'';
+ const delimiters=[',',';','\t'];const delim=delimiters.sort((x,y)=>(sample.split(y).length-sample.split(x).length))[0];
+ const rows=[];let row=[],field='',quoted=false;const src=normalized;
+ for(let i=0;i<src.length;i++){const ch=src[i];if(quoted){if(ch==='"'&&src[i+1]==='"'){field+='"';i++;}else if(ch==='"')quoted=false;else field+=ch;}else if(ch==='"')quoted=true;else if(ch===delim){row.push(field);field='';}else if(ch==='\n'){row.push(field.replace(/\r$/,''));if(row.some(x=>String(x).trim()))rows.push(row);row=[];field='';}else field+=ch;}
+ if(field.length||row.length){row.push(field.replace(/\r$/,''));if(row.some(x=>String(x).trim()))rows.push(row);}
+ const clean=x=>String(x??'').replace(/^\uFEFF/,'').replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/\u00A0/g,' ').trim().replace(/^"|"$/g,'');
+ const key=x=>clean(x).normalize('NFKC').replace(/[\s_-]+/g,'').toLowerCase();
+ const headerIndex=rows.findIndex(r=>r.some(x=>/^Location Type$/i.test(clean(x)))&&r.some(x=>/^Indicators$/i.test(clean(x)))&&r.some(x=>/^All$/i.test(clean(x))));
+ if(headerIndex<0)throw Error('Could not find the header row. First row detected: '+(rows[0]||[]).map(clean).join(' | '));
+ const h=rows[headerIndex].map(clean),di=h.findIndex(x=>/^Location Type$/i.test(x)),mi=h.findIndex(x=>/^Indicators$/i.test(x)),ai=h.findIndex(x=>/^All$/i.test(x));
+ const parseDate=x=>{const s=clean(x);let m=s.match(/(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})/);if(!m)return null;let y=Number(m[3]);if(y<100)y+=y>=70?1900:2000;const d=new Date(y,Number(m[1])-1,Number(m[2]),12);return Number.isNaN(d.getTime())?null:ymd(d);};
+ const dateCols=h.map((v,i)=>({date:parseDate(v),i})).filter(x=>x.date);
+ if(dateCols.length!==7)throw Error('Found '+dateCols.length+' daily date columns (expected 7). Headers detected: '+h.join(' | '));
+ const dataRows=rows.slice(headerIndex+1),num=x=>{const raw=String(x??'').replace(/[$,\s]/g,'');const n=Number(raw);return raw!==''&&Number.isFinite(n)?n:0;};
+ const forecast=dataRows.filter(r=>key(r[mi])==='forecasted'),summary=forecast.find(r=>key(r[di])==='summary');
+ if(!summary){const examples=dataRows.slice(0,5).map(r=>'['+clean(r[di])+' | '+clean(r[mi])+' | '+clean(r[ai])+']').join('; ');throw Error('Found the headers and dates, but could not identify the Summary / Forecasted row. Parsed '+dataRows.length+' data rows using delimiter '+JSON.stringify(delim)+'. Samples: '+(examples||'none')+'.');}
+ const departments={};forecast.forEach(r=>{const name=String(r[di]||'').trim();if(name&&name.toLowerCase()!=='summary')departments[name]={weekly:num(r[ai]),daily:Object.fromEntries(dateCols.map(d=>[d.date,num(r[d.i])]))};});
+ return {weekStart:dateCols[0].date,dates:dateCols.map(x=>x.date),store:num(summary[ai]),daily:Object.fromEntries(dateCols.map(d=>[d.date,num(summary[d.i])])),departments};
+}
+function p3bLabor(){
+ const schedule=$('schedule');if(!schedule)return;let root=$('gsmP3LaborPlanning');if(!root){root=document.createElement('div');root.id='gsmP3LaborPlanning';root.className='card';const anchor=$('gsmP3StaffingSettings')?.closest('.card');if(anchor)anchor.parentNode.insertBefore(root,anchor);else schedule.append(root);}root.innerHTML='';
+ const days=laborWeekDays(),key=days[0],week=laborForecasts()[key]||{departments:{}},actual=laborHoursForWeek(days),first=new Date(key+'T12:00:00');
+ const title=document.createElement('h2');title.textContent='Labor Planning';root.append(title);
+ const intro=document.createElement('p');intro.className='muted';intro.textContent='Import your weekly Metrics CSV to load store and department forecasts, including daily targets. Scheduled hours are calculated from the employee schedule.';root.append(intro);
+ const period=document.createElement('div');period.className='small';period.textContent=first.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})+' – '+new Date(days[6]+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});root.append(period);
+ const choose=document.createElement('button');choose.type='button';choose.className='secondary';choose.textContent='Import Metrics CSV';const input=document.createElement('input');input.type='file';input.accept='.csv,text/csv';input.hidden=true;choose.onclick=()=>input.click();root.append(choose,input);
+ const preview=document.createElement('div');root.append(preview);
+ input.onchange=async()=>{const f=input.files?.[0];if(!f)return;try{const data=parseLaborCsv(await f.text());preview.innerHTML='';const box=document.createElement('div');box.style.cssText='padding:12px;margin:10px 0;border:1px solid var(--line);border-radius:12px;background:var(--soft)';
+  const h=document.createElement('h3');h.textContent='Review forecast import';box.append(h);const p=document.createElement('p');p.className='small';p.textContent=data.weekStart+' through '+data.dates[6]+' · '+Object.keys(data.departments).length+' departments';box.append(p);
+  const metric=document.createElement('div');metric.className='metric';metric.innerHTML='<div class="muted">Store weekly forecast</div><div class="value">'+data.store.toFixed(2)+' hrs</div>';box.append(metric);
+  const list=document.createElement('p');list.className='small';list.textContent=Object.entries(data.departments).map(([n,v])=>n+': '+v.weekly.toFixed(2)).join(' · ');box.append(list);
+  const note=document.createElement('p');note.className='small';note.textContent=data.weekStart===key?'This matches the selected schedule week.':'This is a different week. Import will save to the CSV week.';box.append(note);
+  const ok=document.createElement('button');ok.type='button';ok.className='primary';ok.textContent='Confirm & Import';const cancel=document.createElement('button');cancel.type='button';cancel.className='secondary';cancel.textContent='Cancel';box.append(ok,cancel);preview.append(box);
+  ok.onclick=()=>{const all=laborForecasts();all[data.weekStart]={store:String(data.store),departments:Object.fromEntries(Object.entries(data.departments).map(([n,v])=>[n,String(v.weekly)])),dailyStore:data.daily,dailyDepartments:Object.fromEntries(Object.entries(data.departments).map(([n,v])=>[n,v.daily])),source:f.name,importedAt:new Date().toISOString()};saveLaborForecasts(all);schedDate=parseYmd(data.weekStart);if($('schedDate'))$('schedDate').value=data.weekStart;p3bLabor();};cancel.onclick=()=>{preview.innerHTML='';input.value='';};
+ }catch(e){preview.textContent='Could not read CSV: '+e.message;preview.style.color='var(--red)';}};
+ const pulse=$('gsmLaborPulseCard');
+ if(pulse){
+  const fmt=n=>Number(n).toFixed(1),signed=n=>(n>0?'+':'')+fmt(n);
+  const put=(id,value)=>{const el=$(id);if(el)el.textContent=value;};
+  const day=dayNow(),todayActual=actual.daily[day]||0,todayForecast=week.dailyStore?.[day],weekForecast=week.store===''||week.store===undefined?null:Number(week.store),variance=weekForecast===null?null:actual.storeHours-weekForecast;
+  put('gsmLaborPulseWeek',new Date(key+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'})+' – '+new Date(days[6]+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}));
+  put('gsmLaborPulseScheduled',fmt(actual.storeHours));
+  put('gsmLaborPulseForecast',weekForecast===null?'—':fmt(weekForecast));
+  put('gsmLaborPulseVariance',variance===null?'—':signed(variance));
+  put('gsmLaborPulseVarianceLabel',variance===null?'Import a forecast':variance>0?'hours over forecast':variance<0?'hours under forecast':'on forecast');
+  const vEl=$('gsmLaborPulseVariance');if(vEl)vEl.style.color=variance===null?'var(--muted)':variance>0?'var(--red)':variance<0?'var(--green2)':'var(--ink)';
+  put('gsmLaborPulseToday',"Today: "+fmt(todayActual)+" scheduled hours"+(todayForecast===undefined?' · no daily forecast':" · "+fmt(todayForecast)+" forecast · "+signed(todayActual-Number(todayForecast))+" variance"));
+  const list=$('gsmLaborPulseDepartments');if(list){list.innerHTML='';const rows=Object.entries(week.departments||{}).map(([name,hours])=>({name,forecast:Number(hours),scheduled:actual.totals[name]||0,variance:(actual.totals[name]||0)-Number(hours)})).sort((a,b)=>Math.abs(b.variance)-Math.abs(a.variance)).slice(0,3);
+   rows.forEach(r=>{const line=document.createElement('div');line.className='gsm-labor-pulse-dept';const n=document.createElement('span');n.textContent=r.name;const val=document.createElement('strong');val.textContent=signed(r.variance)+' hrs';val.style.color=r.variance>0?'var(--red)':r.variance<0?'var(--green2)':'var(--ink)';line.append(n,val);list.append(line);});
+  }
+ }
+ const storeForecast=week.store===''||week.store===undefined?null:Number(week.store),store=document.createElement('div');store.className='metric';store.style.marginTop='12px';store.innerHTML='<div class="muted">Store scheduled hours</div><div class="value">'+actual.storeHours.toFixed(1)+'</div>';root.append(store);
+ const sv=document.createElement('p');sv.className='small';sv.textContent=storeForecast===null?'No store forecast imported.': 'Store variance: '+(actual.storeHours-storeForecast>=0?'+':'')+(actual.storeHours-storeForecast).toFixed(1)+' hours';root.append(sv);
+ const heading=document.createElement('h3');heading.textContent='Department labor';root.append(heading);
+ const table=document.createElement('table');table.style.cssText='width:100%;border-collapse:collapse;font-size:13px';table.innerHTML='<thead><tr><th style="text-align:left;padding:7px">Department</th><th style="text-align:right;padding:7px">Scheduled</th><th style="text-align:right;padding:7px">Forecast</th><th style="text-align:right;padding:7px">Variance</th></tr></thead>';const body=document.createElement('tbody');
+ [...new Set([...departments(),...Object.keys(actual.totals),...Object.keys(week.departments||{})])].sort().forEach(dept=>{const f=week.departments?.[dept],v=f===undefined||f===''?null:(actual.totals[dept]||0)-Number(f),tr=document.createElement('tr');[dept,(actual.totals[dept]||0).toFixed(1),f===undefined?'—':Number(f).toFixed(2),v===null?'—':(v>=0?'+':'')+v.toFixed(1)].forEach((x,i)=>{const td=document.createElement(i===0?'th':'td');td.textContent=x;td.style.cssText='padding:7px;border-top:1px solid var(--line);text-align:'+(i===0?'left':'right');if(i===3&&v!==null)td.style.color=v>0?'var(--red)':v<0?'var(--green2)':'var(--ink)';tr.append(td);});body.append(tr);});table.append(body);const wrap=document.createElement('div');wrap.style.overflowX='auto';wrap.append(table);root.append(wrap);
+ const dh=document.createElement('h3');dh.textContent='Daily forecast vs. scheduled';dh.style.marginTop='16px';root.append(dh);const daily=document.createElement('table');daily.style.cssText='width:100%;border-collapse:collapse;font-size:12px';daily.innerHTML='<thead><tr><th style="text-align:left;padding:7px">Day</th><th style="text-align:right;padding:7px">Forecast</th><th style="text-align:right;padding:7px">Scheduled</th><th style="text-align:right;padding:7px">Variance</th></tr></thead>';const db=document.createElement('tbody');
+ days.forEach(day=>{const f=week.dailyStore?.[day],s=actual.daily[day]||0,v=f===undefined?null:s-Number(f),tr=document.createElement('tr');[new Date(day+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',month:'numeric',day:'numeric'}),f===undefined?'—':Number(f).toFixed(2),s.toFixed(1),v===null?'—':(v>=0?'+':'')+v.toFixed(1)].forEach((x,i)=>{const td=document.createElement(i===0?'th':'td');td.textContent=x;td.style.cssText='padding:7px;border-top:1px solid var(--line);text-align:'+(i===0?'left':'right');if(i===3&&v!==null)td.style.color=v>0?'var(--red)':v<0?'var(--green2)':'var(--ink)';tr.append(td);});db.append(tr);});daily.append(db);const dw=document.createElement('div');dw.style.overflowX='auto';dw.append(daily);root.append(dw);
+ if(!schedules.some(r=>(r.grid?.dates||[]).some(d=>days.includes(d)))){const n=document.createElement('p');n.className='muted';n.textContent='Import a weekly employee schedule to calculate scheduled labor hours.';root.append(n);}
+}
+
 function install(){
  if(!window.__p3ScheduleGoTabWrapped&&typeof goTab==='function'){
   const originalGoTab=goTab;goTab=function(id){if(id==='schedule'){if(window.__p3KeepScheduleDate)window.__p3KeepScheduleDate=false;else{schedDate=parseYmd(dayNow());if($('schedDate'))$('schedDate').value=dayNow();}}return originalGoTab(id);};window.__p3ScheduleGoTabWrapped=true;
@@ -390,7 +468,7 @@ function install(){
  if(!$('gsmP3StaffingSettings')){const c=document.createElement('div');c.className='card';c.innerHTML='<h2>Schedule Settings · Minimum Staffing</h2><div id="gsmP3StaffingSettings"></div>';$('schedule').append(c);}
  $('schedImport').onclick=importPdf;
  const oldRoster=renderRoster;renderRoster=p3bRenderRoster;
- const oldSchedules=renderSchedules;renderSchedules=function(){oldSchedules();p3bWeekly();p3bSettings();updateStaffingSnapshot();};
+ const oldSchedules=renderSchedules;renderSchedules=function(){oldSchedules();p3bWeekly();p3bSettings();p3bLabor();updateStaffingSnapshot();};
  const oldSnapshot=renderStoreSnapshot;renderStoreSnapshot=function(){oldSnapshot();const rr=getRoster(dayNow()),seen=new Set();rr?.order.forEach(d=>(rr.groups[d]||[]).forEach(p=>seen.add(norm(disp(p.name)))));const el=$('snapshotAssociates');if(el)el.textContent=String(seen.size);};
  loadSchedules().then(pruneOldSchedules);
 }
