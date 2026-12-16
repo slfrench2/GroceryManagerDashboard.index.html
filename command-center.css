@@ -2326,3 +2326,29 @@ html[data-theme="dark"][data-gsm-template="store"] #gsm10Staffing .cc-staffing-e
   padding-bottom:24px!important;
  }
 }
+
+
+/* COMMAND CENTER PASS 22 — keep the Sections drawer trigger visible on mobile Home.
+   Home's desktop-style section tiles remain hidden; navigation opens from the toolbar. */
+@media(max-width:700px){
+ body.mobile-home-screen .mobile-nav-toolbar{
+  display:flex!important;align-items:center;gap:8px;margin:0 0 13px!important;
+ }
+ body.mobile-home-screen .mobile-nav-backdrop{display:none!important}
+ body.mobile-home-screen #storeSectionNav{
+  display:flex!important;position:fixed!important;top:0!important;right:auto!important;
+  bottom:0!important;left:0!important;width:min(86vw,340px)!important;
+  max-height:100dvh!important;z-index:1002!important;
+  transform:translateX(-110%)!important;visibility:hidden!important;
+  overflow-y:auto!important;overscroll-behavior:contain!important;
+ }
+ body.mobile-home-screen.mobile-nav-open #storeSectionNav{
+  transform:translateX(0)!important;visibility:visible!important;
+ }
+ body.mobile-home-screen .mobile-nav-toolbar .mobile-home-button{
+  flex:0 0 auto!important;min-width:78px!important;
+ }
+ body.mobile-home-screen .mobile-nav-toolbar .mobile-menu-button{
+  flex:0 0 auto!important;min-width:112px!important;
+ }
+}
